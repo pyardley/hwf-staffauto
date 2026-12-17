@@ -1,0 +1,36 @@
+import { Page } from '@playwright/test';
+import { BasePage } from './BasePage';
+import { SignInPage } from './SignInPage';
+import { staffCredentials } from '@support/testData';
+
+const staffAuthFile = 'playwright/.auth/staff.json';
+
+export class HomePage extends BasePage {
+  readonly path = '/';
+
+  constructor(page: Page) {
+    super(page);
+  }
+
+  // Devise times the session out an hour after the cookie was issued. Each test
+  // reloads the setup cookie, so a long run lands back on sign-in.
+  override async goto(options?: Parameters<Page['goto']>[1]) {
+    await super.goto(options);
+    if (!this.page.url().includes('/users/sign_in')) {
+      return;
+    }
+    const { email, password } = staffCredentials();
+    await new SignInPage(this.page).signIn(email, password);
+    await this.page.getByRole('button', { name: 'Start now' }).waitFor();
+    await this.page.context().storageState({ path: staffAuthFile });
+  }
+
+  async startPaperApplication() {
+    await this.page.getByRole('button', { name: 'Start now' }).click();
+  }
+
+  async searchForApplication(reference: string) {
+    await this.page.getByRole('textbox', { name: 'Search' }).fill(reference);
+    await this.page.getByRole('button', { name: 'Search' }).click();
+  }
+}
