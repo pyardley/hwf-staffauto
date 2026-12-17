@@ -19,4 +19,9 @@ export class DeclarationPage extends FormPage {
   async chooseLitigationFriend() {
     await this.page.getByRole('radio', { name: 'Litigation friend' }).check();
   }
+
+  // The paper form labels this option "Litigation friend".
+  async chooseFriend() {
+    await this.chooseLitigationFriend();
+  }
 }

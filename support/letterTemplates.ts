@@ -47,12 +47,22 @@ export function matchLetterTemplate(letterText: string, templates = loadLetterTe
       bestKey = template.key;
     }
   }
-  return bestScore >= 80 ? bestKey : '';
+  return bestScore >= 12 ? bestKey : '';
 }
 
+// Short phrases, so one differing list item does not throw away the rest of a letter.
 function scoreTemplate(page: string, templateText: string) {
-  const fragments = templateText.split(/%\{[^}]+\}/).filter((part) => part.length >= 24);
-  return fragments.reduce((total, fragment) => (page.includes(fragment) ? total + fragment.length : total), 0);
+  const windows = templateText.split(/%\{[^}]+\}/).flatMap((part) => wordWindows(part, 8));
+  return windows.reduce((total, phrase) => (page.includes(phrase) ? total + 1 : total), 0);
+}
+
+function wordWindows(text: string, size: number) {
+  const words = text.split(' ').filter((word) => word.length > 0);
+  const phrases: string[] = [];
+  for (let index = 0; index <= words.length - size; index++) {
+    phrases.push(words.slice(index, index + size).join(' '));
+  }
+  return phrases;
 }
 
 function htmlToText(html: string) {

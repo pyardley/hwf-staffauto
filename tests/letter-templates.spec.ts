@@ -2,11 +2,15 @@ import { test, expect } from '@fixtures/fixtures';
 import { runLetterScenarios, scenarioOutputPath } from '@support/letterScenarios';
 
 test.describe('Letter templates', { tag: '@e2e' }, () => {
-  test('Savings £16,000 or more matches the confirmation letter', async ({
+  test('data-driven scenarios match the confirmation letter', async ({
     homePage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
+    benefitsPage,
+    incomePage,
+    declarationPage,
+    representativePage,
     summaryPage,
     confirmationPage,
   }) => {
@@ -15,6 +19,10 @@ test.describe('Letter templates', { tag: '@e2e' }, () => {
       personalDetailsPage,
       applicationDetailsPage,
       savingsInvestmentsPage,
+      benefitsPage,
+      incomePage,
+      declarationPage,
+      representativePage,
       summaryPage,
       confirmationPage,
     });

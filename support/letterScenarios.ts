@@ -2,19 +2,26 @@ import fs from 'fs';
 import path from 'path';
 import { ConfirmationPage } from '@pages/ConfirmationPage';
 import { ApplicationDetailsPage } from '@pages/ApplicationDetailsPage';
+import { BenefitsPage } from '@pages/BenefitsPage';
+import { DeclarationPage } from '@pages/DeclarationPage';
 import { HomePage } from '@pages/HomePage';
+import { IncomePage } from '@pages/IncomePage';
 import { PersonalDetailsPage } from '@pages/PersonalDetailsPage';
+import { RepresentativePage } from '@pages/RepresentativePage';
 import { SavingsInvestmentsPage } from '@pages/SavingsInvestmentsPage';
 import { SummaryPage } from '@pages/SummaryPage';
 import { parseCsv, toCsv } from './csv';
 import { matchLetterTemplate } from './letterTemplates';
-import { dateParts, patOlder, standardFee } from './testData';
-import { submitPersonalDetails } from './steps';
+import { alexTaylor, dateParts, patOlder, standardFee } from './testData';
+import { applicationId, submitPersonalDetails } from './steps';
 
 export const scenarioInputPath = path.join('data', 'letter-scenarios.csv');
 export const scenarioOutputPath = path.join('results', 'letter-scenarios.csv');
 
 const SAVINGS_OVER_16000 = 'Savings £16,000 or more, not refund';
+const INCOME_NONE_5000 = 'Income, none outcome (e.g. £5,000), not refund';
+const APPLICANT = 'Applicant';
+const REPRESENTATIVE = 'Representative';
 
 export type LetterScenario = {
   scenarioId: string;
@@ -29,11 +36,15 @@ export type LetterScenarioResult = LetterScenario & {
   status: 'Pass' | 'Fail' | 'Not run';
 };
 
-type SavingsJourney = {
+type LetterJourney = {
   homePage: HomePage;
   personalDetailsPage: PersonalDetailsPage;
   applicationDetailsPage: ApplicationDetailsPage;
   savingsInvestmentsPage: SavingsInvestmentsPage;
+  benefitsPage: BenefitsPage;
+  incomePage: IncomePage;
+  declarationPage: DeclarationPage;
+  representativePage: RepresentativePage;
   summaryPage: SummaryPage;
   confirmationPage: ConfirmationPage;
 };
@@ -73,7 +84,7 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
   fs.writeFileSync(file, toCsv([header, ...rows]), 'utf8');
 }
 
-export async function runLetterScenarios(pages: SavingsJourney): Promise<LetterScenarioResult[]> {
+export async function runLetterScenarios(pages: LetterJourney): Promise<LetterScenarioResult[]> {
   const scenarios = readLetterScenarios();
   const results: LetterScenarioResult[] = [];
   let failure: unknown;
@@ -101,13 +112,11 @@ function blankResult(scenario: LetterScenario, status: 'Fail' | 'Not run'): Lett
   return { ...scenario, actualLetterTemplate: '', applicationReference: '', status };
 }
 
-async function runScenario(scenario: LetterScenario, pages: SavingsJourney): Promise<LetterScenarioResult> {
-  const runnable = scenario.overview === SAVINGS_OVER_16000 && scenario.representative === 'Applicant';
-  if (!runnable) {
+async function runScenario(scenario: LetterScenario, pages: LetterJourney): Promise<LetterScenarioResult> {
+  const outcome = await completeScenario(scenario, pages);
+  if (!outcome) {
     return blankResult(scenario, 'Not run');
   }
-
-  const outcome = await completeSavingsOver16000(pages);
   const passed = outcome.actualLetterTemplate === scenario.expectedLetterTemplate && outcome.actualLetterTemplate !== '';
   const result: LetterScenarioResult = {
     ...scenario,
@@ -134,13 +143,57 @@ class ScenarioFailure extends Error {
   }
 }
 
-async function completeSavingsOver16000(pages: SavingsJourney) {
+async function completeScenario(scenario: LetterScenario, pages: LetterJourney) {
+  const knownRepresentative = scenario.representative === APPLICANT || scenario.representative === REPRESENTATIVE;
+  if (!knownRepresentative) {
+    return undefined;
+  }
+  if (scenario.overview === SAVINGS_OVER_16000) {
+    await reachSavingsOver16000(pages);
+  } else if (scenario.overview === INCOME_NONE_5000) {
+    await reachIncomeOf5000(pages);
+  } else {
+    return undefined;
+  }
+  if (scenario.representative === REPRESENTATIVE) {
+    await signAsFriend(pages);
+  }
+  return readConfirmation(pages);
+}
+
+async function reachSavingsOver16000(pages: LetterJourney) {
   await submitPersonalDetails(pages.homePage, pages.personalDetailsPage, patOlder);
   await pages.applicationDetailsPage.fillStandard(standardFee, dateParts(new Date()));
   await pages.applicationDetailsPage.next();
   await pages.savingsInvestmentsPage.choose16000OrMore();
   await pages.savingsInvestmentsPage.next();
   await pages.summaryPage.heading().waitFor({ state: 'visible' });
+}
+
+async function reachIncomeOf5000(pages: LetterJourney) {
+  await submitPersonalDetails(pages.homePage, pages.personalDetailsPage, alexTaylor);
+  await pages.applicationDetailsPage.fillStandard(standardFee, dateParts(new Date()));
+  await pages.applicationDetailsPage.next();
+  await pages.savingsInvestmentsPage.chooseUnder3000();
+  await pages.savingsInvestmentsPage.next();
+  await pages.benefitsPage.chooseNo();
+  await pages.benefitsPage.next();
+  await pages.incomePage.chooseNoChildren();
+  await pages.incomePage.fillMonthlyIncome('5000');
+  await pages.incomePage.next();
+  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+}
+
+async function signAsFriend(pages: LetterJourney) {
+  await pages.declarationPage.open(applicationId(pages.summaryPage.page));
+  await pages.declarationPage.chooseFriend();
+  await pages.declarationPage.next();
+  await pages.representativePage.fillNames('Robin', 'Friend');
+  await pages.representativePage.next();
+  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+}
+
+async function readConfirmation(pages: LetterJourney) {
   await pages.summaryPage.complete();
   await pages.confirmationPage.reference().waitFor({ state: 'visible' });
   await pages.confirmationPage.letter().waitFor({ state: 'visible' });
