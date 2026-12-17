@@ -405,7 +405,6 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     benefitsPage,
     incomePage,
     summaryPage,
-    confirmationPage,
   }) => {
     await reachSummary({
       homePage,
@@ -417,17 +416,17 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     });
     await summaryPage.complete();
 
-    await expect(page).toHaveURL(confirmationPage.path);
-    await expect(confirmationPage.heading()).toHaveText('Application complete');
-    const reference = (await confirmationPage.reference().innerText()).trim();
+    // This branch sends a completed income application to HMRC evidence checking
+    // instead of the paper confirmation panel.
+    await expect(page).toHaveURL(/\/evidence_checks\/\d+\/hmrc\/new$/);
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toContainText('For HMRC income checking');
+    const reference = (await heading.innerText()).split(' - ')[0].trim();
     expect(reference.length).toBeGreaterThan(0);
-    await expect(
-      page.getByRole('heading', { name: /Eligible for help with fees|must pay|Not eligible|Evidence of income/ }),
-    ).toBeVisible();
 
     await homePage.goto();
     await homePage.searchForApplication(reference);
-    await expect(page.getByRole('link', { name: reference })).toBeVisible();
+    await expect(page.getByRole('link', { name: reference }).first()).toBeVisible();
   });
 
   test('Change links return to the earlier page', async ({

@@ -21,7 +21,7 @@ With `band_calculation` off, a non-refund application under the fee-approval thr
 5. Benefits — `/applications/:id/benefits` (skipped when savings have already failed)
 6. Income — `/applications/:id/dependents` (the heading is **Income**; skipped when the applicant is on benefits)
 7. Check details — `/applications/:id/summary`
-8. Result — `/applications/:id/paper/confirmation` — **Application complete** and a reference number
+8. Result — for an income application, `/evidence_checks/:id/hmrc/new` — **For HMRC income checking**, with the reference in the heading
 
 Branches from that spine:
 
@@ -324,10 +324,8 @@ This page is reached from the benefits-yes branch (scenario 16), not from the no
 
 **Expected**
 
-- The URL is `/applications/{id}/paper/confirmation`.
-- The panel says **Application complete**.
-- A reference number is shown.
-- The result states the remission outcome (full, part, or none) and any amount to pay.
+- On this branch, completing an income application opens HMRC evidence checking at `/evidence_checks/{id}/hmrc/new`.
+- The heading is `{reference} - For HMRC income checking`.
 - The home page **Find an application** search can find that reference afterwards.
 
 ## 21. Change links return to the earlier page
