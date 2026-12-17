@@ -50,6 +50,54 @@ export function matchLetterTemplate(letterText: string, templates = loadLetterTe
   return bestScore >= 12 ? bestKey : '';
 }
 
+// Whole-template match. Placeholders become non-greedy gaps. Every matching key is
+// returned, most specific first, so a later choice can compare this with the phrase score.
+export function matchLetterTemplateByRegex(letterText: string, templates = loadLetterTemplates()): string {
+  const page = tightenPunctuation(normalize(letterText));
+  if (!page) {
+    return '';
+  }
+
+  const matches = templates
+    .map((template) => ({ key: template.key, text: tightenPunctuation(template.text) }))
+    .map((template) => ({ ...template, parts: staticParts(template.text) }))
+    .filter(({ parts }) => parts.length > 0 && parts.every((part) => page.includes(part)))
+    .filter(({ text }) => templateRegExp(text).test(page))
+    .sort((left, right) => staticLength(right.parts) - staticLength(left.parts));
+
+  return matches.map(({ key }) => key).join(' | ');
+}
+
+// A tag replaced by a space leaves "link ." where the page shows "link."
+function tightenPunctuation(value: string) {
+  return value.replace(/ ([.,;:!?])/g, '$1');
+}
+
+function staticParts(templateText: string) {
+  return templateText.split(/%\{[^}]+\}/).filter((part) => part.length > 0);
+}
+
+function staticLength(parts: string[]) {
+  return parts.reduce((total, part) => total + part.length, 0);
+}
+
+function templateRegExp(templateText: string) {
+  const pieces = templateText.split(/(%\{[^}]+\})/);
+  let pattern = '';
+  for (const piece of pieces) {
+    if (!piece) {
+      continue;
+    }
+    pattern += /^%\{[^}]+\}$/.test(piece) ? '.*?' : escapeRegExp(piece);
+  }
+  pattern = pattern.replace(/(?:\.\*\?)+/g, '.*?');
+  return new RegExp(`^${pattern}$`);
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Short phrases, so one differing list item does not throw away the rest of a letter.
 function scoreTemplate(page: string, templateText: string) {
   const windows = templateText.split(/%\{[^}]+\}/).flatMap((part) => wordWindows(part, 8));

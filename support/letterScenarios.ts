@@ -11,7 +11,7 @@ import { RepresentativePage } from '@pages/RepresentativePage';
 import { SavingsInvestmentsPage } from '@pages/SavingsInvestmentsPage';
 import { SummaryPage } from '@pages/SummaryPage';
 import { parseCsv, toCsv } from './csv';
-import { matchLetterTemplate } from './letterTemplates';
+import { loadLetterTemplates, matchLetterTemplate, matchLetterTemplateByRegex } from './letterTemplates';
 import { alexTaylor, dateParts, patOlder, standardFee } from './testData';
 import { applicationId, submitPersonalDetails } from './steps';
 
@@ -33,6 +33,7 @@ export type LetterScenario = {
 
 export type LetterScenarioResult = LetterScenario & {
   actualLetterTemplate: string;
+  regexLetterTemplate: string;
   applicationReference: string;
   status: 'Pass' | 'Fail' | 'Not run';
 };
@@ -69,6 +70,7 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
     'Representative',
     'Expected letter template',
     'Actual letter template',
+    'Regex letter template',
     'Application reference',
     'Test status',
   ];
@@ -78,6 +80,7 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
     result.representative,
     result.expectedLetterTemplate,
     result.actualLetterTemplate,
+    result.regexLetterTemplate,
     result.applicationReference,
     result.status,
   ]);
@@ -110,7 +113,7 @@ export async function runLetterScenarios(pages: LetterJourney): Promise<LetterSc
 }
 
 function blankResult(scenario: LetterScenario, status: 'Fail' | 'Not run'): LetterScenarioResult {
-  return { ...scenario, actualLetterTemplate: '', applicationReference: '', status };
+  return { ...scenario, actualLetterTemplate: '', regexLetterTemplate: '', applicationReference: '', status };
 }
 
 async function runScenario(scenario: LetterScenario, pages: LetterJourney): Promise<LetterScenarioResult> {
@@ -122,6 +125,7 @@ async function runScenario(scenario: LetterScenario, pages: LetterJourney): Prom
   const result: LetterScenarioResult = {
     ...scenario,
     actualLetterTemplate: outcome.actualLetterTemplate,
+    regexLetterTemplate: outcome.regexLetterTemplate,
     applicationReference: outcome.applicationReference,
     status: passed ? 'Pass' : 'Fail',
   };
@@ -220,9 +224,11 @@ async function readConfirmation(pages: LetterJourney) {
   await pages.confirmationPage.letter().waitFor({ state: 'visible' });
   const applicationReference = (await pages.confirmationPage.reference().innerText()).trim();
   const letterText = await pages.confirmationPage.letter().innerText();
+  const templates = loadLetterTemplates();
   return {
     applicationReference,
     letterText,
-    actualLetterTemplate: matchLetterTemplate(letterText),
+    actualLetterTemplate: matchLetterTemplate(letterText, templates),
+    regexLetterTemplate: matchLetterTemplateByRegex(letterText, templates),
   };
 }
