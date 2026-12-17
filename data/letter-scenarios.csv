@@ -3,3 +3,5 @@ SAV-16000,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.re
 SAV-16000-REP,"Savings £16,000 or more, not refund",Representative,new_letters.reject.reject_over_savings_html
 INC-5000,"Income, none outcome (e.g. £5,000), not refund",Applicant,new_letters.reject.reject_over_income_no_rep_html
 INC-5000-REP,"Income, none outcome (e.g. £5,000), not refund",Representative,new_letters.reject.reject_over_income_html
+INC-5000-REF,"Income, none outcome, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
+INC-5000-REF-REP,"Income, none outcome, refund",Representative,new_letters.refund.not_eligible_html

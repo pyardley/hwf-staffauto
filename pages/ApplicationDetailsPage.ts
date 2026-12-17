@@ -46,6 +46,12 @@ export class ApplicationDetailsPage extends FormPage {
     await this.page.getByLabel('Case number').fill('CASE123');
   }
 
+  async markRefund(feePaid: DateParts) {
+    await this.refundCase().check();
+    await this.page.locator('#application_day_date_fee_paid').waitFor({ state: 'visible' });
+    await this.fillFeePaid(feePaid);
+  }
+
   probateCase() {
     return this.page.getByRole('checkbox', { name: 'This is a probate case' });
   }

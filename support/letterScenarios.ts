@@ -20,6 +20,7 @@ export const scenarioOutputPath = path.join('results', 'letter-scenarios.csv');
 
 const SAVINGS_OVER_16000 = 'Savings £16,000 or more, not refund';
 const INCOME_NONE_5000 = 'Income, none outcome (e.g. £5,000), not refund';
+const INCOME_REFUND_NONE = 'Income, none outcome, refund';
 const APPLICANT = 'Applicant';
 const REPRESENTATIVE = 'Representative';
 
@@ -152,6 +153,8 @@ async function completeScenario(scenario: LetterScenario, pages: LetterJourney) 
     await reachSavingsOver16000(pages);
   } else if (scenario.overview === INCOME_NONE_5000) {
     await reachIncomeOf5000(pages);
+  } else if (scenario.overview === INCOME_REFUND_NONE) {
+    await reachIncomeRefundNone(pages);
   } else {
     return undefined;
   }
@@ -171,17 +174,35 @@ async function reachSavingsOver16000(pages: LetterJourney) {
 }
 
 async function reachIncomeOf5000(pages: LetterJourney) {
+  await reachPassedSavings(pages, false);
+  await pages.incomePage.chooseNoChildren();
+  await pages.incomePage.fillMonthlyIncome('5000');
+  await pages.incomePage.next();
+  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+}
+
+async function reachIncomeRefundNone(pages: LetterJourney) {
+  await reachPassedSavings(pages, true);
+  await pages.incomePage.chooseNoChildren();
+  // £100 a month is under the income threshold, so the outcome is full and
+  // processing continues to HMRC. Covering the fee produces outcome none.
+  await pages.incomePage.fillMonthlyIncome('5000');
+  await pages.incomePage.next();
+  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+}
+
+async function reachPassedSavings(pages: LetterJourney, refund: boolean) {
+  const received = dateParts(new Date());
   await submitPersonalDetails(pages.homePage, pages.personalDetailsPage, alexTaylor);
-  await pages.applicationDetailsPage.fillStandard(standardFee, dateParts(new Date()));
+  await pages.applicationDetailsPage.fillStandard(standardFee, received);
+  if (refund) {
+    await pages.applicationDetailsPage.markRefund(received);
+  }
   await pages.applicationDetailsPage.next();
   await pages.savingsInvestmentsPage.chooseUnder3000();
   await pages.savingsInvestmentsPage.next();
   await pages.benefitsPage.chooseNo();
   await pages.benefitsPage.next();
-  await pages.incomePage.chooseNoChildren();
-  await pages.incomePage.fillMonthlyIncome('5000');
-  await pages.incomePage.next();
-  await pages.summaryPage.heading().waitFor({ state: 'visible' });
 }
 
 async function signAsFriend(pages: LetterJourney) {
