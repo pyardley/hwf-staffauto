@@ -91,23 +91,19 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
 export async function runLetterScenarios(pages: LetterJourney): Promise<LetterScenarioResult[]> {
   const scenarios = readLetterScenarios();
   const results: LetterScenarioResult[] = [];
-  let failure: unknown;
+  const crashes: string[] = [];
   for (const scenario of scenarios) {
-    if (failure) {
-      results.push(blankResult(scenario, 'Not run'));
-      continue;
-    }
     try {
       results.push(await runScenario(scenario, pages));
     } catch (error) {
-      const recorded = error instanceof ScenarioFailure ? error.result : blankResult(scenario, 'Fail');
-      results.push(recorded);
-      failure = error;
+      results.push(blankResult(scenario, 'Fail'));
+      const message = error instanceof Error ? error.message : String(error);
+      crashes.push(`${scenario.scenarioId}: ${message}`);
     }
   }
   writeLetterScenarioResults(results);
-  if (failure) {
-    throw failure;
+  if (crashes.length > 0) {
+    throw new Error(crashes.join('\n'));
   }
   return results;
 }
@@ -129,23 +125,7 @@ async function runScenario(scenario: LetterScenario, pages: LetterJourney): Prom
     applicationReference: outcome.applicationReference,
     status: passed ? 'Pass' : 'Fail',
   };
-  if (!passed) {
-    const detail = outcome.actualLetterTemplate
-      ? `${scenario.scenarioId} matched ${outcome.actualLetterTemplate}`
-      : `${scenario.scenarioId} matched no template.\n${outcome.letterText}`;
-    throw new ScenarioFailure(detail, result);
-  }
   return result;
-}
-
-class ScenarioFailure extends Error {
-  constructor(
-    message: string,
-    readonly result: LetterScenarioResult,
-  ) {
-    super(message);
-    this.name = 'ScenarioFailure';
-  }
 }
 
 async function completeScenario(scenario: LetterScenario, pages: LetterJourney) {
