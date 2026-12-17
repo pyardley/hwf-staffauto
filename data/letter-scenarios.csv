@@ -1,0 +1,2 @@
+Scenario ID,Overview,Representative,Expected letter template
+SAV-16000,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.reject_over_savings_non_rep_html

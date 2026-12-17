@@ -12,4 +12,9 @@ export class ConfirmationPage extends BasePage {
   reference() {
     return this.page.locator('.reference-number');
   }
+
+  // Rendered letter body. The page does not show the I18n key.
+  letter() {
+    return this.page.locator('.confirmation-letter');
+  }
 }

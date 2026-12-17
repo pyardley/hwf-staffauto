@@ -39,6 +39,19 @@ export function monthsAgo(months: number) {
   return date;
 }
 
+// Born well before the 66-year threshold, so savings offers "£16,000 or more".
+export const patOlder: PersonalDetailsInput = {
+  title: 'Ms',
+  firstName: 'Pat',
+  lastName: 'Older',
+  day: '1',
+  month: '1',
+  year: '1950',
+  niNumber: 'AB123456C',
+  hoNumber: '',
+  married: false,
+};
+
 export const alexTaylor: PersonalDetailsInput = {
   title: 'Ms',
   firstName: 'Alex',
