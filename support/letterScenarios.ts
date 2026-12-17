@@ -26,6 +26,7 @@ const REPRESENTATIVE = 'Representative';
 
 export type LetterScenario = {
   scenarioId: string;
+  channel: string;
   overview: string;
   representative: string;
   expectedLetterTemplate: string;
@@ -57,6 +58,7 @@ export function readLetterScenarios(file = scenarioInputPath): LetterScenario[] 
   const index = Object.fromEntries(header.map((name, position) => [name, position]));
   return body.map((row) => ({
     scenarioId: row[index['Scenario ID']] ?? '',
+    channel: row[index.Channel] ?? '',
     overview: row[index.Overview] ?? '',
     representative: row[index.Representative] ?? '',
     expectedLetterTemplate: row[index['Expected letter template']] ?? '',
@@ -66,6 +68,7 @@ export function readLetterScenarios(file = scenarioInputPath): LetterScenario[] 
 export function writeLetterScenarioResults(results: LetterScenarioResult[], file = scenarioOutputPath) {
   const header = [
     'Scenario ID',
+    'Channel',
     'Overview',
     'Representative',
     'Expected letter template',
@@ -76,6 +79,7 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
   ];
   const rows = results.map((result) => [
     result.scenarioId,
+    result.channel,
     result.overview,
     result.representative,
     result.expectedLetterTemplate,
