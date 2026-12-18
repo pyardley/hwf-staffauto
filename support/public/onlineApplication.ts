@@ -62,7 +62,9 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   if (!choices.representative) {
     await questions.answerEmail(APPLICANT.email);
   }
-  if (!choices.refund) {
+  // A refund skips paper-or-online only from the email question. A
+  // representative never sees that question, so the address step still asks it.
+  if (!choices.refund || choices.representative) {
     await questions.answerOnlineService();
   }
 }

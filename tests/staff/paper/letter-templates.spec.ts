@@ -13,6 +13,14 @@ test.describe('Letter templates', { tag: '@e2e' }, () => {
     representativePage,
     summaryPage,
     confirmationPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    onlineConfirmationPage,
   }) => {
     const results = await runLetterScenarios({
       homePage,
@@ -25,6 +33,14 @@ test.describe('Letter templates', { tag: '@e2e' }, () => {
       representativePage,
       summaryPage,
       confirmationPage,
+      publicHomePage,
+      checklistPage,
+      questionPage,
+      publicSummaryPage,
+      publicConfirmationPage,
+      onlineApplicationDetailsPage,
+      onlineCheckDetailsPage,
+      onlineConfirmationPage,
     });
     const failed = results.filter((result) => result.status === 'Fail');
     expect(failed, `See ${scenarioOutputPath}`).toEqual([]);
