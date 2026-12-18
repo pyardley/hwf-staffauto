@@ -1,6 +1,8 @@
 import { test as base, expect, Page } from '@playwright/test';
 import { HomePage } from '@pages/staff/HomePage';
 import { SignInPage } from '@pages/staff/SignInPage';
+import { StaffPage } from '@pages/staff/StaffPage';
+import { ChangeStaffDetailsPage } from '@pages/staff/ChangeStaffDetailsPage';
 import { HomePage as PublicHomePage } from '@pages/public/HomePage';
 import { ChecklistPage } from '@pages/public/ChecklistPage';
 import { QuestionPage } from '@pages/public/QuestionPage';
@@ -28,6 +30,8 @@ type Fixtures = {
   persistStaffSession: void;
   homePage: HomePage;
   signInPage: SignInPage;
+  staffPage: StaffPage;
+  changeStaffDetailsPage: ChangeStaffDetailsPage;
   personalDetailsPage: PersonalDetailsPage;
   applicationDetailsPage: ApplicationDetailsPage;
   savingsInvestmentsPage: SavingsInvestmentsPage;
@@ -72,6 +76,8 @@ export const test = base.extend<Fixtures>({
   ],
   homePage: async ({ page }, use) => use(new HomePage(page)),
   signInPage: async ({ page }, use) => use(new SignInPage(page)),
+  staffPage: async ({ page }, use) => use(new StaffPage(page)),
+  changeStaffDetailsPage: async ({ page }, use) => use(new ChangeStaffDetailsPage(page)),
   personalDetailsPage: async ({ page }, use) => use(new PersonalDetailsPage(page)),
   applicationDetailsPage: async ({ page }, use) => use(new ApplicationDetailsPage(page)),
   savingsInvestmentsPage: async ({ page }, use) => use(new SavingsInvestmentsPage(page)),

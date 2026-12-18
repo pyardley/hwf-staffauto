@@ -43,10 +43,12 @@ copy .env.example .env
 | `PUBLIC_BASE_URL` | Public app. Default `http://127.0.0.1:3000` |
 | `STAFF_EMAIL` | Staff user that can process applications |
 | `STAFF_PASSWORD` | Password for that user |
+| `ADMIN_EMAIL` | Admin who can open **View staff** and change a role |
+| `ADMIN_PASSWORD` | Password for that admin |
 | `LETTER_TEMPLATES_DOC` | Optional path to `LetterTemplates.md` |
 | `STAFF_APP_ROOT` | Optional path to `hwf-staffapp` when it is not the sibling directory |
 
-`.env` is not committed.
+`.env` is not committed. `setStaffRole` in `support/staff/setStaffRole.ts` signs out, signs in as the admin, filters **View staff** to active users, sets `STAFF_EMAIL` to User or Manager, then signs back in as that staff user.
 
 ## Start the applications
 

@@ -25,6 +25,15 @@ export function staffCredentials() {
   return { email, password };
 }
 
+export function adminCredentials() {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env');
+  }
+  return { email, password };
+}
+
 export function dateParts(date: Date): DateParts {
   return {
     day: String(date.getDate()),
