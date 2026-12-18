@@ -1,8 +1,8 @@
 # hwf-staffauto
 
-End-to-end tests for the HMCTS Help with Fees staff application at [http://127.0.0.1:3001/](http://127.0.0.1:3001/), built with [Playwright](https://playwright.dev) and TypeScript.
+End-to-end tests for the HMCTS Help with Fees staff application at [http://127.0.0.1:3001/](http://127.0.0.1:3001/) and the public application at [http://127.0.0.1:3000/](http://127.0.0.1:3000/), built with [Playwright](https://playwright.dev) and TypeScript.
 
-Page objects live in `pages/` and extend `BasePage`. Shared widgets live in `components/`. Tests get page objects through `fixtures/fixtures.ts` rather than constructing them inline.
+Page objects extend `BasePage`. Staff sign-in and home are in `pages/staff/`. Paper processing is in `pages/staff/paper/`. Completing an online application on the staff app is in `pages/staff/online/`. The citizen journey is in `pages/public/`. Tests and plans use the same split under `tests/` and `specs/`. Shared widgets live in `components/`. Tests get page objects through `fixtures/fixtures.ts` rather than constructing them inline.
 
 ## Getting started
 

@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { BasePage } from './BasePage';
+import { BasePage } from '../BasePage';
 import { SignInPage } from './SignInPage';
 import { staffCredentials } from '@support/testData';
 

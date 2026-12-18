@@ -1,16 +1,16 @@
 import { test as base, expect } from '@playwright/test';
-import { HomePage } from '@pages/HomePage';
-import { SignInPage } from '@pages/SignInPage';
-import { PersonalDetailsPage } from '@pages/PersonalDetailsPage';
-import { ApplicationDetailsPage } from '@pages/ApplicationDetailsPage';
-import { SavingsInvestmentsPage } from '@pages/SavingsInvestmentsPage';
-import { BenefitsPage } from '@pages/BenefitsPage';
-import { IncomePage } from '@pages/IncomePage';
-import { DeclarationPage } from '@pages/DeclarationPage';
-import { RepresentativePage } from '@pages/RepresentativePage';
-import { FeeApprovalPage } from '@pages/FeeApprovalPage';
-import { SummaryPage } from '@pages/SummaryPage';
-import { ConfirmationPage } from '@pages/ConfirmationPage';
+import { HomePage } from '@pages/staff/HomePage';
+import { SignInPage } from '@pages/staff/SignInPage';
+import { PersonalDetailsPage } from '@pages/staff/paper/PersonalDetailsPage';
+import { ApplicationDetailsPage } from '@pages/staff/paper/ApplicationDetailsPage';
+import { SavingsInvestmentsPage } from '@pages/staff/paper/SavingsInvestmentsPage';
+import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
+import { IncomePage } from '@pages/staff/paper/IncomePage';
+import { DeclarationPage } from '@pages/staff/paper/DeclarationPage';
+import { RepresentativePage } from '@pages/staff/paper/RepresentativePage';
+import { FeeApprovalPage } from '@pages/staff/paper/FeeApprovalPage';
+import { SummaryPage } from '@pages/staff/paper/SummaryPage';
+import { ConfirmationPage } from '@pages/staff/paper/ConfirmationPage';
 
 const AD_DOMAIN_PATTERN = /\.(doubleclick|googlesyndication|adnxs)\.com/;
 const staffAuthFile = 'playwright/.auth/staff.json';

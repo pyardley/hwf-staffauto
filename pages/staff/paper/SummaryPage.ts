@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { BasePage } from './BasePage';
+import { BasePage } from '../../BasePage';
 
 export class SummaryPage extends BasePage {
   readonly path = /\/applications\/\d+\/summary$/;

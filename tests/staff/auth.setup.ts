@@ -1,5 +1,5 @@
 import { test as setup, expect } from '@playwright/test';
-import { SignInPage } from '@pages/SignInPage';
+import { SignInPage } from '@pages/staff/SignInPage';
 import { staffCredentials } from '@support/testData';
 
 setup('sign in', { tag: ['@smoke', '@e2e'] }, async ({ page }) => {

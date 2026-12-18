@@ -1,4 +1,4 @@
-// spec: specs/paper-application.md
+// spec: specs/staff/paper/paper-application.md
 
 import { test, expect } from '@fixtures/fixtures';
 import {
@@ -11,7 +11,7 @@ import {
   startPaperApplication,
   submitPersonalDetails,
   applicationId,
-} from '@support/steps';
+} from '@support/staff/paper/steps';
 import { alexTaylor, dateParts, monthsAgo, standardFee } from '@support/testData';
 
 test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {

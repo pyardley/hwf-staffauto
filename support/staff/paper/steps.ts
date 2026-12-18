@@ -1,11 +1,11 @@
 import { Page } from '@playwright/test';
-import { HomePage } from '@pages/HomePage';
-import { PersonalDetailsPage } from '@pages/PersonalDetailsPage';
-import { ApplicationDetailsPage } from '@pages/ApplicationDetailsPage';
-import { SavingsInvestmentsPage } from '@pages/SavingsInvestmentsPage';
-import { BenefitsPage } from '@pages/BenefitsPage';
-import { IncomePage } from '@pages/IncomePage';
-import { alexTaylor, dateParts, PersonalDetailsInput, standardFee } from './testData';
+import { HomePage } from '@pages/staff/HomePage';
+import { PersonalDetailsPage } from '@pages/staff/paper/PersonalDetailsPage';
+import { ApplicationDetailsPage } from '@pages/staff/paper/ApplicationDetailsPage';
+import { SavingsInvestmentsPage } from '@pages/staff/paper/SavingsInvestmentsPage';
+import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
+import { IncomePage } from '@pages/staff/paper/IncomePage';
+import { alexTaylor, dateParts, PersonalDetailsInput, standardFee } from '../../testData';
 
 export function applicationId(page: Page) {
   const match = page.url().match(/\/applications\/(\d+)/);
