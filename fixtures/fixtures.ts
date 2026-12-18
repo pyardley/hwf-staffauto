@@ -87,8 +87,8 @@ export const test = base.extend<Fixtures>({
     // A public question is a separate document from the staff app. Cap each
     // action so a page that never finishes loading fails with a screenshot
     // instead of holding the worker for the whole test timeout.
-    tab.setDefaultTimeout(120_000);
-    tab.setDefaultNavigationTimeout(120_000);
+    tab.setDefaultTimeout(30_000);
+    tab.setDefaultNavigationTimeout(30_000);
     await use(tab);
     await tab.close();
   },

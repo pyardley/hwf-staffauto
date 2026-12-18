@@ -8,14 +8,12 @@ const staffAuthFile = 'playwright/.auth/staff.json';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  // Local Puma on WSL spends about 25s inside each request (the app lives on
-  // /mnt/c), and an unauthenticated `/` then redirects to sign-in, so one
-  // navigation is two of those hops. One worker, because parallel tests queue
-  // on that single server and blow the timeout.
+  // One worker, because both apps are a single local Puma and parallel tests
+  // queue on it.
   timeout: 1_200_000,
-  // A click returns once navigation starts. This server often takes a couple of
-  // minutes to send the next document, so assertions have to wait for it.
-  expect: { timeout: 300_000 },
+  // A click returns once navigation starts, so the assertion waits for the
+  // next document. With reloading off that is a few seconds, not minutes.
+  expect: { timeout: 30_000 },
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.TEST_SUITE === 'e2e' ? 2 : 0,

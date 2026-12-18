@@ -8,7 +8,7 @@ import { completeOnlineApplication } from '@support/staff/online/completeOnlineA
 import { ConfirmationPage } from '@pages/staff/online/ConfirmationPage';
 
 test.describe('Public application', { tag: '@e2e' }, () => {
-  test.describe.configure({ timeout: 1_800_000 });
+  test.describe.configure({ timeout: 600_000 });
 
   test('Start now opens the checklist, and Continue opens Refund', async ({ publicHomePage, checklistPage, publicPage }) => {
     await publicHomePage.start();
@@ -168,7 +168,7 @@ test.describe('Public application', { tag: '@e2e' }, () => {
     await publicConfirmationPage.finish();
 
     await expect(publicPage).toHaveURL(publicConfirmationPage.path);
-    await expect(publicPage.getByText('You must confirm you will add the above reference number to your online court/tribunal application')).toBeVisible();
+    await expect(publicPage.getByRole('alert').getByText('You must confirm you will add the above reference number to your online court/tribunal application')).toBeVisible();
   });
 
   test('Summary without the declaration', async ({
@@ -183,7 +183,7 @@ test.describe('Public application', { tag: '@e2e' }, () => {
     await publicSummaryPage.submit();
 
     await expect(publicPage).toHaveURL(/\/summary(?:\?|$)/);
-    await expect(publicPage.getByText('Select whether you are the applicant/litigation friend or legal representative completing this application')).toBeVisible();
+    await expect(publicPage.getByRole('alert').getByText('Select whether you are the applicant/litigation friend or legal representative completing this application')).toBeVisible();
   });
 });
 
