@@ -1,6 +1,14 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, Page } from '@playwright/test';
 import { HomePage } from '@pages/staff/HomePage';
 import { SignInPage } from '@pages/staff/SignInPage';
+import { HomePage as PublicHomePage } from '@pages/public/HomePage';
+import { ChecklistPage } from '@pages/public/ChecklistPage';
+import { QuestionPage } from '@pages/public/QuestionPage';
+import { SummaryPage as PublicSummaryPage } from '@pages/public/SummaryPage';
+import { ConfirmationPage as PublicConfirmationPage } from '@pages/public/ConfirmationPage';
+import { ApplicationDetailsPage as OnlineApplicationDetailsPage } from '@pages/staff/online/ApplicationDetailsPage';
+import { CheckDetailsPage } from '@pages/staff/online/CheckDetailsPage';
+import { ConfirmationPage as OnlineConfirmationPage } from '@pages/staff/online/ConfirmationPage';
 import { PersonalDetailsPage } from '@pages/staff/paper/PersonalDetailsPage';
 import { ApplicationDetailsPage } from '@pages/staff/paper/ApplicationDetailsPage';
 import { SavingsInvestmentsPage } from '@pages/staff/paper/SavingsInvestmentsPage';
@@ -30,6 +38,15 @@ type Fixtures = {
   feeApprovalPage: FeeApprovalPage;
   summaryPage: SummaryPage;
   confirmationPage: ConfirmationPage;
+  publicPage: Page;
+  publicHomePage: PublicHomePage;
+  checklistPage: ChecklistPage;
+  questionPage: QuestionPage;
+  publicSummaryPage: PublicSummaryPage;
+  publicConfirmationPage: PublicConfirmationPage;
+  onlineApplicationDetailsPage: OnlineApplicationDetailsPage;
+  onlineCheckDetailsPage: CheckDetailsPage;
+  onlineConfirmationPage: OnlineConfirmationPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -65,6 +82,24 @@ export const test = base.extend<Fixtures>({
   feeApprovalPage: async ({ page }, use) => use(new FeeApprovalPage(page)),
   summaryPage: async ({ page }, use) => use(new SummaryPage(page)),
   confirmationPage: async ({ page }, use) => use(new ConfirmationPage(page)),
+  publicPage: async ({ context }, use) => {
+    const tab = await context.newPage();
+    // A public question is a separate document from the staff app. Cap each
+    // action so a page that never finishes loading fails with a screenshot
+    // instead of holding the worker for the whole test timeout.
+    tab.setDefaultTimeout(120_000);
+    tab.setDefaultNavigationTimeout(120_000);
+    await use(tab);
+    await tab.close();
+  },
+  publicHomePage: async ({ publicPage }, use) => use(new PublicHomePage(publicPage)),
+  checklistPage: async ({ publicPage }, use) => use(new ChecklistPage(publicPage)),
+  questionPage: async ({ publicPage }, use) => use(new QuestionPage(publicPage)),
+  publicSummaryPage: async ({ publicPage }, use) => use(new PublicSummaryPage(publicPage)),
+  publicConfirmationPage: async ({ publicPage }, use) => use(new PublicConfirmationPage(publicPage)),
+  onlineApplicationDetailsPage: async ({ page }, use) => use(new OnlineApplicationDetailsPage(page)),
+  onlineCheckDetailsPage: async ({ page }, use) => use(new CheckDetailsPage(page)),
+  onlineConfirmationPage: async ({ page }, use) => use(new OnlineConfirmationPage(page)),
 });
 
 export { expect };

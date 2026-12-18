@@ -29,6 +29,12 @@ export class HomePage extends BasePage {
     await this.page.getByRole('button', { name: 'Start now' }).click();
   }
 
+  async lookUpOnlineApplication(reference: string) {
+    const section = this.page.locator('#process-online-application');
+    await section.getByRole('textbox', { name: 'Reference' }).fill(reference);
+    await section.getByRole('button', { name: 'Look up' }).click();
+  }
+
   async searchForApplication(reference: string) {
     await this.page.getByRole('textbox', { name: 'Search' }).fill(reference);
     await this.page.getByRole('button', { name: 'Search' }).click();
