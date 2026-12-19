@@ -24,6 +24,10 @@ export class PersonalDetailsPage extends FormPage {
     await dob.getByRole('spinbutton', { name: 'Day' }).fill(details.day);
     await dob.getByRole('spinbutton', { name: 'Month' }).fill(details.month);
     await dob.getByRole('spinbutton', { name: 'Year' }).fill(details.year);
+    const postcode = this.page.getByRole('textbox', { name: /Postcode/ });
+    if ((await postcode.count()) > 0) {
+      await postcode.fill('BS1 4DJ');
+    }
     if (details.niNumber) {
       await this.page.getByRole('textbox', { name: /National Insurance number/ }).fill(details.niNumber);
     }

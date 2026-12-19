@@ -256,7 +256,7 @@ A failed test keeps a screenshot, a video, and a trace under `test-results/`. `n
 
 ### Letter templates (`tests/staff/paper/letter-templates.spec.ts`)
 
-One test reads `data/letter-scenarios.csv` and writes `results/letter-scenarios.csv`. The results file is not committed. A row that throws is marked **Fail** and the later rows still run. The test fails at the end if any row is **Fail**. An overview, representative, or channel the runner does not know is **Not run**.
+One test reads `data/letter-scenarios.csv` and writes `results/letter-scenarios.csv`. The results file is not committed. A row that throws is marked **Fail** and the later rows still run. The test fails at the end if any row is **Fail**. A channel or representative the runner does not know is **Not run**. The flow columns on the row decide which pages the journey visits.
 
 **Pass** or **Fail** is the phrase match against the staff letter YAML. The regex column is recorded as well and does not decide the status.
 
@@ -266,6 +266,9 @@ The same journeys are listed twice, once as **Paper** and once as **Online**:
 | --- | --- | --- |
 | Savings £16,000 or more, not a refund | Applicant | `new_letters.reject.reject_over_savings_non_rep_html` |
 | Savings £16,000 or more, not a refund | Representative (litigation friend) | `new_letters.reject.reject_over_savings_html` |
+| Married, savings £16,000 or more, not a refund | Applicant | `new_letters.reject.reject_over_savings_non_rep_html` |
+| Married, savings £16,000 or more, not a refund | Representative | `new_letters.reject.reject_over_savings_html` |
+| Married, income £5,000, not a refund | Applicant | `new_letters.reject.reject_over_income_no_rep_html` |
 | Savings £16,000 or more, fee already paid | Applicant | `new_letters.refund.not_eligible_non_rep_html` |
 | Savings £16,000 or more, fee already paid | Representative | `new_letters.refund.not_eligible_html` |
 | Income £5,000, no benefits, savings under the lower limit, not a refund | Applicant | `new_letters.reject.reject_over_income_no_rep_html` |
@@ -285,48 +288,58 @@ Income of £100 a month is a full remission and opens HMRC rather than a letter.
 
 ### Adding a letter scenario
 
-The runner reads `data/letter-scenarios.csv`. `results/letter-scenarios.csv` is the output of the last run. Add the new row to the file in `data/`.
+The runner reads `data/letter-scenarios.csv`. `results/letter-scenarios.csv` is the output of the last run. Add the new row to the file in `data/`. Overview is a description. The flow columns choose the path.
 
 The header is:
 
 ```csv
-Scenario ID,Channel,Overview,Representative,Expected letter template
+Scenario ID,Channel,Overview,Representative,Refund,Fee,Married,Savings,Savings amount,Over 66,Benefits,Benefit evidence,Children,Income kinds,Partner income kinds,Income,Income period,Evidence income,Evidence result,Discretion,Fee paid months ago,Part payment,Part payment reason,Expected letter template
 ```
 
 | Column | What to put |
 | --- | --- |
 | Scenario ID | A unique id, such as `SAV-16000` |
 | Channel | `Paper` or `Online` |
-| Overview | One of the strings the runner already knows, copied exactly |
-| Representative | `Applicant` or `Representative` |
-| Expected letter template | The I18n key the confirmation page renders |
+| Overview | A short description of the journey |
+| Representative | `Applicant`, `Representative` (litigation friend), or `Legal representative` |
+| Refund | `Yes` or `No` |
+| Fee | The court fee, such as `100.00` or `628.00`. A fee of £10,000.01 or more asks for a manager |
+| Married | `Yes` opens partner details, and a paper income journey then asks for the partner's income types |
+| Savings | `under-4250`, `between`, or `over-16000`. `over-16000` goes to the declaration |
+| Savings amount | Required when Savings is `between` and Over 66 is `No` |
+| Over 66 | `Yes` or `No`, used when Savings is `between` |
+| Benefits | `Yes` or `No` |
+| Benefit evidence | `Yes` or `No`, used when the benefits check asks for paper evidence |
+| Children | `0`, or the number of children aged 0 to 13 |
+| Income kinds | Comma-separated kinds, such as `wage`. Blank means `wage` |
+| Partner income kinds | Used when Married is `Yes`. Blank means `wage` |
+| Income | Monthly income. A part outcome uses `1700` with fee `628.00` |
+| Income period | `last-month` or `average` |
+| Evidence income | When set, the income evidence check is completed with this amount before the letter is read |
+| Evidence result | `Yes` completes the check. `No` returns the evidence and reads that letter |
+| Discretion | `Yes` or `No`, used when the fee was paid more than 3 months before the date received |
+| Fee paid months ago | `0` for today. A refund paid more than 3 months ago shows the discretion question |
+| Part payment | `Yes` completes a waiting part payment. `No` records that the payment is not ready and reads that letter |
+| Part payment reason | Required when Part payment is `No` |
+| Expected letter template | The I18n key the letter page renders |
 
-Quote a field that contains a comma. The Overview strings are:
+Quote a field that contains a comma. A blank optional column uses the default for the current single-applicant journeys: not married, savings under £4,250, no benefits, no children, wages, and last calendar month.
 
-- `Savings £16,000 or more, not refund`
-- `Savings £16,000 or more, refund`
-- `Income, none outcome (e.g. £5,000), not refund`
-- `Income, none outcome, refund`
-- `Income, part outcome (e.g. £1,700), not refund`
-- `Income, part outcome, refund`
-
-The table above is a summary. The CSV Overview has to match one of these strings exactly.
-
-A Paper applicant row for the savings journey looks like this:
+A Paper applicant row for a married savings journey looks like this:
 
 ```csv
-SAV-16000,Paper,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.reject_over_savings_non_rep_html
+SAV-16000-MAR,Paper,"Married, savings £16,000 or more, not refund",Applicant,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_non_rep_html
 ```
 
-The same journey as a litigation friend uses `Representative` and `new_letters.reject.reject_over_savings_html`. The Online pair uses the same Overview and templates, with Channel `Online` and ids ending in `-ONL`.
+The same journey as a litigation friend uses `Representative`. The Online pair uses Channel `Online` and ids ending in `-ONL`. Married Online rows answer the partner National Insurance, date of birth, and name questions.
 
 The expected key comes from the staff letter YAML. `LetterTemplates.md` lists those files. In `config/locales/new_letters_en.yml`, `reject_over_savings_non_rep_html` under `new_letters.reject` is the key `new_letters.reject.reject_over_savings_non_rep_html`. A represented application uses the representative letter. An applicant uses the `_non_rep` letter where the YAML has one.
 
-An Overview, Channel, or Representative the runner does not know is written as **Not run**. A new journey therefore needs code as well as a CSV row:
+A Channel or Representative the runner does not know is written as **Not run**. A new path that the page objects already cover needs only a CSV row:
 
-1. Add a constant and a branch in `completeScenario` in `support/staff/paper/letterScenarios.ts`, and the same Overview check in `completeOnlineScenario` when the row can be Online.
-2. Drive the paper pages for that journey. Fee status records today's date received and whether the fee has already been paid. The journeys use `alexTaylor`. The fee is `100.00`, except a part outcome, which uses `628.00` and income `1700`. A part outcome then needs the income evidence check completed before the letter is read. A later part-payment check uses `reachPartPaymentSummary` in `support/staff/completePartPayment.ts`: open the reference, **Start now**, **Yes**, and stop on the summary. **No** uses `reachPartPaymentNotReadySummary` and needs a reason. `completePartPayment` and `completePartPaymentNotReady` then press **Complete processing**.
-3. If the public answers differ, extend `answerPublicApplication` in `support/public/onlineApplication.ts`. Online completion uses today's date and form `C100`. The fee is `100.00`, except a part outcome, which uses `628.00`. A refund also needs case number `CASE123` and the date the fee was paid.
+1. Copy a row whose letter you expect, then change the flow columns. Paper fee status records today's date received unless Fee paid months ago is set. The applicant is `alexTaylor`. A married row also enters `samPartner`.
+2. A part outcome needs Evidence income before the letter is read. A later part-payment check uses the Part payment column. The helpers in `support/staff/completePartPayment.ts` can also stop on the summary before **Complete processing**.
+3. Online completion uses today's date and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid.
 4. Add the Paper and Online rows, then run:
 
 ```powershell

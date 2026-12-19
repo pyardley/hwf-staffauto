@@ -16,8 +16,21 @@ export class IncomePage extends FormPage {
     await this.page.getByRole('radio', { name: 'Last calendar month' }).check();
   }
 
+  async chooseThreeMonthAverage() {
+    await this.page.getByRole('radio', { name: 'Average income for last three calendar months' }).check();
+  }
+
   async fillLastMonth(amount: string) {
     await this.fillMonthlyIncome(amount);
     await this.chooseLastCalendarMonth();
+  }
+
+  async fillIncome(amount: string, period: 'last-month' | 'average') {
+    await this.fillMonthlyIncome(amount);
+    if (period === 'average') {
+      await this.chooseThreeMonthAverage();
+    } else {
+      await this.chooseLastCalendarMonth();
+    }
   }
 }

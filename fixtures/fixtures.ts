@@ -11,6 +11,8 @@ import { ConfirmationPage as PublicConfirmationPage } from '@pages/public/Confir
 import { ApplicationDetailsPage as OnlineApplicationDetailsPage } from '@pages/staff/online/ApplicationDetailsPage';
 import { CheckDetailsPage } from '@pages/staff/online/CheckDetailsPage';
 import { ConfirmationPage as OnlineConfirmationPage } from '@pages/staff/online/ConfirmationPage';
+import { FeeApprovalPage as OnlineFeeApprovalPage } from '@pages/staff/online/FeeApprovalPage';
+import { BenefitEvidencePage as OnlineBenefitEvidencePage } from '@pages/staff/online/BenefitEvidencePage';
 import { FeeStatusPage } from '@pages/staff/paper/FeeStatusPage';
 import { PersonalDetailsPage } from '@pages/staff/paper/PersonalDetailsPage';
 import { PartnerDetailsPage } from '@pages/staff/paper/PartnerDetailsPage';
@@ -19,6 +21,8 @@ import { SavingsInvestmentsPage } from '@pages/staff/paper/SavingsInvestmentsPag
 import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
 import { ChildrenPage } from '@pages/staff/paper/ChildrenPage';
 import { IncomeKindPage } from '@pages/staff/paper/IncomeKindPage';
+import { PartnerIncomeKindPage } from '@pages/staff/paper/PartnerIncomeKindPage';
+import { BenefitEvidencePage } from '@pages/staff/paper/BenefitEvidencePage';
 import { IncomePage } from '@pages/staff/paper/IncomePage';
 import { DeclarationPage } from '@pages/staff/paper/DeclarationPage';
 import { RepresentativePage } from '@pages/staff/paper/RepresentativePage';
@@ -49,6 +53,8 @@ type Fixtures = {
   benefitsPage: BenefitsPage;
   childrenPage: ChildrenPage;
   incomeKindPage: IncomeKindPage;
+  partnerIncomeKindPage: PartnerIncomeKindPage;
+  benefitEvidencePage: BenefitEvidencePage;
   incomePage: IncomePage;
   declarationPage: DeclarationPage;
   representativePage: RepresentativePage;
@@ -67,6 +73,8 @@ type Fixtures = {
   publicSummaryPage: PublicSummaryPage;
   publicConfirmationPage: PublicConfirmationPage;
   onlineApplicationDetailsPage: OnlineApplicationDetailsPage;
+  onlineFeeApprovalPage: OnlineFeeApprovalPage;
+  onlineBenefitEvidencePage: OnlineBenefitEvidencePage;
   onlineCheckDetailsPage: CheckDetailsPage;
   onlineConfirmationPage: OnlineConfirmationPage;
 };
@@ -104,6 +112,8 @@ export const test = base.extend<Fixtures>({
   benefitsPage: async ({ page }, use) => use(new BenefitsPage(page)),
   childrenPage: async ({ page }, use) => use(new ChildrenPage(page)),
   incomeKindPage: async ({ page }, use) => use(new IncomeKindPage(page)),
+  partnerIncomeKindPage: async ({ page }, use) => use(new PartnerIncomeKindPage(page)),
+  benefitEvidencePage: async ({ page }, use) => use(new BenefitEvidencePage(page)),
   incomePage: async ({ page }, use) => use(new IncomePage(page)),
   declarationPage: async ({ page }, use) => use(new DeclarationPage(page)),
   representativePage: async ({ page }, use) => use(new RepresentativePage(page)),
@@ -131,6 +141,8 @@ export const test = base.extend<Fixtures>({
   publicSummaryPage: async ({ publicPage }, use) => use(new PublicSummaryPage(publicPage)),
   publicConfirmationPage: async ({ publicPage }, use) => use(new PublicConfirmationPage(publicPage)),
   onlineApplicationDetailsPage: async ({ page }, use) => use(new OnlineApplicationDetailsPage(page)),
+  onlineFeeApprovalPage: async ({ page }, use) => use(new OnlineFeeApprovalPage(page)),
+  onlineBenefitEvidencePage: async ({ page }, use) => use(new OnlineBenefitEvidencePage(page)),
   onlineCheckDetailsPage: async ({ page }, use) => use(new CheckDetailsPage(page)),
   onlineConfirmationPage: async ({ page }, use) => use(new OnlineConfirmationPage(page)),
 });

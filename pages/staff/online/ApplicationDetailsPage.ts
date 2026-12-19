@@ -27,6 +27,29 @@ export class ApplicationDetailsPage extends BasePage {
     await this.fillDate('date_fee_paid', feePaid);
   }
 
+  discretionApplied() {
+    return this.page.locator('#online_application_discretion_applied_true');
+  }
+
+  async discretionVisible() {
+    return this.page.getByRole('radio', { name: 'Yes', exact: true }).isVisible();
+  }
+
+  async chooseDiscretionNo() {
+    await this.page.getByRole('radio', { name: 'No', exact: true }).check();
+  }
+
+  async chooseDiscretionYes(managerName: string, reason: string) {
+    await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
+    await this.page.getByLabel('Delivery Manager name').fill(managerName);
+    await this.page.getByLabel('Discretion reasons').fill(reason);
+  }
+
+  async markEmergency(reason: string) {
+    await this.page.getByRole('checkbox', { name: /emergency/i }).check();
+    await this.page.getByLabel('Reason for emergency').fill(reason);
+  }
+
   async next() {
     await this.page.getByRole('button', { name: 'Next' }).click();
   }

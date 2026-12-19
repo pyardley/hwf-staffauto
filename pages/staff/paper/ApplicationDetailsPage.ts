@@ -31,4 +31,17 @@ export class ApplicationDetailsPage extends FormPage {
   dateOfDeath() {
     return this.page.locator('#application_date_of_death');
   }
+
+  async markProbate(deceasedName: string, dateOfDeath: { day: string; month: string; year: string }) {
+    await this.probateCase().check();
+    await this.deceasedName().fill(deceasedName);
+    await this.page.locator('#application_day_date_of_death').fill(dateOfDeath.day);
+    await this.page.locator('#application_month_date_of_death').fill(dateOfDeath.month);
+    await this.page.locator('#application_year_date_of_death').fill(dateOfDeath.year);
+  }
+
+  async markEmergency(reason: string) {
+    await this.page.getByRole('checkbox', { name: 'This is an emergency case' }).check();
+    await this.page.getByLabel('Reason for emergency').fill(reason);
+  }
 }

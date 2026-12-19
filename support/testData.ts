@@ -173,7 +173,9 @@ export function emailAddress(details: PersonalDetailsInput) {
 // Born well before the 66-year threshold, so savings offers "£16,000 or more".
 export const patOlder = person(70, 88);
 export const alexTaylor = person(25, 55);
+export const samPartner = person(25, 55);
 export const litigationFriend = person(30, 60);
+export const feeManager = { firstName: 'Morgan', lastName: 'Hale', fullName: 'Morgan Hale' };
 export const applicantAddress = ukAddress();
 export const friendAddress = ukAddress();
 export const applicantEmail = emailAddress(alexTaylor);

@@ -46,6 +46,16 @@ export class FeeStatusPage extends FormPage {
     await this.discretionApplied().getByRole('radio', { name: 'No' }).check();
   }
 
+  async chooseDiscretionYes(managerName: string, reason: string) {
+    await this.discretionApplied().getByRole('radio', { name: 'Yes' }).check();
+    await this.page.getByLabel('Delivery Manager name').fill(managerName);
+    await this.page.getByLabel('Discretion reasons').fill(reason);
+  }
+
+  async discretionVisible() {
+    return this.discretionApplied().getByRole('radio', { name: 'Yes' }).isVisible();
+  }
+
   async fillNotRefund(received: DateParts) {
     await this.fillReceived(received);
     await this.chooseNotRefund();

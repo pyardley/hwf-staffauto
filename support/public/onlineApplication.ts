@@ -3,13 +3,32 @@ import { ConfirmationPage } from '@pages/public/ConfirmationPage';
 import { HomePage } from '@pages/public/HomePage';
 import { QuestionPage } from '@pages/public/QuestionPage';
 import { SummaryPage } from '@pages/public/SummaryPage';
-import { alexTaylor, applicantAddress, applicantEmail, dateParts, friendAddress, litigationFriend } from '@support/testData';
+import {
+  alexTaylor,
+  applicantAddress,
+  applicantEmail,
+  dateParts,
+  friendAddress,
+  litigationFriend,
+  samPartner,
+} from '@support/testData';
 
 export type PublicApplicationChoices = {
   refund?: boolean;
   representative?: boolean;
-  savings?: 'under-4250' | 'over-16000';
+  legalRepresentative?: boolean;
+  married?: boolean;
+  savings?: 'under-4250' | 'between' | 'over-16000';
+  savingsAmount?: string;
+  over66?: boolean;
+  benefits?: boolean;
+  children?: number;
+  incomeKinds?: string[];
+  partnerIncomeKinds?: string[];
   income?: string;
+  incomePeriod?: 'last-month' | 'average';
+  probate?: boolean;
+  caseNumber?: string;
   afterSavings?: () => Promise<void>;
 };
 
@@ -21,49 +40,93 @@ export async function openPublicApplication(homePage: HomePage, checklistPage: C
 export async function answerPublicApplication(questions: QuestionPage, choices: PublicApplicationChoices = {}) {
   const savings = choices.savings ?? 'under-4250';
   const today = dateParts(new Date());
+  const married = choices.married ?? false;
+  const representative = Boolean(choices.representative || choices.legalRepresentative);
   if (choices.refund) {
     await questions.answerFeePaidToday(today);
   } else {
     await questions.answerFeeNotPaid();
   }
   await questions.answerNoForm();
-  if (choices.representative) {
+  if (representative) {
     await questions.answerApplyingOnBehalf();
-    await questions.chooseLitigationFriend();
-    await questions.enterLitigationFriend(
-      litigationFriend.firstName,
-      litigationFriend.lastName,
-      friendAddress,
-    );
+    if (choices.legalRepresentative) {
+      await questions.chooseLegalRepresentative();
+      await questions.enterLegalRepresentative(
+        litigationFriend.firstName,
+        litigationFriend.lastName,
+        applicantEmail,
+        'Hale and Co',
+        friendAddress,
+      );
+    } else {
+      await questions.chooseLitigationFriend();
+      await questions.enterLitigationFriend(
+        litigationFriend.firstName,
+        litigationFriend.lastName,
+        friendAddress,
+      );
+    }
     await questions.answerOver16();
   } else {
     await questions.answerNotApplyingOnBehalf();
   }
   await questions.answerNationalInsurance(alexTaylor.niNumber ?? '');
-  await questions.answerSingle();
+  if (married) {
+    await questions.answerMarried();
+    await questions.answerPartnerNationalInsurance(samPartner.niNumber ?? '');
+  } else {
+    await questions.answerSingle();
+  }
   await questions.answerSavings(savings);
+  if (savings === 'between') {
+    await questions.answerSavingsExtra(choices.savingsAmount ?? '5000', choices.over66 ?? false);
+  }
   if (choices.afterSavings) {
     await choices.afterSavings();
   }
-  await questions.answerBenefitsNo();
-  await questions.answerNoChildren();
-  await questions.answerWages();
-  await questions.answerMonthlyIncome(choices.income ?? '5000');
-  await questions.answerProbateNo();
-  await questions.answerNoCaseNumber();
-  await questions.answerDateOfBirth({
-    day: alexTaylor.day,
-    month: alexTaylor.month,
-    year: alexTaylor.year,
-  });
-  await questions.answerName(alexTaylor.firstName, alexTaylor.lastName);
+  if (choices.benefits) {
+    await questions.answerBenefitsYes();
+  } else {
+    await questions.answerBenefitsNo();
+    await questions.answerChildren(choices.children ?? 0);
+    const applicantKinds = choices.incomeKinds ?? ['wage'];
+    const partnerKinds = married ? (choices.partnerIncomeKinds ?? ['wage']) : [];
+    await questions.answerIncomeKinds(applicantKinds, partnerKinds);
+    await questions.answerMonthlyIncome(choices.income ?? '5000', choices.incomePeriod ?? 'last-month');
+  }
+  if (choices.probate) {
+    await questions.answerProbateYes('Jordan Hale', today);
+  } else {
+    await questions.answerProbateNo();
+  }
+  if (choices.caseNumber) {
+    await questions.answerCaseNumber(choices.caseNumber);
+  } else {
+    await questions.answerNoCaseNumber();
+  }
+  await questions.answerDateOfBirth(
+    {
+      day: alexTaylor.day,
+      month: alexTaylor.month,
+      year: alexTaylor.year,
+    },
+    married
+      ? { day: samPartner.day, month: samPartner.month, year: samPartner.year }
+      : undefined,
+  );
+  await questions.answerName(
+    alexTaylor.firstName,
+    alexTaylor.lastName,
+    married ? { firstName: samPartner.firstName, lastName: samPartner.lastName } : undefined,
+  );
   await questions.enterAddress(applicantAddress.street, applicantAddress.town, applicantAddress.postcode);
-  if (!choices.representative) {
+  if (!representative) {
     await questions.answerEmail(applicantEmail);
   }
   // A refund skips paper-or-online only from the email question. A
   // representative never sees that question, so the address step still asks it.
-  if (!choices.refund || choices.representative) {
+  if (!choices.refund || representative) {
     await questions.answerOnlineService();
   }
 }

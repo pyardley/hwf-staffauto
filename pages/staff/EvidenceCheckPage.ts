@@ -23,13 +23,48 @@ export class EvidenceCheckPage extends BasePage {
     }
     await this.page.goto(`/evidence/${evidenceId}`);
     await this.page.getByRole('link', { name: 'Start now' }).click();
-    await this.page.getByRole('radio', {
-      name: 'Yes, the evidence is for the correct applicant and covers the correct time period',
-    }).check();
+    await this.chooseCorrect();
     await this.page.getByRole('button', { name: 'Next' }).click();
     await this.page.getByLabel('Total monthly income from evidence').fill(income);
     await this.page.getByRole('button', { name: 'Next' }).click();
     await this.page.getByRole('link', { name: 'Next' }).click();
     await this.page.getByRole('button', { name: 'Complete processing' }).click();
+  }
+
+  async openAccuracy() {
+    await this.page.waitForURL(/\/evidence(?:_checks)?\/\d+/, { timeout: 30_000 });
+    if (this.page.url().includes('/hmrc/new')) {
+      await this.page.getByText('Do not select this application for HMRC income checking').click();
+      await this.page.locator('details').getByRole('button', { name: 'Next' }).click();
+      await this.page.waitForURL(/\/evidence_checks\/\d+(?:\/|$)/, { timeout: 30_000 });
+    }
+    const evidenceId = this.page.url().match(/\/evidence(?:_checks)?\/(\d+)/)?.[1];
+    if (!evidenceId) {
+      throw new Error(`No evidence check id in ${this.page.url()}`);
+    }
+    await this.page.goto(`/evidence/${evidenceId}`);
+    await this.page.getByRole('link', { name: 'Start now' }).click();
+  }
+
+  async chooseCorrect() {
+    await this.page.getByRole('radio', {
+      name: 'Yes, the evidence is for the correct applicant and covers the correct time period',
+    }).check();
+  }
+
+  async chooseIncorrect() {
+    await this.page.getByRole('radio', {
+      name: 'No, there is a problem with the evidence and it needs to be returned',
+    }).check();
+  }
+
+  async returnIncorrectEvidence() {
+    await this.openAccuracy();
+    await this.chooseIncorrect();
+    await this.page.getByRole('button', { name: 'Next' }).click();
+  }
+
+  returnLetter() {
+    return this.page.locator('.evidence-confirmation-letter');
   }
 }

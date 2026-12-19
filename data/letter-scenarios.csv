@@ -1,25 +1,30 @@
-Scenario ID,Channel,Overview,Representative,Expected letter template
-SAV-16000,Paper,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.reject_over_savings_non_rep_html
-SAV-16000-REP,Paper,"Savings £16,000 or more, not refund",Representative,new_letters.reject.reject_over_savings_html
-SAV-16000-REF,Paper,"Savings £16,000 or more, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
-SAV-16000-REF-REP,Paper,"Savings £16,000 or more, refund",Representative,new_letters.refund.not_eligible_html
-INC-5000,Paper,"Income, none outcome (e.g. £5,000), not refund",Applicant,new_letters.reject.reject_over_income_no_rep_html
-INC-5000-REP,Paper,"Income, none outcome (e.g. £5,000), not refund",Representative,new_letters.reject.reject_over_income_html
-INC-5000-REF,Paper,"Income, none outcome, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
-INC-5000-REF-REP,Paper,"Income, none outcome, refund",Representative,new_letters.refund.not_eligible_html
-INC-1700,Paper,"Income, part outcome (e.g. £1,700), not refund",Applicant,new_letters.part-payment.send_part_payment_non_rep_html
-INC-1700-REP,Paper,"Income, part outcome (e.g. £1,700), not refund",Representative,new_letters.part-payment.send_part_payment_html
-INC-1700-REF,Paper,"Income, part outcome, refund",Applicant,new_letters.refund.part_html
-INC-1700-REF-REP,Paper,"Income, part outcome, refund",Representative,new_letters.refund.part_representation_html
-SAV-16000-ONL,Online,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.reject_over_savings_non_rep_html
-SAV-16000-REP-ONL,Online,"Savings £16,000 or more, not refund",Representative,new_letters.reject.reject_over_savings_html
-SAV-16000-REF-ONL,Online,"Savings £16,000 or more, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
-SAV-16000-REF-REP-ONL,Online,"Savings £16,000 or more, refund",Representative,new_letters.refund.not_eligible_html
-INC-5000-ONL,Online,"Income, none outcome (e.g. £5,000), not refund",Applicant,new_letters.reject.reject_over_income_no_rep_html
-INC-5000-REP-ONL,Online,"Income, none outcome (e.g. £5,000), not refund",Representative,new_letters.reject.reject_over_income_html
-INC-5000-REF-ONL,Online,"Income, none outcome, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
-INC-5000-REF-REP-ONL,Online,"Income, none outcome, refund",Representative,new_letters.refund.not_eligible_html
-INC-1700-ONL,Online,"Income, part outcome (e.g. £1,700), not refund",Applicant,new_letters.part-payment.send_part_payment_non_rep_html
-INC-1700-REP-ONL,Online,"Income, part outcome (e.g. £1,700), not refund",Representative,new_letters.part-payment.send_part_payment_html
-INC-1700-REF-ONL,Online,"Income, part outcome, refund",Applicant,new_letters.refund.part_html
-INC-1700-REF-REP-ONL,Online,"Income, part outcome, refund",Representative,new_letters.refund.part_representation_html
+Scenario ID,Channel,Overview,Representative,Refund,Fee,Married,Savings,Savings amount,Over 66,Benefits,Benefit evidence,Children,Income kinds,Partner income kinds,Income,Income period,Evidence income,Evidence result,Discretion,Fee paid months ago,Part payment,Part payment reason,Expected letter template
+SAV-16000,Paper,"Savings £16,000 or more, not refund",Applicant,No,100.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_non_rep_html
+SAV-16000-REP,Paper,"Savings £16,000 or more, not refund",Representative,No,100.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_html
+SAV-16000-REF,Paper,"Savings £16,000 or more, refund",Applicant,Yes,628.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.refund.not_eligible_non_rep_html
+SAV-16000-REF-REP,Paper,"Savings £16,000 or more, refund",Representative,Yes,628.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.refund.not_eligible_html
+INC-5000,Paper,"Income, none outcome (e.g. £5,000), not refund",Applicant,No,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.reject.reject_over_income_no_rep_html
+INC-5000-REP,Paper,"Income, none outcome (e.g. £5,000), not refund",Representative,No,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.reject.reject_over_income_html
+INC-5000-REF,Paper,"Income, none outcome, refund",Applicant,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.refund.not_eligible_non_rep_html
+INC-5000-REF-REP,Paper,"Income, none outcome, refund",Representative,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.refund.not_eligible_html
+INC-1700,Paper,"Income, part outcome (e.g. £1,700), not refund",Applicant,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.part-payment.send_part_payment_non_rep_html
+INC-1700-REP,Paper,"Income, part outcome (e.g. £1,700), not refund",Representative,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.part-payment.send_part_payment_html
+INC-1700-REF,Paper,"Income, part outcome, refund",Applicant,Yes,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.refund.part_html
+INC-1700-REF-REP,Paper,"Income, part outcome, refund",Representative,Yes,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.refund.part_representation_html
+SAV-16000-ONL,Online,"Savings £16,000 or more, not refund",Applicant,No,100.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_non_rep_html
+SAV-16000-REP-ONL,Online,"Savings £16,000 or more, not refund",Representative,No,100.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_html
+SAV-16000-REF-ONL,Online,"Savings £16,000 or more, refund",Applicant,Yes,628.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.refund.not_eligible_non_rep_html
+SAV-16000-REF-REP-ONL,Online,"Savings £16,000 or more, refund",Representative,Yes,628.00,No,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.refund.not_eligible_html
+INC-5000-ONL,Online,"Income, none outcome (e.g. £5,000), not refund",Applicant,No,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.reject.reject_over_income_no_rep_html
+INC-5000-REP-ONL,Online,"Income, none outcome (e.g. £5,000), not refund",Representative,No,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.reject.reject_over_income_html
+INC-5000-REF-ONL,Online,"Income, none outcome, refund",Applicant,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.refund.not_eligible_non_rep_html
+INC-5000-REF-REP-ONL,Online,"Income, none outcome, refund",Representative,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.refund.not_eligible_html
+INC-1700-ONL,Online,"Income, part outcome (e.g. £1,700), not refund",Applicant,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.part-payment.send_part_payment_non_rep_html
+INC-1700-REP-ONL,Online,"Income, part outcome (e.g. £1,700), not refund",Representative,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.part-payment.send_part_payment_html
+INC-1700-REF-ONL,Online,"Income, part outcome, refund",Applicant,Yes,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.refund.part_html
+INC-1700-REF-REP-ONL,Online,"Income, part outcome, refund",Representative,Yes,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,Yes,,0,,,new_letters.refund.part_representation_html
+SAV-16000-MAR,Paper,"Married, savings £16,000 or more, not refund",Applicant,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_non_rep_html
+SAV-16000-MAR-REP,Paper,"Married, savings £16,000 or more, not refund",Representative,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_html
+SAV-16000-MAR-ONL,Online,"Married, savings £16,000 or more, not refund",Applicant,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_non_rep_html
+SAV-16000-MAR-REP-ONL,Online,"Married, savings £16,000 or more, not refund",Representative,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_html
+INC-5000-MAR,Paper,"Married, income £5,000, not refund",Applicant,No,100.00,Yes,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.reject.reject_over_income_no_rep_html
