@@ -145,6 +145,55 @@ The same six journeys are listed twice, once as **Paper** and once as **Online**
 
 Income of £100 a month is a full remission and opens HMRC rather than a letter. It is not one of these rows.
 
+### Adding a letter scenario
+
+The runner reads `data/letter-scenarios.csv`. `results/letter-scenarios.csv` is the output of the last run. Add the new row to the file in `data/`.
+
+The header is:
+
+```csv
+Scenario ID,Channel,Overview,Representative,Expected letter template
+```
+
+| Column | What to put |
+| --- | --- |
+| Scenario ID | A unique id, such as `SAV-16000` |
+| Channel | `Paper` or `Online` |
+| Overview | One of the three strings the runner already knows, copied exactly |
+| Representative | `Applicant` or `Representative` |
+| Expected letter template | The I18n key the confirmation page renders |
+
+Quote a field that contains a comma. The Overview strings are:
+
+- `Savings £16,000 or more, not refund`
+- `Income, none outcome (e.g. £5,000), not refund`
+- `Income, none outcome, refund`
+
+The table above is a summary. The CSV Overview has to match one of these strings, including `not refund`.
+
+A Paper applicant row for the savings journey looks like this:
+
+```csv
+SAV-16000,Paper,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.reject_over_savings_non_rep_html
+```
+
+The same journey as a litigation friend uses `Representative` and `new_letters.reject.reject_over_savings_html`. The Online pair uses the same Overview and templates, with Channel `Online` and ids ending in `-ONL`.
+
+The expected key comes from the staff letter YAML. `LetterTemplates.md` lists those files. In `config/locales/new_letters_en.yml`, `reject_over_savings_non_rep_html` under `new_letters.reject` is the key `new_letters.reject.reject_over_savings_non_rep_html`. A represented application uses the representative letter. An applicant uses the `_non_rep` letter where the YAML has one.
+
+An Overview, Channel, or Representative the runner does not know is written as **Not run**. A new journey therefore needs code as well as a CSV row:
+
+1. Add a constant and a branch in `completeScenario` in `support/staff/paper/letterScenarios.ts`, and the same Overview check in `completeOnlineScenario` when the row can be Online.
+2. Drive the paper pages for that journey. Savings of £16,000 or more uses `patOlder`, because that savings option is offered only when the applicant is over 66. The other journeys use `alexTaylor`, a fee of `100.00`, and today's date received.
+3. If the public answers differ, extend `answerPublicApplication` in `support/public/onlineApplication.ts`. Online completion still uses a fee of `100.00`, today's date, and form `C100`. A refund also needs case number `CASE123` and the date the fee was paid.
+4. Add the Paper and Online rows, then run:
+
+```powershell
+npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium
+```
+
+Open `results/letter-scenarios.csv`. **Pass** means the phrase match equals the expected template. A row that throws is **Fail**, and the later rows still run.
+
 ### Public application (`tests/public/online-application.spec.ts`)
 
 The citizen uses a second browser tab. The staff session stays on the first tab. The journey, with the band test off, is the one in `specs/public/online-application.md`:
