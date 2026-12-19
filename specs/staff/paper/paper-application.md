@@ -121,7 +121,7 @@ If `band_calculation` is turned on, **Start now** opens **Date received and fee 
 **Steps**
 
 1. Press **Start now**.
-2. Enter Title `Ms`, First and middle names `Alex`, Last name `Taylor`, date of birth `31` `3` `1980`, National Insurance number `AB123456C`, leave Home Office reference blank, choose **Single**.
+2. Enter the seeded Faker applicant: title, first name, last name, a date of birth between 25 and 55, and a valid National Insurance number. Leave Home Office reference blank and choose **Single**.
 3. Press **Next**.
 
 **Expected**

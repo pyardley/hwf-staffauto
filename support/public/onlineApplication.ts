@@ -3,23 +3,13 @@ import { ConfirmationPage } from '@pages/public/ConfirmationPage';
 import { HomePage } from '@pages/public/HomePage';
 import { QuestionPage } from '@pages/public/QuestionPage';
 import { SummaryPage } from '@pages/public/SummaryPage';
-import { dateParts } from '@support/testData';
+import { alexTaylor, applicantAddress, applicantEmail, dateParts, friendAddress, litigationFriend } from '@support/testData';
 
 export type PublicApplicationChoices = {
   refund?: boolean;
   representative?: boolean;
   savings?: 'under-4250' | 'over-16000';
   afterSavings?: () => Promise<void>;
-};
-
-const APPLICANT = {
-  firstName: 'Alex',
-  lastName: 'Taylor',
-  niNumber: 'JL806367D',
-  email: 'alex.taylor@example.com',
-  street: '102 Petty France',
-  town: 'London',
-  postcode: 'SW1H 9AJ',
 };
 
 export async function openPublicApplication(homePage: HomePage, checklistPage: ChecklistPage) {
@@ -39,12 +29,16 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   if (choices.representative) {
     await questions.answerApplyingOnBehalf();
     await questions.chooseLitigationFriend();
-    await questions.enterLitigationFriend('Robin', 'Friend');
+    await questions.enterLitigationFriend(
+      litigationFriend.firstName,
+      litigationFriend.lastName,
+      friendAddress,
+    );
     await questions.answerOver16();
   } else {
     await questions.answerNotApplyingOnBehalf();
   }
-  await questions.answerNationalInsurance(APPLICANT.niNumber);
+  await questions.answerNationalInsurance(alexTaylor.niNumber ?? '');
   await questions.answerSingle();
   await questions.answerSavings(savings);
   if (choices.afterSavings) {
@@ -56,11 +50,15 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   await questions.answerMonthlyIncome('5000');
   await questions.answerProbateNo();
   await questions.answerNoCaseNumber();
-  await questions.answerDateOfBirth({ day: '31', month: '3', year: '1980' });
-  await questions.answerName(APPLICANT.firstName, APPLICANT.lastName);
-  await questions.enterAddress(APPLICANT.street, APPLICANT.town, APPLICANT.postcode);
+  await questions.answerDateOfBirth({
+    day: alexTaylor.day,
+    month: alexTaylor.month,
+    year: alexTaylor.year,
+  });
+  await questions.answerName(alexTaylor.firstName, alexTaylor.lastName);
+  await questions.enterAddress(applicantAddress.street, applicantAddress.town, applicantAddress.postcode);
   if (!choices.representative) {
-    await questions.answerEmail(APPLICANT.email);
+    await questions.answerEmail(applicantEmail);
   }
   // A refund skips paper-or-online only from the email question. A
   // representative never sees that question, so the address step still asks it.

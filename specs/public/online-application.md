@@ -17,7 +17,7 @@ An applicant who has not paid the fee, is applying for themselves, has a Nationa
 3. Refund — **Have you already paid the court or tribunal fee?** — **No**
 4. Form number — **I don’t have a form**
 5. Are you applying on behalf of someone else? — **No**
-6. Do you have a National Insurance number? — **Yes**, then a valid number such as `JL806367D`
+6. Do you have a National Insurance number? — **Yes**, then the seeded Faker number
 7. Your marital status — **Single**
 8. Savings and investments — **Less than £4,250**
 9. Benefits — **No**
@@ -26,7 +26,7 @@ An applicant who has not paid the fee, is applying for themselves, has a Nationa
 12. How much income did you receive? — `5000`, **This is for the last calendar month**
 13. Probate — **No**
 14. Case, claim or notice to pay number — **No**
-15. Date of birth — a date that makes the applicant under 66, such as `31 3 1980`
+15. Date of birth — the seeded Faker date, which keeps the applicant under 66
 16. Your details — title, first name, last name
 17. Address — house, town, postcode
 18. Email address
@@ -85,7 +85,7 @@ Branches from that spine:
 
 **Steps**
 
-1. Follow the journey above: fee not paid, no form number, not applying on behalf, National Insurance `JL806367D`, single, savings **Less than £4,250**, benefits **No**, no children, wages, income `5000` for the last calendar month, probate **No**, no case number, date of birth `31 3 1980`, a name, an address, an email, **Online service**.
+1. Follow the journey above: fee not paid, no form number, not applying on behalf, the seeded Faker National Insurance number, single, savings **Less than £4,250**, benefits **No**, no children, wages, income `5000` for the last calendar month, probate **No**, no case number, the seeded Faker date of birth, name, address, and email, **Online service**.
 2. On the summary, accept the declaration as the applicant and press **Submit application and continue**.
 
 **Expected**
@@ -102,7 +102,7 @@ Branches from that spine:
 1. Follow scenario 3, with these answers instead of "not applying on behalf":
    - **Are you applying on behalf of someone else?** — **Yes**
    - **Are you a legal representative or litigation friend?** — **Litigation friend**
-   - Representative first name `Robin`, last name `Friend`
+   - Representative first name and last name from the seeded Faker litigation friend, with a Faker address
    - Over 16 — **Yes**
 2. Continue from National Insurance as in scenario 3. The address step is followed by the paper-or-online question, not by the applicant email question. Choose **Online service**.
 3. Accept the declaration as the representative and submit.

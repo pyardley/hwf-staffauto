@@ -12,7 +12,7 @@ import {
   submitPersonalDetails,
   applicationId,
 } from '@support/staff/paper/steps';
-import { alexTaylor, dateParts, monthsAgo, standardFee } from '@support/testData';
+import { alexTaylor, dateParts, displayName, litigationFriend, monthsAgo, standardFee } from '@support/testData';
 
 test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
   test.describe.configure({ timeout: 1_800_000 });
@@ -334,7 +334,7 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await expect(page.getByRole('heading', { name: 'Savings and investments', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Benefits', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Income', level: 2 })).toBeVisible();
-    await expect(page.getByText('Ms Alex Taylor')).toBeVisible();
+    await expect(page.getByText(displayName(alexTaylor))).toBeVisible();
     await expect(page.getByText('N1')).toBeVisible();
     await expect(page.getByText('CASE123')).toBeVisible();
     await expect(page.getByText('800')).toBeVisible();
@@ -391,7 +391,7 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await declarationPage.next();
     await expect(page).toHaveURL(representativePage.path);
     await expect(representativePage.heading()).toHaveText('Representative details');
-    await representativePage.fillNames('Robin', 'Friend');
+    await representativePage.fillNames(litigationFriend.firstName, litigationFriend.lastName);
     await representativePage.next();
     await expect(page).toHaveURL(summaryPage.path);
   });
@@ -457,7 +457,7 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await continueToSummary(journey);
 
     await expect(page).toHaveURL(new RegExp(`/applications/${id}/summary$`));
-    await expect(page.getByText('Ms Alex Jordan')).toBeVisible();
+    await expect(page.getByText(displayName({ ...alexTaylor, lastName: 'Jordan' }))).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Application complete' })).toHaveCount(0);
   });
 });

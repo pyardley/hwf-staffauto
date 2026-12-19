@@ -4,6 +4,7 @@
 import { test, expect } from '@fixtures/fixtures';
 import { matchLetterTemplate } from '@support/letterTemplates';
 import { answerPublicApplication, openPublicApplication, referenceFromConfirmation, submitPublicSummary } from '@support/public/onlineApplication';
+import { litigationFriend } from '@support/testData';
 import { completeOnlineApplication } from '@support/staff/online/completeOnlineApplication';
 import { ConfirmationPage } from '@pages/staff/online/ConfirmationPage';
 
@@ -77,7 +78,7 @@ test.describe('Public application', { tag: '@e2e' }, () => {
     await openPublicApplication(publicHomePage, checklistPage);
     await answerPublicApplication(questionPage, { representative: true });
 
-    await expect(publicSummaryPage.page.getByText('Robin Friend')).toBeVisible();
+    await expect(publicSummaryPage.page.getByText(`${litigationFriend.firstName} ${litigationFriend.lastName}`)).toBeVisible();
     await submitPublicSummary(publicSummaryPage);
     const reference = await referenceFromConfirmation(publicConfirmationPage);
 

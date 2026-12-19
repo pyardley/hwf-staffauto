@@ -133,7 +133,7 @@ The same six journeys are listed twice, once as **Paper** and once as **Online**
 | Overview | Representative | Letter |
 | --- | --- | --- |
 | Savings £16,000 or more, not a refund | Applicant | `new_letters.reject.reject_over_savings_non_rep_html` |
-| Savings £16,000 or more, not a refund | Representative (litigation friend Robin Friend) | `new_letters.reject.reject_over_savings_html` |
+| Savings £16,000 or more, not a refund | Representative (litigation friend) | `new_letters.reject.reject_over_savings_html` |
 | Income £5,000, no benefits, savings under the lower limit, not a refund | Applicant | `new_letters.reject.reject_over_income_no_rep_html` |
 | Income £5,000, no benefits, savings under the lower limit, not a refund | Representative | `new_letters.reject.reject_over_income_html` |
 | Same income, fee already paid | Applicant | `new_letters.refund.not_eligible_non_rep_html` |
@@ -151,8 +151,8 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 
 - **Start now** opens the checklist, and **Continue** opens **Have you already paid the court or tribunal fee?**
 - **Continue** on that question with nothing selected stays there and shows an error.
-- An applicant who has not paid, has National Insurance number `JL806367D`, is single, has savings under £4,250, claims no benefits, has no children, has wages of £5,000 for the last calendar month, and chooses **Online service** receives an `HWF-` reference. Staff then complete it, and the letter is the non-representative income rejection.
-- The same journey as a litigation friend named Robin Friend uses the representative income rejection.
+- An applicant who has not paid, has a valid National Insurance number, is single, has savings under £4,250, claims no benefits, has no children, has wages of £5,000 for the last calendar month, and chooses **Online service** receives an `HWF-` reference. The name, address, email, date of birth, and National Insurance number come from Faker. Staff then complete it, and the letter is the non-representative income rejection.
+- The same journey as a litigation friend uses the representative income rejection.
 - Savings of **£16,000 or more** still reach confirmation, and staff issue the non-representative savings rejection.
 - A fee already paid skips **Will you be making your court or tribunal application on paper or using an online service?** for an applicant, and staff issue the non-representative refund letter. A representative refund is only in the letter scenarios: a representative never sees the email page, so they still answer paper-or-online.
 - **Finish** on the confirmation page without the checkbox stays there and asks the citizen to confirm they will add the reference to the court application.

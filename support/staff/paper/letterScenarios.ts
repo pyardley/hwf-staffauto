@@ -23,7 +23,7 @@ import { parseCsv, toCsv } from '../../csv';
 import { loadLetterTemplates, matchLetterTemplate, matchLetterTemplateByRegex } from '../../letterTemplates';
 import { answerPublicApplication, openPublicApplication, referenceFromConfirmation, submitPublicSummary } from '../../public/onlineApplication';
 import { completeOnlineApplication } from '../online/completeOnlineApplication';
-import { alexTaylor, dateParts, patOlder, standardFee } from '../../testData';
+import { alexTaylor, dateParts, litigationFriend, patOlder, standardFee } from '../../testData';
 import { applicationId, submitPersonalDetails } from './steps';
 
 export const scenarioInputPath = path.join('data', 'letter-scenarios.csv');
@@ -224,7 +224,7 @@ async function signAsFriend(pages: LetterJourney) {
   await pages.declarationPage.open(applicationId(pages.summaryPage.page));
   await pages.declarationPage.chooseFriend();
   await pages.declarationPage.next();
-  await pages.representativePage.fillNames('Robin', 'Friend');
+  await pages.representativePage.fillNames(litigationFriend.firstName, litigationFriend.lastName);
   await pages.representativePage.next();
   await pages.summaryPage.heading().waitFor({ state: 'visible' });
 }

@@ -149,7 +149,7 @@ Branches from that spine:
 
 Add these rows to `data/letter-scenarios.csv`. Channel is `Online`. The overview, representative, and expected template match the paper rows. The runner must take the public journey for `Online` and the existing **Start now** journey for `Paper`. Until that branch exists, do not add the rows: the current runner would start a paper application for them.
 
-Each row is one public submission plus staff scenario 5. The fee on **Application details** is `100.00` and the date received is today. Representative rows use public scenario 4 (litigation friend `Robin Friend`) and expect the representative template. Applicant rows use public scenario 3 and expect the non-representative template.
+Each row is one public submission plus staff scenario 5. The fee on **Application details** is `100.00` and the date received is today. Representative rows use public scenario 4 (the seeded Faker litigation friend) and expect the representative template. Applicant rows use public scenario 3 and expect the non-representative template.
 
 | Scenario ID | Channel | Overview | Representative | Public answers that differ from scenario 3 | Expected letter template |
 | --- | --- | --- | --- | --- | --- |

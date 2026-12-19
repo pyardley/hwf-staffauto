@@ -47,10 +47,14 @@ export class QuestionPage extends PublicPage {
     await this.continue();
   }
 
-  async enterLitigationFriend(firstName: string, lastName: string) {
+  async enterLitigationFriend(
+    firstName: string,
+    lastName: string,
+    address: { street: string; town: string; postcode: string },
+  ) {
     await this.page.getByLabel('First name').fill(firstName);
     await this.page.getByLabel('Last name').fill(lastName);
-    await this.enterAddress('1 Friend Street', 'London', 'SW1H 9AJ');
+    await this.enterAddress(address.street, address.town, address.postcode);
   }
 
   async answerOver16() {
