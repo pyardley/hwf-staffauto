@@ -34,6 +34,7 @@ export const scenarioInputPath = path.join('data', 'letter-scenarios.csv');
 export const scenarioOutputPath = path.join('results', 'letter-scenarios.csv');
 
 const SAVINGS_OVER_16000 = 'Savings £16,000 or more, not refund';
+const SAVINGS_OVER_16000_REFUND = 'Savings £16,000 or more, refund';
 const INCOME_NONE_5000 = 'Income, none outcome (e.g. £5,000), not refund';
 const INCOME_REFUND_NONE = 'Income, none outcome, refund';
 const INCOME_PART_1700 = 'Income, part outcome (e.g. £1,700), not refund';
@@ -176,6 +177,8 @@ async function completeScenario(scenario: LetterScenario, pages: LetterJourney) 
   }
   if (scenario.overview === SAVINGS_OVER_16000) {
     await reachSavingsOver16000(pages);
+  } else if (scenario.overview === SAVINGS_OVER_16000_REFUND) {
+    await reachSavingsOver16000Refund(pages);
   } else if (scenario.overview === INCOME_NONE_5000) {
     await reachIncomeOf5000(pages);
   } else if (scenario.overview === INCOME_REFUND_NONE) {
@@ -204,6 +207,22 @@ async function completeScenario(scenario: LetterScenario, pages: LetterJourney) 
 async function reachSavingsOver16000(pages: LetterJourney) {
   await submitPersonalDetails(pages, alexTaylor);
   await pages.applicationDetailsPage.fillStandard(standardFee);
+  await pages.applicationDetailsPage.next();
+  await pages.savingsInvestmentsPage.choose16000OrMore();
+  await pages.savingsInvestmentsPage.next();
+  await pages.declarationPage.heading().waitFor({ state: 'visible' });
+}
+
+async function reachSavingsOver16000Refund(pages: LetterJourney) {
+  const received = dateParts(new Date());
+  await pages.homePage.goto();
+  await pages.homePage.startPaperApplication();
+  await pages.feeStatusPage.fillReceived(received);
+  await pages.feeStatusPage.markRefund(received);
+  await pages.feeStatusPage.next();
+  await pages.personalDetailsPage.enter(alexTaylor);
+  await pages.personalDetailsPage.next();
+  await pages.applicationDetailsPage.fillStandard(partPaymentFee);
   await pages.applicationDetailsPage.next();
   await pages.savingsInvestmentsPage.choose16000OrMore();
   await pages.savingsInvestmentsPage.next();
@@ -281,8 +300,11 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
   if (!representative && !applicant) {
     return undefined;
   }
-  const refund = scenario.overview === INCOME_REFUND_NONE || scenario.overview === INCOME_PART_REFUND;
-  const savingsOver16000 = scenario.overview === SAVINGS_OVER_16000;
+  const refund = scenario.overview === INCOME_REFUND_NONE
+    || scenario.overview === INCOME_PART_REFUND
+    || scenario.overview === SAVINGS_OVER_16000_REFUND;
+  const savingsOver16000 = scenario.overview === SAVINGS_OVER_16000
+    || scenario.overview === SAVINGS_OVER_16000_REFUND;
   const incomeOf5000 = scenario.overview === INCOME_NONE_5000;
   const incomePart = scenario.overview === INCOME_PART_1700 || scenario.overview === INCOME_PART_REFUND;
   if (!refund && !savingsOver16000 && !incomeOf5000 && !incomePart) {
@@ -304,7 +326,7 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
     pages.onlineCheckDetailsPage,
     reference,
     refund,
-    incomePart ? partPaymentFee : '100.00',
+    incomePart || scenario.overview === SAVINGS_OVER_16000_REFUND ? partPaymentFee : '100.00',
   );
   if (incomePart) {
     await pages.evidenceCheckPage.confirmPaperIncome(partPaymentIncome);

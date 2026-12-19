@@ -39,4 +39,13 @@ export class HomePage extends BasePage {
     await this.page.getByRole('textbox', { name: 'Search' }).fill(reference);
     await this.page.getByRole('button', { name: 'Search' }).click();
   }
+
+  // Last applications lists the reference. Search finds one that has dropped off that list.
+  async openApplication(reference: string) {
+    const listed = this.page.getByRole('link', { name: reference, exact: true });
+    if ((await listed.count()) === 0) {
+      await this.searchForApplication(reference);
+    }
+    await this.page.getByRole('link', { name: reference, exact: true }).click();
+  }
 }

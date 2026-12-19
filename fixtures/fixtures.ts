@@ -26,6 +26,10 @@ import { FeeApprovalPage } from '@pages/staff/paper/FeeApprovalPage';
 import { SummaryPage } from '@pages/staff/paper/SummaryPage';
 import { ConfirmationPage } from '@pages/staff/paper/ConfirmationPage';
 import { EvidenceCheckPage } from '@pages/staff/EvidenceCheckPage';
+import { PartPaymentPage } from '@pages/staff/PartPaymentPage';
+import { PartPaymentAccuracyPage } from '@pages/staff/PartPaymentAccuracyPage';
+import { PartPaymentSummaryPage } from '@pages/staff/PartPaymentSummaryPage';
+import { PartPaymentConfirmationPage } from '@pages/staff/PartPaymentConfirmationPage';
 
 const AD_DOMAIN_PATTERN = /\.(doubleclick|googlesyndication|adnxs)\.com/;
 const staffAuthFile = 'playwright/.auth/staff.json';
@@ -52,6 +56,10 @@ type Fixtures = {
   summaryPage: SummaryPage;
   confirmationPage: ConfirmationPage;
   evidenceCheckPage: EvidenceCheckPage;
+  partPaymentPage: PartPaymentPage;
+  partPaymentAccuracyPage: PartPaymentAccuracyPage;
+  partPaymentSummaryPage: PartPaymentSummaryPage;
+  partPaymentConfirmationPage: PartPaymentConfirmationPage;
   publicPage: Page;
   publicHomePage: PublicHomePage;
   checklistPage: ChecklistPage;
@@ -103,6 +111,10 @@ export const test = base.extend<Fixtures>({
   summaryPage: async ({ page }, use) => use(new SummaryPage(page)),
   confirmationPage: async ({ page }, use) => use(new ConfirmationPage(page)),
   evidenceCheckPage: async ({ page }, use) => use(new EvidenceCheckPage(page)),
+  partPaymentPage: async ({ page }, use) => use(new PartPaymentPage(page)),
+  partPaymentAccuracyPage: async ({ page }, use) => use(new PartPaymentAccuracyPage(page)),
+  partPaymentSummaryPage: async ({ page }, use) => use(new PartPaymentSummaryPage(page)),
+  partPaymentConfirmationPage: async ({ page }, use) => use(new PartPaymentConfirmationPage(page)),
   publicPage: async ({ context }, use) => {
     const tab = await context.newPage();
     // A public question is a separate document from the staff app. Cap each

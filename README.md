@@ -6,6 +6,77 @@ Page objects extend `BasePage`. Staff sign-in and home are in `pages/staff/`. Pa
 
 Plans for the journeys live under `specs/`.
 
+## Contents
+
+- [Project structure](#project-structure)
+- [What you need](#what-you-need)
+- [Install](#install)
+- [Start the applications](#start-the-applications)
+  - [Feature switches](#feature-switches)
+  - [Users](#users)
+- [Run the tests](#run-the-tests)
+- [What the suite covers](#what-the-suite-covers)
+  - [Smoke](#smoke-testsstaffseedspects-testsstaffsign-inspects)
+  - [Paper application](#paper-application-testsstaffpaperpaper-applicationspects)
+  - [Letter templates](#letter-templates-testsstaffpaperletter-templatesspects)
+  - [Adding a letter scenario](#adding-a-letter-scenario)
+  - [Public application](#public-application-testspubliconline-applicationspects)
+- [Not covered](#not-covered)
+- [Agents](#agents)
+- [License](#license)
+
+## Project structure
+
+The suite is a Playwright and TypeScript project. Page objects, tests, and plans follow the same split: staff sign-in and home, paper processing, online processing on the staff app, and the public application.
+
+```
+hwf-staffauto/
+  .claude/agents/          Planner, generator, and healer agents
+  .github/workflows/       CI workflow
+  components/              Shared widgets, such as the staff navigation
+  data/                    Letter scenario input
+  fixtures/                Playwright fixtures that construct the page objects
+  pages/                   Page objects
+    staff/                 Sign-in, home, staff admin, evidence, and part payment
+    staff/paper/           Paper processing pages
+    staff/online/          Staff pages that complete an online application
+    public/                Citizen pages on the public app
+  specs/                   Markdown plans for the journeys
+    staff/paper/
+    staff/online/
+    public/
+  support/                 Shared helpers and journey steps
+    staff/                 Role changes and the part-payment check
+    staff/paper/           Paper steps and the letter-scenario runner
+    staff/online/          Completing an online application on the staff app
+    public/                Public application answers
+  tests/                   Playwright specs
+    staff/                 Setup, smoke, and sign-in
+    staff/paper/           Paper application and letter templates
+    public/                Public application
+  playwright.config.ts     Browsers, timeouts, and the staff session
+  package.json             Scripts and dependencies
+  tsconfig.json            TypeScript paths for pages, fixtures, and support
+  .env.example             Variables copied to `.env`
+  CLAUDE.md                Page-object and locator rules
+  README.md
+```
+
+| Path | What it holds |
+| --- | --- |
+| `pages/` | Page objects. Each one extends `BasePage`, exposes a `path`, and has no assertions. `pages/README.md` describes the split. |
+| `components/` | Shared multi-element widgets. They are plain classes and do not extend `BasePage`. |
+| `fixtures/fixtures.ts` | One fixture per page object. Tests take those fixtures instead of constructing pages inline. A public journey uses a second browser tab. |
+| `support/` | Journey helpers that span more than one page, plus `testData.ts`, `csv.ts`, and `letterTemplates.ts`. |
+| `tests/` | Specs. `tests/staff/auth.setup.ts` signs in and saves `playwright/.auth/staff.json`. |
+| `specs/` | Plans written for the planner, generator, and healer. |
+| `data/letter-scenarios.csv` | Input rows for the letter test. |
+| `results/` | Output of the last letter run. Not committed. |
+| `playwright/.auth/` | Saved staff session. Not committed. |
+| `.env` | Local URLs and passwords. Not committed. Copy `.env.example`. |
+
+`node_modules/`, `test-results/`, and `playwright-report/` are created by install and by a test run.
+
 ## What you need
 
 - Node.js 20 or later, and npm.
@@ -195,6 +266,8 @@ The same journeys are listed twice, once as **Paper** and once as **Online**:
 | --- | --- | --- |
 | Savings £16,000 or more, not a refund | Applicant | `new_letters.reject.reject_over_savings_non_rep_html` |
 | Savings £16,000 or more, not a refund | Representative (litigation friend) | `new_letters.reject.reject_over_savings_html` |
+| Savings £16,000 or more, fee already paid | Applicant | `new_letters.refund.not_eligible_non_rep_html` |
+| Savings £16,000 or more, fee already paid | Representative | `new_letters.refund.not_eligible_html` |
 | Income £5,000, no benefits, savings under the lower limit, not a refund | Applicant | `new_letters.reject.reject_over_income_no_rep_html` |
 | Income £5,000, no benefits, savings under the lower limit, not a refund | Representative | `new_letters.reject.reject_over_income_html` |
 | Same income, fee already paid | Applicant | `new_letters.refund.not_eligible_non_rep_html` |
@@ -204,9 +277,9 @@ The same journeys are listed twice, once as **Paper** and once as **Online**:
 | Same income, fee already paid | Applicant | `new_letters.refund.part_html` |
 | Same income, fee already paid | Representative | `new_letters.refund.part_representation_html` |
 
-**Paper** uses **Start now** on the staff app. Fee status records today's date received, which selects calculation scheme `q4_23`. The fee is £100, except the part-payment journey, which uses the dumped fee of £628 so income of £1,700 leaves an amount to pay. The confirmation reference is the `PA…` reference. A part outcome is sent for an income evidence check before the letter. The check is completed with paper evidence of £1,700. The letter is the `new_letters` template.
+**Paper** uses **Start now** on the staff app. Fee status records today's date received, which selects calculation scheme `q4_23`. The fee is £100, except the part-payment journey and the savings refund journey, which use the dumped fee of £628. Income of £1,700 with that fee leaves an amount to pay. The confirmation reference is the `PA…` reference. A part outcome is sent for an income evidence check before the letter. The check is completed with paper evidence of £1,700. The letter is the `new_letters` template.
 
-**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey, which uses £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome is sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so a part outcome that is not a refund uses the `new_letters.part-payment` template, and a part outcome that is a refund uses the `new_letters.refund` template. The reference stored in the results is the `HWF-` reference.
+**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey and the savings refund journey, which use £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome is sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so a part outcome that is not a refund uses the `new_letters.part-payment` template, and a part outcome that is a refund uses the `new_letters.refund` template. The reference stored in the results is the `HWF-` reference.
 
 Income of £100 a month is a full remission and opens HMRC rather than a letter. It is not one of these rows.
 
@@ -231,6 +304,7 @@ Scenario ID,Channel,Overview,Representative,Expected letter template
 Quote a field that contains a comma. The Overview strings are:
 
 - `Savings £16,000 or more, not refund`
+- `Savings £16,000 or more, refund`
 - `Income, none outcome (e.g. £5,000), not refund`
 - `Income, none outcome, refund`
 - `Income, part outcome (e.g. £1,700), not refund`
@@ -251,7 +325,7 @@ The expected key comes from the staff letter YAML. `LetterTemplates.md` lists th
 An Overview, Channel, or Representative the runner does not know is written as **Not run**. A new journey therefore needs code as well as a CSV row:
 
 1. Add a constant and a branch in `completeScenario` in `support/staff/paper/letterScenarios.ts`, and the same Overview check in `completeOnlineScenario` when the row can be Online.
-2. Drive the paper pages for that journey. Fee status records today's date received and whether the fee has already been paid. The journeys use `alexTaylor`. The fee is `100.00`, except a part outcome, which uses `628.00` and income `1700`. A part outcome then needs the income evidence check completed before the letter is read.
+2. Drive the paper pages for that journey. Fee status records today's date received and whether the fee has already been paid. The journeys use `alexTaylor`. The fee is `100.00`, except a part outcome, which uses `628.00` and income `1700`. A part outcome then needs the income evidence check completed before the letter is read. A later part-payment check uses `reachPartPaymentSummary` in `support/staff/completePartPayment.ts`: open the reference, **Start now**, **Yes**, and stop on the summary. **No** uses `reachPartPaymentNotReadySummary` and needs a reason. `completePartPayment` and `completePartPaymentNotReady` then press **Complete processing**.
 3. If the public answers differ, extend `answerPublicApplication` in `support/public/onlineApplication.ts`. Online completion uses today's date and form `C100`. The fee is `100.00`, except a part outcome, which uses `628.00`. A refund also needs case number `CASE123` and the date the fee was paid.
 4. Add the Paper and Online rows, then run:
 
@@ -282,6 +356,7 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - Benefits **Yes** through the DWP evidence page, and an online application that staff cannot process because it is incomplete.
 - A blank, unknown, or already-processed reference on **Process an online application**, and an online fee at the approval threshold.
 - Income of £100 as a letter. The paper suite checks that this outcome opens HMRC instead.
+- Completing a waiting part payment, including **No** on **Is the part-payment ready to process?**. The steps are in `support/staff/completePartPayment.ts` and are not yet a letter row.
 
 ## Agents
 
