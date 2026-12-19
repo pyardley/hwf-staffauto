@@ -28,3 +28,11 @@ SAV-16000-MAR-REP,Paper,"Married, savings £16,000 or more, not refund",Represen
 SAV-16000-MAR-ONL,Online,"Married, savings £16,000 or more, not refund",Applicant,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_non_rep_html
 SAV-16000-MAR-REP-ONL,Online,"Married, savings £16,000 or more, not refund",Representative,No,100.00,Yes,over-16000,,No,No,,0,wage,wage,,last-month,,,,0,,,new_letters.reject.reject_over_savings_html
 INC-5000-MAR,Paper,"Married, income £5,000, not refund",Applicant,No,100.00,Yes,under-4250,,No,No,,0,wage,wage,5000,last-month,,,,0,,,new_letters.reject.reject_over_income_no_rep_html
+INC-1000-REF,Paper,"Income, full outcome (e.g. £1,000), refund",Applicant,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,1000,last-month,1000,Yes,,0,,,new_letters.refund.full_html
+INC-1000-REF-REP,Paper,"Income, full outcome (e.g. £1,000), refund",Representative,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,1000,last-month,1000,Yes,,0,,,new_letters.refund.full_representative_html
+INC-1000-REF-ONL,Online,"Income, full outcome (e.g. £1,000), refund",Applicant,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,1000,last-month,1000,Yes,,0,,,new_letters.refund.full_html
+INC-1000-REF-REP-ONL,Online,"Income, full outcome (e.g. £1,000), refund",Representative,Yes,100.00,No,under-4250,,No,No,,0,wage,wage,1000,last-month,1000,Yes,,0,,,new_letters.refund.full_representative_html
+EVD-BAD,Paper,"Income evidence incorrect, not refund",Applicant,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_non_rep_html
+EVD-BAD-REP,Paper,"Income evidence incorrect, not refund",Representative,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_html
+EVD-BAD-ONL,Online,"Income evidence incorrect, not refund",Applicant,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_non_rep_html
+EVD-BAD-REP-ONL,Online,"Income evidence incorrect, not refund",Representative,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_html

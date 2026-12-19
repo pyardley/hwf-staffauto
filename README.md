@@ -19,6 +19,7 @@ Plans for the journeys live under `specs/`.
   - [Smoke](#smoke-testsstaffseedspects-testsstaffsign-inspects)
   - [Paper application](#paper-application-testsstaffpaperpaper-applicationspects)
   - [Letter templates](#letter-templates-testsstaffpaperletter-templatesspects)
+  - [LetterTemplates.md coverage](#lettertemplatesmd-coverage)
   - [Adding a letter scenario](#adding-a-letter-scenario)
   - [Public application](#public-application-testspubliconline-applicationspects)
 - [Not covered](#not-covered)
@@ -80,6 +81,8 @@ hwf-staffauto/
 ## What you need
 
 - Node.js 20 or later, and npm.
+- Ubuntu under WSL, with rbenv and Ruby 4.0.10 for both Rails apps.
+- Redis on port 6379, and PostgreSQL on port 5432 for the staff app.
 - The staff app (`hwf-staffapp`) and the public app (`hwf-publicapp`) checked out beside this repo, so the staff app is `../hwf-staffapp`.
 - A staff user whose office has at least one jurisdiction. **Start now** is missing when the office has none.
 - `band_calculation` switched on on the staff app. With it on, **Start now** opens **Date received and fee status**, and a date received on or after 27 October 2023 uses the `q4_23` pages.
@@ -123,19 +126,60 @@ copy .env.example .env
 
 ## Start the applications
 
-In Ubuntu under WSL, with the Ruby that each app already uses:
+This suite uses the staff app at [http://127.0.0.1:3001/](http://127.0.0.1:3001/) and the public app at [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Those ports match `.env.example`. Each app's `Procfile` uses the other port (`hwf-staffapp` defaults to 3000, `hwf-publicapp` defaults to 3001), so start both servers with an explicit `-p`.
+
+Run the servers in Ubuntu under WSL. Use the Ruby from each app's `.ruby-version` (4.0.10) through rbenv. The Windows Ruby on `PATH` is a different install.
+
+Redis must be listening on 6379. The staff app also needs PostgreSQL on 5432. The public app stores the journey in Redis. In WSL:
 
 ```bash
+redis-cli ping
+pg_isready -h localhost -p 5432
+```
+
+`redis-cli ping` should print `PONG`. If either service is down, start it before Rails.
+
+Ports 3000 and 3001 must be free. From PowerShell:
+
+```powershell
+Get-NetTCPConnection -LocalPort 3000,3001 -ErrorAction SilentlyContinue |
+  Select-Object LocalAddress,LocalPort,OwningProcess,State
+```
+
+If another process or container is already bound to those ports, stop it first. A page that is not Help with Fees on 3000 or 3001 is the usual sign that the wrong service is listening.
+
+Open two Ubuntu shells. From PowerShell, `wsl.exe -d Ubuntu` starts one. In the first shell, start the staff app:
+
+```bash
+export PATH="$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH"
+eval "$(rbenv init - bash)"
 cd /mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-staffapp
 export RAILS_RELOADING=false
 bundle exec rails server -b 127.0.0.1 -p 3001
 ```
 
+In the second shell, start the public app:
+
 ```bash
+export PATH="$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH"
+eval "$(rbenv init - bash)"
 cd /mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-publicapp
 export RAILS_RELOADING=false
 bundle exec rails server -b 127.0.0.1 -p 3000
 ```
+
+Leave each shell open. Puma prints `Listening on http://127.0.0.1:3001` for the staff app and `Listening on http://127.0.0.1:3000` for the public app. The first request after boot compiles assets and can take about half a minute.
+
+Confirm both apps from PowerShell:
+
+```powershell
+(Invoke-WebRequest -Uri "http://127.0.0.1:3001/users/sign_in" -UseBasicParsing).Content |
+  Select-String "Help with fees - Sign in"
+(Invoke-WebRequest -Uri "http://127.0.0.1:3000/" -UseBasicParsing).Content |
+  Select-String "Help with fees"
+```
+
+The staff sign-in page title is `Help with fees - Sign in`. The public home page title is `Help with fees - MoJ`. The public app's development `SUBMISSION_URL` must be `http://localhost:3001` so an online application posts to the staff app.
 
 Smoke tests need only the staff app. Paper tests need only the staff app. Anything tagged as a public or online letter scenario needs both.
 
@@ -260,7 +304,7 @@ One test reads `data/letter-scenarios.csv` and writes `results/letter-scenarios.
 
 **Pass** or **Fail** is the phrase match against the staff letter YAML. The regex column is recorded as well and does not decide the status.
 
-The same journeys are listed twice, once as **Paper** and once as **Online**:
+Most journeys are listed twice, once as **Paper** and once as **Online**. The married income £5,000 row is Paper only.
 
 | Overview | Representative | Letter |
 | --- | --- | --- |
@@ -279,12 +323,44 @@ The same journeys are listed twice, once as **Paper** and once as **Online**:
 | Income £1,700, no benefits, savings under the lower limit, not a refund | Representative | `new_letters.part-payment.send_part_payment_html` |
 | Same income, fee already paid | Applicant | `new_letters.refund.part_html` |
 | Same income, fee already paid | Representative | `new_letters.refund.part_representation_html` |
+| Income £1,000, no benefits, savings under the lower limit, fee already paid | Applicant | `new_letters.refund.full_html` |
+| Income £1,000, no benefits, savings under the lower limit, fee already paid | Representative | `new_letters.refund.full_representative_html` |
+| Income evidence incorrect, not a refund | Applicant | `new_letters.evidence.evidence_incorrect_non_rep_html` |
+| Income evidence incorrect, not a refund | Representative | `new_letters.evidence.evidence_incorrect_html` |
 
-**Paper** uses **Start now** on the staff app. Fee status records today's date received, which selects calculation scheme `q4_23`. The fee is £100, except the part-payment journey and the savings refund journey, which use the dumped fee of £628. Income of £1,700 with that fee leaves an amount to pay. The confirmation reference is the `PA…` reference. A part outcome is sent for an income evidence check before the letter. The check is completed with paper evidence of £1,700. The letter is the `new_letters` template.
+**Paper** uses **Start now** on the staff app. Fee status records today's date received, which selects calculation scheme `q4_23`. The fee is £100, except the part-payment journey, the savings refund journey, and the evidence-incorrect journey, which use the dumped fee of £628. Income of £1,700 with that fee leaves an amount to pay. The confirmation reference is the `PA…` reference. A part outcome, a full refund, and an evidence-incorrect row are sent for an income evidence check before the letter. A part outcome and a full refund complete that check with paper evidence of the same income. Evidence result `No` returns the evidence and reads the incorrect-evidence letter on Application complete. The letter is the `new_letters` template.
 
-**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey and the savings refund journey, which use £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome is sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so a part outcome that is not a refund uses the `new_letters.part-payment` template, and a part outcome that is a refund uses the `new_letters.refund` template. The reference stored in the results is the `HWF-` reference.
+**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey, the savings refund journey, and the evidence-incorrect journey, which use £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome, a full refund, and an evidence-incorrect row are sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so a part outcome that is not a refund uses the `new_letters.part-payment` template, and a part outcome that is a refund uses the `new_letters.refund` template. The reference stored in the results is the `HWF-` reference.
 
 Income of £100 a month is a full remission and opens HMRC rather than a letter. It is not one of these rows.
+
+### LetterTemplates.md coverage
+
+`LetterTemplates.md` names the Application complete letter that `letter_template()` would return, and the evidence-request letter shown while the application is still `waiting_for_evidence`. `data/letter-scenarios.csv` covers 14 of the 19 confirmation keys in that file.
+
+Covered, each as applicant and representative:
+
+| Outcome | Applicant | Representative |
+| --- | --- | --- |
+| Savings reject, not a refund | `new_letters.reject.reject_over_savings_non_rep_html` | `new_letters.reject.reject_over_savings_html` |
+| Income reject, not a refund | `new_letters.reject.reject_over_income_no_rep_html` | `new_letters.reject.reject_over_income_html` |
+| Part payment, UCD on | `new_letters.part-payment.send_part_payment_non_rep_html` | `new_letters.part-payment.send_part_payment_html` |
+| Refund, not eligible | `new_letters.refund.not_eligible_non_rep_html` | `new_letters.refund.not_eligible_html` |
+| Refund, part | `new_letters.refund.part_html` | `new_letters.refund.part_representation_html` |
+| Refund, full | `new_letters.refund.full_html` | `new_letters.refund.full_representative_html` |
+| Evidence incorrect | `new_letters.evidence.evidence_incorrect_non_rep_html` | `new_letters.evidence.evidence_incorrect_html` |
+
+These templates from `LetterTemplates.md` have no CSV row:
+
+| Outcome | Applicant | Representative |
+| --- | --- | --- |
+| Failed benefit check, refund | `new_letters.reject.dwp_reject_no_benefits_refund_html` | `new_letters.reject.dwp_reject_no_benefits_refund_representation_html` |
+| Failed benefit check, not a refund | `new_letters.reject.dwp_reject_no_benefits_html` | `new_letters.reject.dwp_reject_no_benefits_representation_html` |
+| Older part-payment letter, UCD off | `letters.part-payment.send_part_payment_html` | same key; that letter has no applicant version |
+
+The evidence-request letter has no CSV row. While the application is `waiting_for_evidence`, the page builds `new_letters.new_letters.processed_application`: header, the income sections for `income_kind`, prisoner income, and footer. `letter_template()` returns that list of keys.
+
+`letter_template()` returns `nil` when Application complete shows next steps and no letter: a decision override, or a full or part outcome with no refund. Those cases show next steps only. The CSV has no rows for them.
 
 ### Adding a letter scenario
 
@@ -370,6 +446,8 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - A blank, unknown, or already-processed reference on **Process an online application**, and an online fee at the approval threshold.
 - Income of £100 as a letter. The paper suite checks that this outcome opens HMRC instead.
 - Completing a waiting part payment, including **No** on **Is the part-payment ready to process?**. The steps are in `support/staff/completePartPayment.ts` and are not yet a letter row.
+- The `LetterTemplates.md` letters with no CSV row: failed benefit check with and without a refund, the older part-payment letter used when UCD is off, and the evidence-request letter on `waiting_for_evidence`.
+- Application complete with no letter: a decision override, or a full or part outcome with no refund.
 
 ## Agents
 

@@ -62,6 +62,9 @@ export class EvidenceCheckPage extends BasePage {
     await this.openAccuracy();
     await this.chooseIncorrect();
     await this.page.getByRole('button', { name: 'Next' }).click();
+    await this.page.getByRole('checkbox', { name: 'Requested sources not provided' }).check();
+    await this.page.getByRole('button', { name: 'Next' }).click();
+    await this.page.getByRole('button', { name: 'Complete processing' }).click();
   }
 
   returnLetter() {

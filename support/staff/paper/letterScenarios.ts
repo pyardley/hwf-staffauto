@@ -463,7 +463,7 @@ async function finishPaperLetter(scenario: LetterScenario, pages: LetterJourney)
   if (scenario.evidenceIncome) {
     if (scenario.evidenceResult === 'No') {
       await pages.evidenceCheckPage.returnIncorrectEvidence();
-      return readLetterFromPage(pages.evidenceCheckPage.returnLetter());
+      return readLetter(pages.confirmationPage.reference(), pages.confirmationPage.letter());
     }
     await pages.evidenceCheckPage.confirmPaperIncome(scenario.evidenceIncome);
   }
@@ -530,7 +530,7 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
   if (scenario.evidenceIncome) {
     if (scenario.evidenceResult === 'No') {
       await pages.evidenceCheckPage.returnIncorrectEvidence();
-      return readLetterFromPage(pages.evidenceCheckPage.returnLetter());
+      return readLetter(pages.onlineConfirmationPage.reference(), pages.onlineConfirmationPage.letter());
     }
     await pages.evidenceCheckPage.confirmPaperIncome(scenario.evidenceIncome);
   }
