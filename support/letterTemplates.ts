@@ -32,27 +32,9 @@ export function loadLetterTemplates(): LetterTemplate[] {
   return templates;
 }
 
+// Whole-template match. Placeholders become non-greedy gaps. The most specific
+// matching key is returned.
 export function matchLetterTemplate(letterText: string, templates = loadLetterTemplates()): string {
-  const page = normalize(letterText);
-  if (!page) {
-    return '';
-  }
-
-  let bestKey = '';
-  let bestScore = 0;
-  for (const template of templates) {
-    const score = scoreTemplate(page, template.text);
-    if (score > bestScore) {
-      bestScore = score;
-      bestKey = template.key;
-    }
-  }
-  return bestScore >= 12 ? bestKey : '';
-}
-
-// Whole-template match. Placeholders become non-greedy gaps. Every matching key is
-// returned, most specific first, so a later choice can compare this with the phrase score.
-export function matchLetterTemplateByRegex(letterText: string, templates = loadLetterTemplates()): string {
   const page = tightenPunctuation(normalize(letterText));
   if (!page) {
     return '';
@@ -65,7 +47,7 @@ export function matchLetterTemplateByRegex(letterText: string, templates = loadL
     .filter(({ text }) => templateRegExp(text).test(page))
     .sort((left, right) => staticLength(right.parts) - staticLength(left.parts));
 
-  return matches.map(({ key }) => key).join(' | ');
+  return matches[0]?.key ?? '';
 }
 
 // A tag replaced by a space leaves "link ." where the page shows "link."
@@ -88,29 +70,16 @@ function templateRegExp(templateText: string) {
     if (!piece) {
       continue;
     }
-    pattern += /^%\{[^}]+\}$/.test(piece) ? '.*?' : escapeRegExp(piece);
+    // Empty interpolations, such as a blank children count, drop the spaces
+    // that sit beside the placeholder in the template.
+    pattern += /^%\{[^}]+\}$/.test(piece) ? '\\s*.*?\\s*' : escapeRegExp(piece.trim());
   }
-  pattern = pattern.replace(/(?:\.\*\?)+/g, '.*?');
+  pattern = pattern.replace(/(?:\\s\*\.\*\?\\s\*)+/g, '\\s*.*?\\s*');
   return new RegExp(`^${pattern}$`);
 }
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// Short phrases, so one differing list item does not throw away the rest of a letter.
-function scoreTemplate(page: string, templateText: string) {
-  const windows = templateText.split(/%\{[^}]+\}/).flatMap((part) => wordWindows(part, 8));
-  return windows.reduce((total, phrase) => (page.includes(phrase) ? total + 1 : total), 0);
-}
-
-function wordWindows(text: string, size: number) {
-  const words = text.split(' ').filter((word) => word.length > 0);
-  const phrases: string[] = [];
-  for (let index = 0; index <= words.length - size; index++) {
-    phrases.push(words.slice(index, index + size).join(' '));
-  }
-  return phrases;
 }
 
 function htmlToText(html: string) {

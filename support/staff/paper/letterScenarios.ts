@@ -34,7 +34,7 @@ import { HomePage as PublicHomePage } from '@pages/public/HomePage';
 import { QuestionPage } from '@pages/public/QuestionPage';
 import { SummaryPage as PublicSummaryPage } from '@pages/public/SummaryPage';
 import { parseCsv, toCsv } from '../../csv';
-import { loadLetterTemplates, matchLetterTemplate, matchLetterTemplateByRegex } from '../../letterTemplates';
+import { loadLetterTemplates, matchLetterTemplate } from '../../letterTemplates';
 import { answerPublicApplication, openPublicApplication, referenceFromConfirmation, submitPublicSummary } from '../../public/onlineApplication';
 import { completeOnlineApplication } from '../online/completeOnlineApplication';
 import { completePartPayment, completePartPaymentNotReady } from '../completePartPayment';
@@ -89,7 +89,6 @@ export type LetterScenario = {
 
 export type LetterScenarioResult = LetterScenario & {
   actualLetterTemplate: string;
-  regexLetterTemplate: string;
   applicationReference: string;
   status: 'Pass' | 'Fail' | 'Not run';
 };
@@ -249,7 +248,6 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
   const header = [
     ...FLOW_HEADER,
     'Actual letter template',
-    'Regex letter template',
     'Application reference',
     'Test status',
   ];
@@ -279,7 +277,6 @@ export function writeLetterScenarioResults(results: LetterScenarioResult[], file
     result.partPaymentReason,
     result.expectedLetterTemplate,
     result.actualLetterTemplate,
-    result.regexLetterTemplate,
     result.applicationReference,
     result.status,
   ]);
@@ -308,7 +305,7 @@ export async function runLetterScenarios(pages: LetterJourney): Promise<LetterSc
 }
 
 function blankResult(scenario: LetterScenario, status: 'Fail' | 'Not run'): LetterScenarioResult {
-  return { ...scenario, actualLetterTemplate: '', regexLetterTemplate: '', applicationReference: '', status };
+  return { ...scenario, actualLetterTemplate: '', applicationReference: '', status };
 }
 
 async function runScenario(scenario: LetterScenario, pages: LetterJourney): Promise<LetterScenarioResult> {
@@ -320,7 +317,6 @@ async function runScenario(scenario: LetterScenario, pages: LetterJourney): Prom
   return {
     ...scenario,
     actualLetterTemplate: outcome.actualLetterTemplate,
-    regexLetterTemplate: outcome.regexLetterTemplate,
     applicationReference: outcome.applicationReference,
     status: passed ? 'Pass' : 'Fail',
   };
@@ -574,6 +570,5 @@ async function readLetterFromPage(letter: Locator) {
     applicationReference: reference,
     letterText,
     actualLetterTemplate: matchLetterTemplate(letterText, templates),
-    regexLetterTemplate: matchLetterTemplateByRegex(letterText, templates),
   };
 }

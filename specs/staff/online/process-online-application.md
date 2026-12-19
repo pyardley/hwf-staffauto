@@ -43,7 +43,7 @@ Branches from that spine:
 - DWP and HMRC checkers are online, matching the home page banners.
 - `band_calculation` on the staff app is on.
 - Pages take about 25 seconds to respond on this WSL dev server.
-- Letter pass or fail stays on the phrase matcher. The regex column is recorded and does not decide the status.
+- Letter pass or fail uses the template regex match against the staff letter YAML.
 - A failed letter row must not stop the later rows. That runner behaviour is already in place for paper.
 
 ## 1. A blank Look up stays on the home page
@@ -115,7 +115,7 @@ Branches from that spine:
 - The panel says **Application complete**.
 - `strong.reference-number` is a staff reference such as `PA26-000001`. That is not the citizen's `HWF-` reference.
 - `.confirmation-letter` is present.
-- For this income of £5,000, no benefits, and savings under £4,250, the phrase matcher returns `new_letters.reject.reject_over_income_no_rep_html`.
+- For this income of £5,000, no benefits, and savings under £4,250, the template regex match returns `new_letters.reject.reject_over_income_no_rep_html`.
 
 ## 6. A completed reference is not opened for processing again
 

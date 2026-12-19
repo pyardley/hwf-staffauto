@@ -302,7 +302,7 @@ A failed test keeps a screenshot, a video, and a trace under `test-results/`. `n
 
 One test reads `data/letter-scenarios.csv` and writes `results/letter-scenarios.csv`. The results file is not committed. A row that throws is marked **Fail** and the later rows still run. The test fails at the end if any row is **Fail**. A channel or representative the runner does not know is **Not run**. The flow columns on the row decide which pages the journey visits.
 
-**Pass** or **Fail** is the phrase match against the staff letter YAML. The regex column is recorded as well and does not decide the status.
+**Pass** or **Fail** is the template regex match against the staff letter YAML. Placeholders in the template become gaps, and the most specific matching key is kept.
 
 Most journeys are listed twice, once as **Paper** and once as **Online**. The married income £5,000 row is Paper only.
 
@@ -422,7 +422,7 @@ A Channel or Representative the runner does not know is written as **Not run**. 
 npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium
 ```
 
-Open `results/letter-scenarios.csv`. **Pass** means the phrase match equals the expected template. A row that throws is **Fail**, and the later rows still run.
+Open `results/letter-scenarios.csv`. **Pass** means the template regex match equals the expected template. A row that throws is **Fail**, and the later rows still run.
 
 ### Public application (`tests/public/online-application.spec.ts`)
 
