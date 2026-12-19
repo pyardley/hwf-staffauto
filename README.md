@@ -11,7 +11,7 @@ Plans for the journeys live under `specs/`.
 - Node.js 20 or later, and npm.
 - The staff app (`hwf-staffapp`) and the public app (`hwf-publicapp`) checked out beside this repo, so the staff app is `../hwf-staffapp`.
 - A staff user whose office has at least one jurisdiction. **Start now** is missing when the office has none.
-- `band_calculation` left off on the staff app. With it on, **Start now** opens **Date received and fee status** and the paper tests do not apply.
+- `band_calculation` switched on on the staff app. With it on, **Start now** opens **Date received and fee status**, and a date received on or after 27 October 2023 uses the `q4_23` pages.
 - The public app's `SUBMISSION_URL` pointing at the staff app (`http://localhost:3001` in development) and the same submission token on both apps. A failed post returns the citizen to the summary with "We couldn't process your application at this time."
 - `LetterTemplates.md`, by default `C:\Users\PaulYardley\Projects\HwF_Public\LetterTemplates.md`. It lists the staff locale YAML files. The letter tests read those files from `STAFF_APP_ROOT` (default `../hwf-staffapp`).
 - The DWP and HMRC checker banners on the staff home page showing that both links are working. The paper income journey finishes on the HMRC evidence page, and that page is only reached when the checker is up.
@@ -68,6 +68,67 @@ bundle exec rails server -b 127.0.0.1 -p 3000
 
 Smoke tests need only the staff app. Paper tests need only the staff app. Anything tagged as a public or online letter scenario needs both.
 
+### Feature switches
+
+The staff app stores feature switches in the `feature_switchings` table. `FeatureSwitching.active?` treats a row as on when `enabled` is true and `activation_time` is blank or already past. A row can also name an `office_id`. The table is edited from the Rails console.
+
+The only `feature_key` the staff application reads is `band_calculation`. With it on, **Start now** opens **Date received and fee status**, and a date received on or after the legislation date uses the `q4_23` calculation. This suite expects that key on.
+
+The staff app runs in Ubuntu under WSL, so open the console there. From PowerShell:
+
+```powershell
+wsl.exe -d Ubuntu
+```
+
+Then, in that Ubuntu shell:
+
+```bash
+cd /mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-staffapp
+bundle exec rails console
+```
+
+Switch the feature on:
+
+```ruby
+FeatureSwitching.find_or_initialize_by(feature_key: 'band_calculation').update!(enabled: true)
+```
+
+To switch it off again:
+
+```ruby
+FeatureSwitching.find_or_initialize_by(feature_key: 'band_calculation').update!(enabled: false)
+```
+
+`feature_key` is unique, so `find_or_initialize_by` updates the existing row when one is already there. The staff app README uses `FeatureSwitching.create(feature_key: 'band_calculation', enabled: true)`, which fails if that row already exists.
+
+The public app has no Rails console feature table. `config/settings.yml` lists `band test`, and no public application code reads that entry. The public calculation scheme comes from `config.ucd_schema` (`q4_23`) when a question saves it.
+
+### Users
+
+`db/seeds.rb` creates the jurisdictions, the Digital and Bristol offices, and these users when the database is not production:
+
+| Email | Role | Office |
+| --- | --- | --- |
+| `fee-remission@digital.justice.gov.uk` | admin | Digital |
+| `digital.mi@digital.justice.gov.uk` | mi | Digital |
+| `bristol.user@hmcts.gsi.gov.uk` | user | Bristol |
+| `bristol.manager@hmcts.gsi.gov.uk` | manager | Bristol |
+
+From the staff app directory:
+
+```bash
+bundle exec rails db:seed
+```
+
+The tests sign in with `STAFF_EMAIL` and `ADMIN_EMAIL` from `.env`. Create those users with the staff app rake task. It seeds offices when none exist, and puts the new user on the first office. The email has to match the staff app format (`hmcts.net`, `hmcts.gsi.gov.uk`, or the justice domains). Use the same passwords as `.env`:
+
+```bash
+bundle exec rake "user:create[admin@hmcts.gsi.gov.uk,YOUR_ADMIN_PASSWORD,admin,Admin User]"
+bundle exec rake "user:create[staff.user@hmcts.net,YOUR_STAFF_PASSWORD,user,Staff User]"
+```
+
+The quotes around the task are required. `bundle exec rake user:create` with no arguments creates `admin@hmcts.gsi.gov.uk`. A staff user whose office has no jurisdiction does not see **Start now**.
+
 ## Run the tests
 
 The setup project signs in once and saves the session to `playwright/.auth/staff.json`. That file is not committed. If it already holds a session cookie younger than 45 minutes, setup does not sign in again. Devise times the session out an hour after the last request. A later test that lands on the sign-in page signs in and refreshes the file.
@@ -108,16 +169,16 @@ A failed test keeps a screenshot, a video, and a trace under `test-results/`. `n
 
 ### Paper application (`tests/staff/paper/paper-application.spec.ts`)
 
-`band_calculation` is off, so **Process a paper application** → **Start now** opens **Personal details**. The tests follow that path and the branches that stay on it:
+`band_calculation` is on, so **Process a paper application** → **Start now** opens **Date received and fee status**. Today's date received uses the `q4_23` pages. The tests follow that path and the branches that stay on it:
 
-- Empty personal details, a one-character last name, a date of birth under 16, and a badly formed Home Office reference.
-- A single applicant and a married applicant both continue to **Application details**. Partner pages are not part of this scheme.
-- Empty application details. Probate and refund stay hidden until they are selected.
+- Empty fee status, then **Personal details**. Empty personal details, a one-character last name, a date of birth under 16, and a badly formed Home Office reference.
+- A single applicant continues to **Application details**. A married applicant continues to partner details.
+- Empty application details. Date received and refund are on fee status, so they are not on this page. Probate stays hidden until it is selected.
 - A fee of £100 continues to **Savings and investments**. A fee of £10,000.01 asks for a manager before savings.
-- A refund with delivery-manager discretion **No** skips savings.
-- Savings under £3,000 continue to **Benefits**. The savings question itself is required.
-- **No** to benefits continues to **Income**. **Yes** does not open the income page.
-- Income with no children continues to **Check details**. A blank income submit stays on the page.
+- A refund paid more than 3 months ago shows delivery-manager discretion. **No** stays on fee status, because that refund cannot be processed unless discretion is applied.
+- Savings under £4,250 continue to **Benefits**. The savings question itself is required.
+- **No** to benefits continues to **Children**. **Yes** does not open the children page.
+- No children, wages, and a last-calendar-month income continue to the declaration. A blank children submit and a blank income submit stay on those pages.
 - The statement of truth must say who signed. **Applicant** goes to **Check details**. **Litigation friend** collects representative names first.
 - Completing an income application opens **For HMRC income checking**, and **Search** on the home page finds that reference.
 - **Change** links on **Check details** return to the earlier page.
@@ -128,7 +189,7 @@ One test reads `data/letter-scenarios.csv` and writes `results/letter-scenarios.
 
 **Pass** or **Fail** is the phrase match against the staff letter YAML. The regex column is recorded as well and does not decide the status.
 
-The same six journeys are listed twice, once as **Paper** and once as **Online**:
+The same journeys are listed twice, once as **Paper** and once as **Online**:
 
 | Overview | Representative | Letter |
 | --- | --- | --- |
@@ -138,10 +199,12 @@ The same six journeys are listed twice, once as **Paper** and once as **Online**
 | Income £5,000, no benefits, savings under the lower limit, not a refund | Representative | `new_letters.reject.reject_over_income_html` |
 | Same income, fee already paid | Applicant | `new_letters.refund.not_eligible_non_rep_html` |
 | Same income, fee already paid | Representative | `new_letters.refund.not_eligible_html` |
+| Income £1,700, no benefits, savings under the lower limit, not a refund | Applicant | `new_letters.part-payment.send_part_payment_non_rep_html` |
+| Income £1,700, no benefits, savings under the lower limit, not a refund | Representative | `new_letters.part-payment.send_part_payment_html` |
 
-**Paper** uses **Start now** on the staff app. The fee is £100, the date received is today, and the confirmation reference is the `PA…` reference.
+**Paper** uses **Start now** on the staff app. Fee status records today's date received, which selects calculation scheme `q4_23`. The fee is £100, except the part-payment journey, which uses the dumped fee of £628 so income of £1,700 leaves an amount to pay. The confirmation reference is the `PA…` reference. A part outcome is sent for an income evidence check before the letter. The check is completed with paper evidence of £1,700. The letter is the `new_letters` template.
 
-**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, today's date received, and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. The reference stored in the results is the `HWF-` reference shown on the digital confirmation page.
+**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey, which uses £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome is sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so that letter is the `new_letters.part-payment` template. The reference stored in the results is the `HWF-` reference.
 
 Income of £100 a month is a full remission and opens HMRC rather than a letter. It is not one of these rows.
 
@@ -159,7 +222,7 @@ Scenario ID,Channel,Overview,Representative,Expected letter template
 | --- | --- |
 | Scenario ID | A unique id, such as `SAV-16000` |
 | Channel | `Paper` or `Online` |
-| Overview | One of the three strings the runner already knows, copied exactly |
+| Overview | One of the strings the runner already knows, copied exactly |
 | Representative | `Applicant` or `Representative` |
 | Expected letter template | The I18n key the confirmation page renders |
 
@@ -168,6 +231,7 @@ Quote a field that contains a comma. The Overview strings are:
 - `Savings £16,000 or more, not refund`
 - `Income, none outcome (e.g. £5,000), not refund`
 - `Income, none outcome, refund`
+- `Income, part outcome (e.g. £1,700), not refund`
 
 The table above is a summary. The CSV Overview has to match one of these strings, including `not refund`.
 
@@ -184,8 +248,8 @@ The expected key comes from the staff letter YAML. `LetterTemplates.md` lists th
 An Overview, Channel, or Representative the runner does not know is written as **Not run**. A new journey therefore needs code as well as a CSV row:
 
 1. Add a constant and a branch in `completeScenario` in `support/staff/paper/letterScenarios.ts`, and the same Overview check in `completeOnlineScenario` when the row can be Online.
-2. Drive the paper pages for that journey. Savings of £16,000 or more uses `patOlder`, because that savings option is offered only when the applicant is over 66. The other journeys use `alexTaylor`, a fee of `100.00`, and today's date received.
-3. If the public answers differ, extend `answerPublicApplication` in `support/public/onlineApplication.ts`. Online completion still uses a fee of `100.00`, today's date, and form `C100`. A refund also needs case number `CASE123` and the date the fee was paid.
+2. Drive the paper pages for that journey. Fee status records today's date received and whether the fee has already been paid. The journeys use `alexTaylor`. The fee is `100.00`, except a part outcome, which uses `628.00` and income `1700`. A part outcome then needs the income evidence check completed before the letter is read.
+3. If the public answers differ, extend `answerPublicApplication` in `support/public/onlineApplication.ts`. Online completion uses today's date and form `C100`. The fee is `100.00`, except a part outcome, which uses `628.00`. A refund also needs case number `CASE123` and the date the fee was paid.
 4. Add the Paper and Online rows, then run:
 
 ```powershell
@@ -196,7 +260,7 @@ Open `results/letter-scenarios.csv`. **Pass** means the phrase match equals the 
 
 ### Public application (`tests/public/online-application.spec.ts`)
 
-The citizen uses a second browser tab. The staff session stays on the first tab. The journey, with the band test off, is the one in `specs/public/online-application.md`:
+The citizen uses a second browser tab. The staff session stays on the first tab. The journey is the one in `specs/public/online-application.md`:
 
 - **Start now** opens the checklist, and **Continue** opens **Have you already paid the court or tribunal fee?**
 - **Continue** on that question with nothing selected stays there and shows an error.
@@ -210,8 +274,8 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 ## Not covered
 
 - Welsh, the cookie banner beyond dismissing it, the technical-help form, and the employment tribunal branch.
-- The UCD calculation scheme (`band_calculation` or the public band test turned on), including partner details, children, and separate income amounts.
-- A married applicant, a Home Office number, probate details, or the extra savings-amount page, except where a paper test only checks that the control exists or that the format is rejected.
+- Completing partner details, children age bands, or the extra savings-amount page for **Between £4,250 and £15,999**.
+- A married applicant beyond the partner-details page, a Home Office number, probate details, or the extra savings-amount page, except where a paper test only checks that the control exists or that the format is rejected.
 - Benefits **Yes** through the DWP evidence page, and an online application that staff cannot process because it is incomplete.
 - A blank, unknown, or already-processed reference on **Process an online application**, and an online fee at the approval threshold.
 - Income of £100 as a letter. The paper suite checks that this outcome opens HMRC instead.

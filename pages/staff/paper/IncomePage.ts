@@ -2,21 +2,22 @@ import { Page } from '@playwright/test';
 import { FormPage } from './FormPage';
 
 export class IncomePage extends FormPage {
-  readonly path = /\/applications\/\d+\/dependents$/;
+  readonly path = /\/applications\/\d+\/incomes$/;
 
   constructor(page: Page) {
     super(page);
   }
 
-  async chooseNoChildren() {
-    await this.page.getByRole('radio', { name: 'No', exact: true }).check();
-  }
-
-  async chooseYesChildren() {
-    await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
-  }
-
   async fillMonthlyIncome(amount: string) {
-    await this.page.getByLabel('Total monthly income').fill(amount);
+    await this.page.getByLabel('In question 13, what income has been entered?').fill(amount);
+  }
+
+  async chooseLastCalendarMonth() {
+    await this.page.getByRole('radio', { name: 'Last calendar month' }).check();
+  }
+
+  async fillLastMonth(amount: string) {
+    await this.fillMonthlyIncome(amount);
+    await this.chooseLastCalendarMonth();
   }
 }

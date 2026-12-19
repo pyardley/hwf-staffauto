@@ -179,3 +179,8 @@ export const friendAddress = ukAddress();
 export const applicantEmail = emailAddress(alexTaylor);
 
 export const standardFee = '100.00';
+// Fee £100 and income £1,700 is outcome none: the applicant can pay the whole fee.
+// The dumped part-payment application used this fee, which leaves an amount to pay.
+export const partPaymentFee = '628.00';
+export const partPaymentIncome = '1700';
+

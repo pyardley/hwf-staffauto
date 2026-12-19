@@ -41,7 +41,7 @@ Branches from that spine:
 - The tester is signed in as a staff user whose office has at least one jurisdiction.
 - The public scenarios have produced a fresh reference for this run. Do not reuse a reference that has already been completed.
 - DWP and HMRC checkers are online, matching the home page banners.
-- `band_calculation` on the staff app stays off.
+- `band_calculation` on the staff app is on.
 - Pages take about 25 seconds to respond on this WSL dev server.
 - Letter pass or fail stays on the phrase matcher. The regex column is recorded and does not decide the status.
 - A failed letter row must not stop the later rows. That runner behaviour is already in place for paper.

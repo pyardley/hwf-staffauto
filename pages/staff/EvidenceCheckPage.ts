@@ -1,0 +1,35 @@
+import { Page } from '@playwright/test';
+import { BasePage } from '../BasePage';
+
+export class EvidenceCheckPage extends BasePage {
+  readonly path = /\/evidence(?:_checks)?\/\d+/;
+
+  constructor(page: Page) {
+    super(page);
+  }
+
+  // A part outcome is sent for an income check before the letter. The dump for
+  // this journey used paper evidence, so an HMRC check is switched to paper.
+  async confirmPaperIncome(income: string) {
+    await this.page.waitForURL(/\/evidence(?:_checks)?\/\d+/, { timeout: 30_000 });
+    if (this.page.url().includes('/hmrc/new')) {
+      await this.page.getByText('Do not select this application for HMRC income checking').click();
+      await this.page.locator('details').getByRole('button', { name: 'Next' }).click();
+      await this.page.waitForURL(/\/evidence_checks\/\d+(?:\/|$)/, { timeout: 30_000 });
+    }
+    const evidenceId = this.page.url().match(/\/evidence(?:_checks)?\/(\d+)/)?.[1];
+    if (!evidenceId) {
+      throw new Error(`No evidence check id in ${this.page.url()}`);
+    }
+    await this.page.goto(`/evidence/${evidenceId}`);
+    await this.page.getByRole('link', { name: 'Start now' }).click();
+    await this.page.getByRole('radio', {
+      name: 'Yes, the evidence is for the correct applicant and covers the correct time period',
+    }).check();
+    await this.page.getByRole('button', { name: 'Next' }).click();
+    await this.page.getByLabel('Total monthly income from evidence').fill(income);
+    await this.page.getByRole('button', { name: 'Next' }).click();
+    await this.page.getByRole('link', { name: 'Next' }).click();
+    await this.page.getByRole('button', { name: 'Complete processing' }).click();
+  }
+}

@@ -9,11 +9,12 @@ export async function completeOnlineApplication(
   checkDetailsPage: CheckDetailsPage,
   reference: string,
   refund = false,
+  fee = '100.00',
 ) {
   const today = dateParts(new Date());
   await homePage.goto();
   await homePage.lookUpOnlineApplication(reference);
-  await applicationDetailsPage.fillCourtDetails('100.00', today, 'C100');
+  await applicationDetailsPage.fillCourtDetails(fee, today, 'C100');
   if (refund) {
     await applicationDetailsPage.fillRefund('CASE123', today);
   }

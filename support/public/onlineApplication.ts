@@ -9,6 +9,7 @@ export type PublicApplicationChoices = {
   refund?: boolean;
   representative?: boolean;
   savings?: 'under-4250' | 'over-16000';
+  income?: string;
   afterSavings?: () => Promise<void>;
 };
 
@@ -47,7 +48,7 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   await questions.answerBenefitsNo();
   await questions.answerNoChildren();
   await questions.answerWages();
-  await questions.answerMonthlyIncome('5000');
+  await questions.answerMonthlyIncome(choices.income ?? '5000');
   await questions.answerProbateNo();
   await questions.answerNoCaseNumber();
   await questions.answerDateOfBirth({

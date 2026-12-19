@@ -5,25 +5,58 @@ import {
   continueToSummary,
   reachApplicationDetails,
   reachBenefits,
+  reachChildren,
+  reachDeclaration,
   reachIncome,
   reachSavings,
   reachSummary,
   startPaperApplication,
+  submitFeeStatus,
   submitPersonalDetails,
   applicationId,
 } from '@support/staff/paper/steps';
-import { alexTaylor, dateParts, displayName, litigationFriend, monthsAgo, standardFee } from '@support/testData';
+import { alexTaylor, dateParts, litigationFriend, monthsAgo, standardFee } from '@support/testData';
+
+const applicantName = `${alexTaylor.firstName} ${alexTaylor.lastName}`;
 
 test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
   test.describe.configure({ timeout: 1_800_000 });
 
-  test('Start now opens Personal details', async ({ page, homePage, personalDetailsPage }) => {
+  test('Start now opens Date received and fee status', async ({ page, homePage, feeStatusPage }) => {
     await startPaperApplication(homePage);
 
     await expect(page).not.toHaveURL('/');
+    await expect(page).toHaveURL(feeStatusPage.path);
+    await expect(feeStatusPage.heading()).toHaveText('Date received and fee status');
+    await expect(page.getByRole('group', { name: 'Date application received' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'In question 4, has the fee already been paid?' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Yes', exact: true })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'No', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
+  });
+
+  test('Fee status rejects an empty form', async ({ page, homePage, feeStatusPage }) => {
+    await startPaperApplication(homePage);
+    await feeStatusPage.next();
+
+    await expect(page).toHaveURL(feeStatusPage.path);
+    const errors = feeStatusPage.errorSummary();
+    await expect(errors).toBeVisible();
+    await expect(errors).toContainText('Enter the date in this format DD/MM/YYYY');
+    await expect(errors).toContainText('Enter if the fee has already been paid');
+  });
+
+  test('Fee status continues to Personal details', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+  }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
+
     await expect(page).toHaveURL(personalDetailsPage.path);
     await expect(personalDetailsPage.heading()).toHaveText('Personal details');
-    await expect(page.getByLabel('Title', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Title', { exact: true })).toHaveCount(0);
     await expect(page.getByLabel('First and middle names')).toBeVisible();
     await expect(page.getByLabel('Last name', { exact: true })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Date of birth' })).toBeVisible();
@@ -37,12 +70,10 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await expect(page.getByText('a vexatious litigant, or bound by an order')).toBeVisible();
     await expect(page.getByText('a company, charity or not for profit organisation')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
-    await expect(page).not.toHaveURL(/fee_status/);
-    await expect(page.getByRole('heading', { name: 'Date received and fee status' })).toHaveCount(0);
   });
 
-  test('Personal details rejects an empty form', async ({ page, homePage, personalDetailsPage }) => {
-    await startPaperApplication(homePage);
+  test('Personal details rejects an empty form', async ({ page, homePage, feeStatusPage, personalDetailsPage }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
     await personalDetailsPage.next();
 
     await expect(page).toHaveURL(personalDetailsPage.path);
@@ -54,8 +85,13 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await expect(errors).toContainText('Select a marital status');
   });
 
-  test('Last name must be at least two characters', async ({ page, homePage, personalDetailsPage }) => {
-    await submitPersonalDetails(homePage, personalDetailsPage, { ...alexTaylor, lastName: 'T' });
+  test('Last name must be at least two characters', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+  }) => {
+    await submitPersonalDetails({ homePage, feeStatusPage, personalDetailsPage }, { ...alexTaylor, lastName: 'T' });
 
     await expect(page).toHaveURL(personalDetailsPage.path);
     await expect(personalDetailsPage.errorSummary()).toContainText(
@@ -63,15 +99,18 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     );
   });
 
-  test('Applicant cannot be under 16', async ({ page, homePage, personalDetailsPage }) => {
+  test('Applicant cannot be under 16', async ({ page, homePage, feeStatusPage, personalDetailsPage }) => {
     // The form rejects a future date of birth. A past date under 16 is accepted.
     const nextYear = String(new Date().getFullYear() + 1);
-    await submitPersonalDetails(homePage, personalDetailsPage, {
-      ...alexTaylor,
-      day: '1',
-      month: '1',
-      year: nextYear,
-    });
+    await submitPersonalDetails(
+      { homePage, feeStatusPage, personalDetailsPage },
+      {
+        ...alexTaylor,
+        day: '1',
+        month: '1',
+        year: nextYear,
+      },
+    );
 
     await expect(page).toHaveURL(personalDetailsPage.path);
     await expect(personalDetailsPage.errorSummary()).toContainText(
@@ -79,8 +118,14 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     );
   });
 
-  test('Home Office reference format', async ({ page, homePage, personalDetailsPage, applicationDetailsPage }) => {
-    await startPaperApplication(homePage);
+  test('Home Office reference format', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+  }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
     await personalDetailsPage.enter({ ...alexTaylor, hoNumber: 'NOT-VALID' });
     await personalDetailsPage.next();
 
@@ -97,68 +142,73 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
   test('Single applicant continues to Application details', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
   }) => {
-    await reachApplicationDetails({ homePage, personalDetailsPage });
+    await reachApplicationDetails({ homePage, feeStatusPage, personalDetailsPage });
 
     await expect(page).toHaveURL(applicationDetailsPage.path);
     await expect(applicationDetailsPage.heading()).toHaveText('Application details');
-    await expect(page.getByRole('group', { name: 'Date application received' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Date application received' })).toHaveCount(0);
     await expect(page.getByLabel('How much is the court or tribunal fee?')).toBeVisible();
     await expect(page.getByRole('group', { name: 'Select jurisdiction' })).toBeVisible();
     await expect(page.getByLabel('Form number')).toBeVisible();
     await expect(page.getByLabel('Case number')).toBeVisible();
     await expect(applicationDetailsPage.probateCase()).toBeVisible();
-    await expect(applicationDetailsPage.refundCase()).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'This is a refund case' })).toHaveCount(0);
     await expect(applicationDetailsPage.deceasedName()).toBeHidden();
-    await expect(applicationDetailsPage.dateFeePaid()).toBeHidden();
     await expect(page).not.toHaveURL(/partner_informations/);
   });
 
-  test('Married applicant also goes to Application details', async ({
+  test('Married applicant continues to partner details', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
-    applicationDetailsPage,
+    partnerDetailsPage,
   }) => {
-    await submitPersonalDetails(homePage, personalDetailsPage, { ...alexTaylor, married: true });
+    await submitPersonalDetails(
+      { homePage, feeStatusPage, personalDetailsPage },
+      { ...alexTaylor, married: true },
+    );
 
-    await expect(page).toHaveURL(applicationDetailsPage.path);
-    await expect(applicationDetailsPage.heading()).toHaveText('Application details');
-    await expect(page).not.toHaveURL(/partner_informations/);
+    await expect(page).toHaveURL(partnerDetailsPage.path);
+    await expect(partnerDetailsPage.heading()).toHaveText('Personal details');
+    await expect(page.getByRole('group', { name: "Partner's details" })).toBeVisible();
+    await expect(page).not.toHaveURL(/\/details$/);
   });
 
   test('Application details rejects an empty form', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
   }) => {
-    await reachApplicationDetails({ homePage, personalDetailsPage });
+    await reachApplicationDetails({ homePage, feeStatusPage, personalDetailsPage });
     await applicationDetailsPage.next();
 
     await expect(page).toHaveURL(applicationDetailsPage.path);
     const errors = applicationDetailsPage.errorSummary();
-    await expect(errors).toContainText('Enter the date in this format DD/MM/YYYY');
+    await expect(errors).not.toContainText('Enter the date in this format DD/MM/YYYY');
     await expect(errors).toContainText('Enter a court or tribunal fee');
     await expect(errors).toContainText('You must select a jurisdiction');
     await expect(errors).toContainText('Enter a valid form number');
-    // Case number is required only when the application is a refund.
     await expect(errors).not.toContainText('Enter the case number');
   });
 
-  test('Probate and refund sections stay hidden until selected', async ({
+  test('Probate section stays hidden until selected', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
   }) => {
-    await reachApplicationDetails({ homePage, personalDetailsPage });
+    await reachApplicationDetails({ homePage, feeStatusPage, personalDetailsPage });
 
     await expect(applicationDetailsPage.deceasedName()).toBeHidden();
     await expect(applicationDetailsPage.dateOfDeath()).toBeHidden();
-    await expect(applicationDetailsPage.dateFeePaid()).toBeHidden();
 
     await applicationDetailsPage.probateCase().check();
     await expect(applicationDetailsPage.deceasedName()).toBeVisible();
@@ -167,80 +217,89 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await expect(applicationDetailsPage.deceasedName()).toBeHidden();
     await expect(applicationDetailsPage.dateOfDeath()).toBeHidden();
 
-    await applicationDetailsPage.refundCase().check();
-    await expect(applicationDetailsPage.dateFeePaid()).toBeVisible();
-    await applicationDetailsPage.refundCase().uncheck();
-    await expect(applicationDetailsPage.dateFeePaid()).toBeHidden();
-
     await expect(page).toHaveURL(applicationDetailsPage.path);
   });
 
   test('Fee under the approval threshold continues to Savings and investments', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     feeApprovalPage,
   }) => {
-    await reachSavings({ homePage, personalDetailsPage, applicationDetailsPage }, standardFee);
+    await reachSavings({ homePage, feeStatusPage, personalDetailsPage, applicationDetailsPage }, standardFee);
 
     await expect(page).toHaveURL(savingsInvestmentsPage.path);
     await expect(savingsInvestmentsPage.heading()).toHaveText('Savings and investments');
-    await expect(page.getByText('In question 7, how much do they have in savings and investments?w')).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'Less than £3,000' })).toBeVisible();
-    await expect(page.getByRole('radio', { name: '£3,000 or more' })).toBeVisible();
+    await expect(page.getByText('In question 8, how much do they have in savings and investments?')).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Less than £4,250' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Between £4,250 and £15,999' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: '£16,000 or more' })).toBeVisible();
     await expect(page).not.toHaveURL(feeApprovalPage.path);
   });
 
   test('Fee at the approval threshold asks for a manager', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     feeApprovalPage,
   }) => {
-    await reachSavings({ homePage, personalDetailsPage, applicationDetailsPage }, '10000.01');
+    await reachSavings(
+      { homePage, feeStatusPage, personalDetailsPage, applicationDetailsPage },
+      '10000.01',
+    );
     await expect(page).toHaveURL(feeApprovalPage.path);
     await expect(feeApprovalPage.heading()).toHaveText('Ask a manager');
     await expect(page.getByText('more than £10,000')).toBeVisible();
 
-    await reachSavings({ homePage, personalDetailsPage, applicationDetailsPage }, '10000.00');
+    await reachSavings(
+      { homePage, feeStatusPage, personalDetailsPage, applicationDetailsPage },
+      '10000.00',
+    );
     await expect(page).toHaveURL(savingsInvestmentsPage.path);
     await expect(page).not.toHaveURL(feeApprovalPage.path);
   });
 
-  test('Refund with discretion No skips savings', async ({
+  test('Refund paid more than 3 months ago needs discretion', async ({
     page,
     homePage,
-    personalDetailsPage,
-    applicationDetailsPage,
-    summaryPage,
+    feeStatusPage,
   }) => {
-    await reachApplicationDetails({ homePage, personalDetailsPage });
-    await applicationDetailsPage.fillStandard(standardFee, dateParts(new Date()));
-    await applicationDetailsPage.refundCase().check();
+    await startPaperApplication(homePage);
+    await feeStatusPage.fillReceived(dateParts(new Date()));
+    await feeStatusPage.markRefund(dateParts(monthsAgo(4)));
     // Discretion is shown only when the fee was paid more than 3 months before the date received.
-    await applicationDetailsPage.fillFeePaid(dateParts(monthsAgo(4)));
-    await expect(applicationDetailsPage.discretionApplied()).toBeVisible();
-    await applicationDetailsPage.chooseDiscretionNo();
-    await applicationDetailsPage.next();
+    await expect(feeStatusPage.discretionApplied()).toBeVisible();
+    await feeStatusPage.chooseDiscretionNo();
+    await feeStatusPage.next();
 
-    await expect(page).toHaveURL(summaryPage.path);
-    await expect(summaryPage.heading()).toHaveText('Check details');
-    await expect(page).not.toHaveURL(/savings_investments/);
+    await expect(page).toHaveURL(feeStatusPage.path);
+    await expect(feeStatusPage.errorSummary()).toContainText(
+      'This application cannot be processed unless Delivery Manager discretion is applied',
+    );
   });
 
-  test('Savings under £3,000 continues to Benefits', async ({
+  test('Savings under £4,250 continues to Benefits', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     benefitsPage,
   }) => {
-    await reachBenefits({ homePage, personalDetailsPage, applicationDetailsPage, savingsInvestmentsPage });
+    await reachBenefits({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+    });
 
     await expect(page).toHaveURL(benefitsPage.path);
     await expect(benefitsPage.heading()).toHaveText('Benefits the applicant is receiving');
@@ -255,76 +314,130 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
   test('Savings question is required', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
   }) => {
-    await reachSavings({ homePage, personalDetailsPage, applicationDetailsPage });
+    await reachSavings({ homePage, feeStatusPage, personalDetailsPage, applicationDetailsPage });
     await savingsInvestmentsPage.next();
 
     await expect(page).toHaveURL(savingsInvestmentsPage.path);
     await expect(savingsInvestmentsPage.errorSummary()).toContainText('Please answer the savings question');
   });
 
-  test('No benefits continues to Income', async ({ page, homePage, personalDetailsPage, applicationDetailsPage, savingsInvestmentsPage, benefitsPage, incomePage }) => {
-    await reachIncome({
-      homePage,
-      personalDetailsPage,
-      applicationDetailsPage,
-      savingsInvestmentsPage,
-      benefitsPage,
-      incomePage,
-    });
-
-    await expect(page).toHaveURL(incomePage.path);
-    await expect(incomePage.heading()).toHaveText('Income');
-    await expect(page.getByRole('heading', { name: 'Children', level: 1 })).toHaveCount(0);
-    await expect(
-      page.getByText('In questions 10 and 11, does the applicant financially support any children?'),
-    ).toBeVisible();
-    await expect(page.getByLabel('Number of children')).toBeHidden();
-    await incomePage.chooseYesChildren();
-    await expect(page.getByLabel('Number of children')).toBeVisible();
-    await expect(page.getByLabel('Total monthly income')).toBeVisible();
-  });
-
-  test('Yes to benefits does not open the income page', async ({
+  test('No benefits continues to Children', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     benefitsPage,
-    incomePage,
+    childrenPage,
   }) => {
-    await reachBenefits({ homePage, personalDetailsPage, applicationDetailsPage, savingsInvestmentsPage });
+    await reachChildren({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+    });
+
+    await expect(page).toHaveURL(childrenPage.path);
+    await expect(childrenPage.heading()).toHaveText('Children');
+    await expect(
+      page.getByText('In question 11, does the applicant financially support any children?'),
+    ).toBeVisible();
+    await expect(page.getByLabel('Children aged 0 to 13 years')).toBeHidden();
+    await childrenPage.chooseYes();
+    await expect(page.getByLabel('Children aged 0 to 13 years')).toBeVisible();
+    await expect(page.getByLabel('Children aged 14+ years')).toBeVisible();
+  });
+
+  test('Yes to benefits does not open the children page', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+  }) => {
+    await reachBenefits({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+    });
     await benefitsPage.chooseYes();
     await benefitsPage.next();
 
-    await expect(page).not.toHaveURL(incomePage.path);
+    await expect(page).not.toHaveURL(childrenPage.path);
     await expect(page).toHaveURL(/\/applications\/\d+\/(declaration|benefit_override\/paper_evidence)$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       /Declaration and statement of truth|Evidence of benefits/,
     );
   });
 
-  test('Income with no children continues to Check details', async ({
+  test('Income with no children continues to the declaration', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     benefitsPage,
+    childrenPage,
+    incomeKindPage,
     incomePage,
-    summaryPage,
+    declarationPage,
   }) => {
-    await reachSummary({
+    await reachDeclaration({
       homePage,
+      feeStatusPage,
       personalDetailsPage,
       applicationDetailsPage,
       savingsInvestmentsPage,
       benefitsPage,
+      childrenPage,
+      incomeKindPage,
       incomePage,
+      declarationPage,
+    });
+
+    await expect(page).toHaveURL(declarationPage.path);
+    await expect(declarationPage.heading()).toHaveText('Declaration and statement of truth');
+  });
+
+  test('Declaration signed by the applicant continues to Check details', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+  }) => {
+    await reachSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
     });
 
     await expect(page).toHaveURL(summaryPage.path);
@@ -334,36 +447,67 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await expect(page.getByRole('heading', { name: 'Savings and investments', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Benefits', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Income', level: 2 })).toBeVisible();
-    await expect(page.getByText(displayName(alexTaylor))).toBeVisible();
+    await expect(page.getByText(applicantName)).toBeVisible();
     await expect(page.getByText('N1')).toBeVisible();
     await expect(page.getByText('CASE123')).toBeVisible();
     await expect(page.getByText('800')).toBeVisible();
-    await expect(page).not.toHaveURL(/declaration/);
+  });
+
+  test('Children page rejects a blank submit', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+  }) => {
+    await reachChildren({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+    });
+    await childrenPage.next();
+
+    await expect(page).toHaveURL(childrenPage.path);
+    await expect(childrenPage.errorSummary()).toContainText('You must answer the dependent children question');
   });
 
   test('Income page rejects a blank submit', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     benefitsPage,
+    childrenPage,
+    incomeKindPage,
     incomePage,
+    declarationPage,
   }) => {
     await reachIncome({
       homePage,
+      feeStatusPage,
       personalDetailsPage,
       applicationDetailsPage,
       savingsInvestmentsPage,
       benefitsPage,
+      childrenPage,
+      incomeKindPage,
       incomePage,
+      declarationPage,
     });
     await incomePage.next();
 
     await expect(page).toHaveURL(incomePage.path);
     const errors = incomePage.errorSummary();
-    await expect(errors).toContainText('You must answer the dependent children question');
     await expect(errors).toContainText('Enter the total monthly income');
+    await expect(errors).toContainText('Select last calendar month or average for the last three months');
   });
 
   test('Statement of truth signed by the applicant', async ({
@@ -399,20 +543,28 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
   test('Check details completes the application', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     benefitsPage,
+    childrenPage,
+    incomeKindPage,
     incomePage,
+    declarationPage,
     summaryPage,
   }) => {
     await reachSummary({
       homePage,
+      feeStatusPage,
       personalDetailsPage,
       applicationDetailsPage,
       savingsInvestmentsPage,
       benefitsPage,
+      childrenPage,
+      incomeKindPage,
       incomePage,
+      declarationPage,
     });
     await summaryPage.complete();
 
@@ -432,20 +584,28 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
   test('Change links return to the earlier page', async ({
     page,
     homePage,
+    feeStatusPage,
     personalDetailsPage,
     applicationDetailsPage,
     savingsInvestmentsPage,
     benefitsPage,
+    childrenPage,
+    incomeKindPage,
     incomePage,
+    declarationPage,
     summaryPage,
   }) => {
     const journey = {
       homePage,
+      feeStatusPage,
       personalDetailsPage,
       applicationDetailsPage,
       savingsInvestmentsPage,
       benefitsPage,
+      childrenPage,
+      incomeKindPage,
       incomePage,
+      declarationPage,
     };
     await reachSummary(journey);
     const id = applicationId(page);
@@ -457,7 +617,7 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await continueToSummary(journey);
 
     await expect(page).toHaveURL(new RegExp(`/applications/${id}/summary$`));
-    await expect(page.getByText(displayName({ ...alexTaylor, lastName: 'Jordan' }))).toBeVisible();
+    await expect(page.getByText(`${alexTaylor.firstName} Jordan`)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Application complete' })).toHaveCount(0);
   });
 });

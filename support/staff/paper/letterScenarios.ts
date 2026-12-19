@@ -4,13 +4,17 @@ import { Locator } from '@playwright/test';
 import { ConfirmationPage } from '@pages/staff/paper/ConfirmationPage';
 import { ApplicationDetailsPage } from '@pages/staff/paper/ApplicationDetailsPage';
 import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
+import { ChildrenPage } from '@pages/staff/paper/ChildrenPage';
 import { DeclarationPage } from '@pages/staff/paper/DeclarationPage';
+import { FeeStatusPage } from '@pages/staff/paper/FeeStatusPage';
 import { HomePage } from '@pages/staff/HomePage';
+import { IncomeKindPage } from '@pages/staff/paper/IncomeKindPage';
 import { IncomePage } from '@pages/staff/paper/IncomePage';
 import { PersonalDetailsPage } from '@pages/staff/paper/PersonalDetailsPage';
 import { RepresentativePage } from '@pages/staff/paper/RepresentativePage';
 import { SavingsInvestmentsPage } from '@pages/staff/paper/SavingsInvestmentsPage';
 import { SummaryPage } from '@pages/staff/paper/SummaryPage';
+import { EvidenceCheckPage } from '@pages/staff/EvidenceCheckPage';
 import { ApplicationDetailsPage as OnlineApplicationDetailsPage } from '@pages/staff/online/ApplicationDetailsPage';
 import { CheckDetailsPage } from '@pages/staff/online/CheckDetailsPage';
 import { ConfirmationPage as OnlineConfirmationPage } from '@pages/staff/online/ConfirmationPage';
@@ -23,8 +27,8 @@ import { parseCsv, toCsv } from '../../csv';
 import { loadLetterTemplates, matchLetterTemplate, matchLetterTemplateByRegex } from '../../letterTemplates';
 import { answerPublicApplication, openPublicApplication, referenceFromConfirmation, submitPublicSummary } from '../../public/onlineApplication';
 import { completeOnlineApplication } from '../online/completeOnlineApplication';
-import { alexTaylor, dateParts, litigationFriend, patOlder, standardFee } from '../../testData';
-import { applicationId, submitPersonalDetails } from './steps';
+import { alexTaylor, dateParts, litigationFriend, partPaymentFee, partPaymentIncome, standardFee } from '../../testData';
+import { signAsApplicant, submitPersonalDetails } from './steps';
 
 export const scenarioInputPath = path.join('data', 'letter-scenarios.csv');
 export const scenarioOutputPath = path.join('results', 'letter-scenarios.csv');
@@ -32,6 +36,7 @@ export const scenarioOutputPath = path.join('results', 'letter-scenarios.csv');
 const SAVINGS_OVER_16000 = 'Savings £16,000 or more, not refund';
 const INCOME_NONE_5000 = 'Income, none outcome (e.g. £5,000), not refund';
 const INCOME_REFUND_NONE = 'Income, none outcome, refund';
+const INCOME_PART_1700 = 'Income, part outcome (e.g. £1,700), not refund';
 const APPLICANT = 'Applicant';
 const REPRESENTATIVE = 'Representative';
 const PAPER = 'Paper';
@@ -54,15 +59,19 @@ export type LetterScenarioResult = LetterScenario & {
 
 type LetterJourney = {
   homePage: HomePage;
+  feeStatusPage: FeeStatusPage;
   personalDetailsPage: PersonalDetailsPage;
   applicationDetailsPage: ApplicationDetailsPage;
   savingsInvestmentsPage: SavingsInvestmentsPage;
   benefitsPage: BenefitsPage;
+  childrenPage: ChildrenPage;
+  incomeKindPage: IncomeKindPage;
   incomePage: IncomePage;
   declarationPage: DeclarationPage;
   representativePage: RepresentativePage;
   summaryPage: SummaryPage;
   confirmationPage: ConfirmationPage;
+  evidenceCheckPage: EvidenceCheckPage;
   publicHomePage: PublicHomePage;
   checklistPage: ChecklistPage;
   questionPage: QuestionPage;
@@ -170,63 +179,87 @@ async function completeScenario(scenario: LetterScenario, pages: LetterJourney) 
     await reachIncomeOf5000(pages);
   } else if (scenario.overview === INCOME_REFUND_NONE) {
     await reachIncomeRefundNone(pages);
+  } else if (scenario.overview === INCOME_PART_1700) {
+    await reachIncomePart(pages);
   } else {
     return undefined;
   }
   if (scenario.representative === REPRESENTATIVE) {
     await signAsFriend(pages);
+  } else {
+    await signAsApplicant(pages);
+  }
+  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+  if (scenario.overview === INCOME_PART_1700) {
+    await pages.summaryPage.complete();
+    await pages.evidenceCheckPage.confirmPaperIncome(partPaymentIncome);
+    return readLetter(pages.confirmationPage.reference(), pages.confirmationPage.letter());
   }
   return readConfirmation(pages);
 }
 
 async function reachSavingsOver16000(pages: LetterJourney) {
-  await submitPersonalDetails(pages.homePage, pages.personalDetailsPage, patOlder);
-  await pages.applicationDetailsPage.fillStandard(standardFee, dateParts(new Date()));
+  await submitPersonalDetails(pages, alexTaylor);
+  await pages.applicationDetailsPage.fillStandard(standardFee);
   await pages.applicationDetailsPage.next();
   await pages.savingsInvestmentsPage.choose16000OrMore();
   await pages.savingsInvestmentsPage.next();
-  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+  await pages.declarationPage.heading().waitFor({ state: 'visible' });
 }
 
 async function reachIncomeOf5000(pages: LetterJourney) {
   await reachPassedSavings(pages, false);
-  await pages.incomePage.chooseNoChildren();
-  await pages.incomePage.fillMonthlyIncome('5000');
-  await pages.incomePage.next();
-  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+  await answerIncome(pages, '5000');
+}
+
+async function reachIncomePart(pages: LetterJourney) {
+  await reachPassedSavings(pages, false, partPaymentFee);
+  await answerIncome(pages, partPaymentIncome);
 }
 
 async function reachIncomeRefundNone(pages: LetterJourney) {
   await reachPassedSavings(pages, true);
-  await pages.incomePage.chooseNoChildren();
   // £100 a month is under the income threshold, so the outcome is full and
   // processing continues to HMRC. Covering the fee produces outcome none.
-  await pages.incomePage.fillMonthlyIncome('5000');
-  await pages.incomePage.next();
-  await pages.summaryPage.heading().waitFor({ state: 'visible' });
+  await answerIncome(pages, '5000');
 }
 
-async function reachPassedSavings(pages: LetterJourney, refund: boolean) {
+async function answerIncome(pages: LetterJourney, income: string) {
+  await pages.childrenPage.chooseNo();
+  await pages.childrenPage.next();
+  await pages.incomeKindPage.chooseWages();
+  await pages.incomeKindPage.next();
+  await pages.incomePage.fillLastMonth(income);
+  await pages.incomePage.next();
+  await pages.declarationPage.heading().waitFor({ state: 'visible' });
+}
+
+async function reachPassedSavings(pages: LetterJourney, refund: boolean, fee = standardFee) {
   const received = dateParts(new Date());
-  await submitPersonalDetails(pages.homePage, pages.personalDetailsPage, alexTaylor);
-  await pages.applicationDetailsPage.fillStandard(standardFee, received);
+  await pages.homePage.goto();
+  await pages.homePage.startPaperApplication();
+  await pages.feeStatusPage.fillReceived(received);
   if (refund) {
-    await pages.applicationDetailsPage.markRefund(received);
+    await pages.feeStatusPage.markRefund(received);
+  } else {
+    await pages.feeStatusPage.chooseNotRefund();
   }
+  await pages.feeStatusPage.next();
+  await pages.personalDetailsPage.enter(alexTaylor);
+  await pages.personalDetailsPage.next();
+  await pages.applicationDetailsPage.fillStandard(fee);
   await pages.applicationDetailsPage.next();
-  await pages.savingsInvestmentsPage.chooseUnder3000();
+  await pages.savingsInvestmentsPage.chooseUnder4250();
   await pages.savingsInvestmentsPage.next();
   await pages.benefitsPage.chooseNo();
   await pages.benefitsPage.next();
 }
 
 async function signAsFriend(pages: LetterJourney) {
-  await pages.declarationPage.open(applicationId(pages.summaryPage.page));
   await pages.declarationPage.chooseFriend();
   await pages.declarationPage.next();
   await pages.representativePage.fillNames(litigationFriend.firstName, litigationFriend.lastName);
   await pages.representativePage.next();
-  await pages.summaryPage.heading().waitFor({ state: 'visible' });
 }
 
 async function readConfirmation(pages: LetterJourney) {
@@ -243,7 +276,8 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
   const refund = scenario.overview === INCOME_REFUND_NONE;
   const savingsOver16000 = scenario.overview === SAVINGS_OVER_16000;
   const incomeOf5000 = scenario.overview === INCOME_NONE_5000;
-  if (!refund && !savingsOver16000 && !incomeOf5000) {
+  const incomePart = scenario.overview === INCOME_PART_1700;
+  if (!refund && !savingsOver16000 && !incomeOf5000 && !incomePart) {
     return undefined;
   }
 
@@ -252,6 +286,7 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
     refund,
     representative,
     savings: savingsOver16000 ? 'over-16000' : 'under-4250',
+    income: incomePart ? partPaymentIncome : '5000',
   });
   await submitPublicSummary(pages.publicSummaryPage);
   const reference = await referenceFromConfirmation(pages.publicConfirmationPage);
@@ -261,7 +296,11 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
     pages.onlineCheckDetailsPage,
     reference,
     refund,
+    incomePart ? partPaymentFee : '100.00',
   );
+  if (incomePart) {
+    await pages.evidenceCheckPage.confirmPaperIncome(partPaymentIncome);
+  }
   return readLetter(pages.onlineConfirmationPage.reference(), pages.onlineConfirmationPage.letter());
 }
 

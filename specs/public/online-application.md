@@ -51,7 +51,7 @@ Branches from that spine:
 
 - `http://127.0.0.1:3000/` is running, and `http://127.0.0.1:3001/` is running.
 - The public app's `SUBMISSION_URL` reaches the staff app, and both apps share the same submission token. The development setting is `SUBMISSION_URL=http://localhost:3001`. A failed post returns to the summary with "We couldn't process your application at this time."
-- The public `band test` feature switch stays off, so the question order above is the one in use.
+- The public questions already follow the UCD order above, including savings under £4,250, children, income type, and last calendar month.
 - Address lookup may be unavailable. Enter the address by hand.
 - Each scenario starts from **Start now**, which creates a new `/applications/:app_id`. Do not reuse an earlier application.
 - These tests use a browser with no staff sign-in cookie. `BASE_URL` stays the staff app. The public origin is a separate `PUBLIC_BASE_URL`.
@@ -167,5 +167,5 @@ Branches from that spine:
 
 - Welsh, cookies, the technical-help form, and the employment tribunal branch.
 - A married applicant, a partner, children, a Home Office number, probate details, and the savings amount page. The Cucumber features already cover those questions. Add a Playwright scenario only when a staff letter depends on it.
-- The UCD calculation scheme (`band test` on).
+- A married applicant, partner income, or the extra savings-amount page for **Between £4,250 and £15,999**.
 - Field-by-field validation of every question. Scenario 2 is the pattern; copy it onto a question only when a staff journey is blocked by that validation.

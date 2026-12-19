@@ -5,9 +5,13 @@ INC-5000,Paper,"Income, none outcome (e.g. £5,000), not refund",Applicant,new_l
 INC-5000-REP,Paper,"Income, none outcome (e.g. £5,000), not refund",Representative,new_letters.reject.reject_over_income_html
 INC-5000-REF,Paper,"Income, none outcome, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
 INC-5000-REF-REP,Paper,"Income, none outcome, refund",Representative,new_letters.refund.not_eligible_html
+INC-1700,Paper,"Income, part outcome (e.g. £1,700), not refund",Applicant,new_letters.part-payment.send_part_payment_non_rep_html
+INC-1700-REP,Paper,"Income, part outcome (e.g. £1,700), not refund",Representative,new_letters.part-payment.send_part_payment_html
 SAV-16000-ONL,Online,"Savings £16,000 or more, not refund",Applicant,new_letters.reject.reject_over_savings_non_rep_html
 SAV-16000-REP-ONL,Online,"Savings £16,000 or more, not refund",Representative,new_letters.reject.reject_over_savings_html
 INC-5000-ONL,Online,"Income, none outcome (e.g. £5,000), not refund",Applicant,new_letters.reject.reject_over_income_no_rep_html
 INC-5000-REP-ONL,Online,"Income, none outcome (e.g. £5,000), not refund",Representative,new_letters.reject.reject_over_income_html
 INC-5000-REF-ONL,Online,"Income, none outcome, refund",Applicant,new_letters.refund.not_eligible_non_rep_html
 INC-5000-REF-REP-ONL,Online,"Income, none outcome, refund",Representative,new_letters.refund.not_eligible_html
+INC-1700-ONL,Online,"Income, part outcome (e.g. £1,700), not refund",Applicant,new_letters.part-payment.send_part_payment_non_rep_html
+INC-1700-REP-ONL,Online,"Income, part outcome (e.g. £1,700), not refund",Representative,new_letters.part-payment.send_part_payment_html

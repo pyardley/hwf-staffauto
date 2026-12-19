@@ -11,16 +11,21 @@ import { ConfirmationPage as PublicConfirmationPage } from '@pages/public/Confir
 import { ApplicationDetailsPage as OnlineApplicationDetailsPage } from '@pages/staff/online/ApplicationDetailsPage';
 import { CheckDetailsPage } from '@pages/staff/online/CheckDetailsPage';
 import { ConfirmationPage as OnlineConfirmationPage } from '@pages/staff/online/ConfirmationPage';
+import { FeeStatusPage } from '@pages/staff/paper/FeeStatusPage';
 import { PersonalDetailsPage } from '@pages/staff/paper/PersonalDetailsPage';
+import { PartnerDetailsPage } from '@pages/staff/paper/PartnerDetailsPage';
 import { ApplicationDetailsPage } from '@pages/staff/paper/ApplicationDetailsPage';
 import { SavingsInvestmentsPage } from '@pages/staff/paper/SavingsInvestmentsPage';
 import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
+import { ChildrenPage } from '@pages/staff/paper/ChildrenPage';
+import { IncomeKindPage } from '@pages/staff/paper/IncomeKindPage';
 import { IncomePage } from '@pages/staff/paper/IncomePage';
 import { DeclarationPage } from '@pages/staff/paper/DeclarationPage';
 import { RepresentativePage } from '@pages/staff/paper/RepresentativePage';
 import { FeeApprovalPage } from '@pages/staff/paper/FeeApprovalPage';
 import { SummaryPage } from '@pages/staff/paper/SummaryPage';
 import { ConfirmationPage } from '@pages/staff/paper/ConfirmationPage';
+import { EvidenceCheckPage } from '@pages/staff/EvidenceCheckPage';
 
 const AD_DOMAIN_PATTERN = /\.(doubleclick|googlesyndication|adnxs)\.com/;
 const staffAuthFile = 'playwright/.auth/staff.json';
@@ -32,16 +37,21 @@ type Fixtures = {
   signInPage: SignInPage;
   staffPage: StaffPage;
   changeStaffDetailsPage: ChangeStaffDetailsPage;
+  feeStatusPage: FeeStatusPage;
   personalDetailsPage: PersonalDetailsPage;
+  partnerDetailsPage: PartnerDetailsPage;
   applicationDetailsPage: ApplicationDetailsPage;
   savingsInvestmentsPage: SavingsInvestmentsPage;
   benefitsPage: BenefitsPage;
+  childrenPage: ChildrenPage;
+  incomeKindPage: IncomeKindPage;
   incomePage: IncomePage;
   declarationPage: DeclarationPage;
   representativePage: RepresentativePage;
   feeApprovalPage: FeeApprovalPage;
   summaryPage: SummaryPage;
   confirmationPage: ConfirmationPage;
+  evidenceCheckPage: EvidenceCheckPage;
   publicPage: Page;
   publicHomePage: PublicHomePage;
   checklistPage: ChecklistPage;
@@ -78,16 +88,21 @@ export const test = base.extend<Fixtures>({
   signInPage: async ({ page }, use) => use(new SignInPage(page)),
   staffPage: async ({ page }, use) => use(new StaffPage(page)),
   changeStaffDetailsPage: async ({ page }, use) => use(new ChangeStaffDetailsPage(page)),
+  feeStatusPage: async ({ page }, use) => use(new FeeStatusPage(page)),
   personalDetailsPage: async ({ page }, use) => use(new PersonalDetailsPage(page)),
+  partnerDetailsPage: async ({ page }, use) => use(new PartnerDetailsPage(page)),
   applicationDetailsPage: async ({ page }, use) => use(new ApplicationDetailsPage(page)),
   savingsInvestmentsPage: async ({ page }, use) => use(new SavingsInvestmentsPage(page)),
   benefitsPage: async ({ page }, use) => use(new BenefitsPage(page)),
+  childrenPage: async ({ page }, use) => use(new ChildrenPage(page)),
+  incomeKindPage: async ({ page }, use) => use(new IncomeKindPage(page)),
   incomePage: async ({ page }, use) => use(new IncomePage(page)),
   declarationPage: async ({ page }, use) => use(new DeclarationPage(page)),
   representativePage: async ({ page }, use) => use(new RepresentativePage(page)),
   feeApprovalPage: async ({ page }, use) => use(new FeeApprovalPage(page)),
   summaryPage: async ({ page }, use) => use(new SummaryPage(page)),
   confirmationPage: async ({ page }, use) => use(new ConfirmationPage(page)),
+  evidenceCheckPage: async ({ page }, use) => use(new EvidenceCheckPage(page)),
   publicPage: async ({ context }, use) => {
     const tab = await context.newPage();
     // A public question is a separate document from the staff app. Cap each

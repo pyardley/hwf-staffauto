@@ -14,8 +14,9 @@ export class PersonalDetailsPage extends FormPage {
   }
 
   async enter(details: PersonalDetailsInput) {
-    if (details.title) {
-      await this.page.getByLabel('Title', { exact: true }).fill(details.title);
+    const title = this.page.getByLabel('Title', { exact: true });
+    if (details.title && (await title.count()) > 0) {
+      await title.fill(details.title);
     }
     await this.page.getByLabel('First and middle names').fill(details.firstName);
     await this.page.getByLabel('Last name', { exact: true }).fill(details.lastName);
