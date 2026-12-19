@@ -201,10 +201,12 @@ The same journeys are listed twice, once as **Paper** and once as **Online**:
 | Same income, fee already paid | Representative | `new_letters.refund.not_eligible_html` |
 | Income £1,700, no benefits, savings under the lower limit, not a refund | Applicant | `new_letters.part-payment.send_part_payment_non_rep_html` |
 | Income £1,700, no benefits, savings under the lower limit, not a refund | Representative | `new_letters.part-payment.send_part_payment_html` |
+| Same income, fee already paid | Applicant | `new_letters.refund.part_html` |
+| Same income, fee already paid | Representative | `new_letters.refund.part_representation_html` |
 
 **Paper** uses **Start now** on the staff app. Fee status records today's date received, which selects calculation scheme `q4_23`. The fee is £100, except the part-payment journey, which uses the dumped fee of £628 so income of £1,700 leaves an amount to pay. The confirmation reference is the `PA…` reference. A part outcome is sent for an income evidence check before the letter. The check is completed with paper evidence of £1,700. The letter is the `new_letters` template.
 
-**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey, which uses £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome is sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so that letter is the `new_letters.part-payment` template. The reference stored in the results is the `HWF-` reference.
+**Online** enters the same answers on the public app, from **Start now** through to a `HWF-` reference, then completes it on the staff app with **Process an online application**. Staff enter a fee of £100, except the part-payment journey, which uses £628. They also enter today's date received and form `C100`. A refund also gets case number `CASE123` and the date the fee was paid. A part outcome is sent for the same paper evidence check before the letter. The public application is stored with calculation scheme `q4_23`, so a part outcome that is not a refund uses the `new_letters.part-payment` template, and a part outcome that is a refund uses the `new_letters.refund` template. The reference stored in the results is the `HWF-` reference.
 
 Income of £100 a month is a full remission and opens HMRC rather than a letter. It is not one of these rows.
 
@@ -232,8 +234,9 @@ Quote a field that contains a comma. The Overview strings are:
 - `Income, none outcome (e.g. £5,000), not refund`
 - `Income, none outcome, refund`
 - `Income, part outcome (e.g. £1,700), not refund`
+- `Income, part outcome, refund`
 
-The table above is a summary. The CSV Overview has to match one of these strings, including `not refund`.
+The table above is a summary. The CSV Overview has to match one of these strings exactly.
 
 A Paper applicant row for the savings journey looks like this:
 

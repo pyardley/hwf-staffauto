@@ -37,6 +37,7 @@ const SAVINGS_OVER_16000 = 'Savings £16,000 or more, not refund';
 const INCOME_NONE_5000 = 'Income, none outcome (e.g. £5,000), not refund';
 const INCOME_REFUND_NONE = 'Income, none outcome, refund';
 const INCOME_PART_1700 = 'Income, part outcome (e.g. £1,700), not refund';
+const INCOME_PART_REFUND = 'Income, part outcome, refund';
 const APPLICANT = 'Applicant';
 const REPRESENTATIVE = 'Representative';
 const PAPER = 'Paper';
@@ -181,6 +182,8 @@ async function completeScenario(scenario: LetterScenario, pages: LetterJourney) 
     await reachIncomeRefundNone(pages);
   } else if (scenario.overview === INCOME_PART_1700) {
     await reachIncomePart(pages);
+  } else if (scenario.overview === INCOME_PART_REFUND) {
+    await reachIncomePartRefund(pages);
   } else {
     return undefined;
   }
@@ -190,7 +193,7 @@ async function completeScenario(scenario: LetterScenario, pages: LetterJourney) 
     await signAsApplicant(pages);
   }
   await pages.summaryPage.heading().waitFor({ state: 'visible' });
-  if (scenario.overview === INCOME_PART_1700) {
+  if (scenario.overview === INCOME_PART_1700 || scenario.overview === INCOME_PART_REFUND) {
     await pages.summaryPage.complete();
     await pages.evidenceCheckPage.confirmPaperIncome(partPaymentIncome);
     return readLetter(pages.confirmationPage.reference(), pages.confirmationPage.letter());
@@ -214,6 +217,11 @@ async function reachIncomeOf5000(pages: LetterJourney) {
 
 async function reachIncomePart(pages: LetterJourney) {
   await reachPassedSavings(pages, false, partPaymentFee);
+  await answerIncome(pages, partPaymentIncome);
+}
+
+async function reachIncomePartRefund(pages: LetterJourney) {
+  await reachPassedSavings(pages, true, partPaymentFee);
   await answerIncome(pages, partPaymentIncome);
 }
 
@@ -273,10 +281,10 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
   if (!representative && !applicant) {
     return undefined;
   }
-  const refund = scenario.overview === INCOME_REFUND_NONE;
+  const refund = scenario.overview === INCOME_REFUND_NONE || scenario.overview === INCOME_PART_REFUND;
   const savingsOver16000 = scenario.overview === SAVINGS_OVER_16000;
   const incomeOf5000 = scenario.overview === INCOME_NONE_5000;
-  const incomePart = scenario.overview === INCOME_PART_1700;
+  const incomePart = scenario.overview === INCOME_PART_1700 || scenario.overview === INCOME_PART_REFUND;
   if (!refund && !savingsOver16000 && !incomeOf5000 && !incomePart) {
     return undefined;
   }
