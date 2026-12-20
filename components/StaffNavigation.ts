@@ -13,4 +13,16 @@ export class StaffNavigation {
     await this.page.getByRole('link', { name: 'View staff' }).click();
     await this.page.getByRole('heading', { level: 1, name: 'Staff' }).waitFor();
   }
+
+  viewStaffLink() {
+    return this.page.getByRole('link', { name: 'View staff' });
+  }
+
+  viewOfficeLink() {
+    return this.page.getByRole('link', { name: 'View office', exact: true });
+  }
+
+  viewProfileLink() {
+    return this.page.getByRole('link', { name: 'View profile' });
+  }
 }

@@ -41,6 +41,8 @@ import { completePartPayment, completePartPaymentNotReady } from '../completePar
 import {
   alexTaylor,
   dateParts,
+  dwpBenefitNoNi,
+  dwpBenefitYesNi,
   feeManager,
   litigationFriend,
   monthsAgo,
@@ -244,6 +246,13 @@ function kinds(value: string) {
   return value.split(',').map((kind) => kind.trim()).filter(Boolean);
 }
 
+function benefitsNiNumber(scenario: LetterScenario) {
+  if (scenario.benefits !== 'Yes') {
+    return alexTaylor.niNumber;
+  }
+  return scenario.benefitEvidence === 'No' ? dwpBenefitNoNi : dwpBenefitYesNi;
+}
+
 export function writeLetterScenarioResults(results: LetterScenarioResult[], file = scenarioOutputPath) {
   const header = [
     ...FLOW_HEADER,
@@ -363,7 +372,11 @@ async function completePaperJourney(scenario: LetterScenario, pages: LetterJourn
   }
   await pages.feeStatusPage.next();
 
-  const applicant = { ...alexTaylor, married: scenario.married === 'Yes' };
+  const applicant = {
+    ...alexTaylor,
+    married: scenario.married === 'Yes',
+    niNumber: benefitsNiNumber(scenario),
+  };
   await pages.personalDetailsPage.enter(applicant);
   await pages.personalDetailsPage.next();
   if (pages.personalDetailsPage.page.url().includes('/partner_informations')) {
@@ -406,6 +419,9 @@ async function completePaperJourney(scenario: LetterScenario, pages: LetterJourn
       await pages.benefitEvidencePage.chooseYes();
     }
     await pages.benefitEvidencePage.next();
+    if (new URL(pages.benefitEvidencePage.page.url()).pathname === '/') {
+      throw new Error('Paper evidence No cannot be processed while the benefits check requires evidence');
+    }
     await pages.declarationPage.heading().waitFor({ state: 'visible' });
     await signDeclaration(scenario, pages);
     return;
@@ -459,7 +475,7 @@ async function finishPaperLetter(scenario: LetterScenario, pages: LetterJourney)
   if (scenario.evidenceIncome) {
     if (scenario.evidenceResult === 'No') {
       await pages.evidenceCheckPage.returnIncorrectEvidence();
-      return readLetter(pages.confirmationPage.reference(), pages.confirmationPage.letter());
+      return readLetterFromPage(pages.evidenceCheckPage.returnLetter());
     }
     await pages.evidenceCheckPage.confirmPaperIncome(scenario.evidenceIncome);
   }
@@ -498,6 +514,7 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
     savingsAmount: scenario.savingsAmount,
     over66: scenario.over66 === 'Yes',
     benefits: scenario.benefits === 'Yes',
+    niNumber: benefitsNiNumber(scenario),
     children: Number(scenario.children) || 0,
     incomeKinds: kinds(scenario.incomeKinds),
     partnerIncomeKinds: kinds(scenario.partnerIncomeKinds),
@@ -526,7 +543,7 @@ async function completeOnlineScenario(scenario: LetterScenario, pages: LetterJou
   if (scenario.evidenceIncome) {
     if (scenario.evidenceResult === 'No') {
       await pages.evidenceCheckPage.returnIncorrectEvidence();
-      return readLetter(pages.onlineConfirmationPage.reference(), pages.onlineConfirmationPage.letter());
+      return readLetterFromPage(pages.evidenceCheckPage.returnLetter());
     }
     await pages.evidenceCheckPage.confirmPaperIncome(scenario.evidenceIncome);
   }

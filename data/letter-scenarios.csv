@@ -36,3 +36,11 @@ EVD-BAD,Paper,"Income evidence incorrect, not refund",Applicant,No,628.00,No,und
 EVD-BAD-REP,Paper,"Income evidence incorrect, not refund",Representative,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_html
 EVD-BAD-ONL,Online,"Income evidence incorrect, not refund",Applicant,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_non_rep_html
 EVD-BAD-REP-ONL,Online,"Income evidence incorrect, not refund",Representative,No,628.00,No,under-4250,,No,No,,0,wage,wage,1700,last-month,1700,No,,0,,,new_letters.evidence.evidence_incorrect_html
+BEN-NO,Paper,"Benefits Yes, DWP no, paper evidence No, not refund",Applicant,No,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_html
+BEN-NO-REP,Paper,"Benefits Yes, DWP no, paper evidence No, not refund",Representative,No,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_representation_html
+BEN-NO-REF,Paper,"Benefits Yes, DWP no, paper evidence No, refund",Applicant,Yes,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_refund_html
+BEN-NO-REF-REP,Paper,"Benefits Yes, DWP no, paper evidence No, refund",Representative,Yes,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_refund_representation_html
+BEN-NO-ONL,Online,"Benefits Yes, DWP no, paper evidence No, not refund",Applicant,No,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_html
+BEN-NO-REP-ONL,Online,"Benefits Yes, DWP no, paper evidence No, not refund",Representative,No,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_representation_html
+BEN-NO-REF-ONL,Online,"Benefits Yes, DWP no, paper evidence No, refund",Applicant,Yes,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_refund_html
+BEN-NO-REF-REP-ONL,Online,"Benefits Yes, DWP no, paper evidence No, refund",Representative,Yes,100.00,No,under-4250,,No,Yes,No,0,wage,wage,,last-month,,,,0,,,new_letters.reject.dwp_reject_no_benefits_refund_representation_html

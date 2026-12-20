@@ -58,6 +58,45 @@ export class EvidenceCheckPage extends BasePage {
     }).check();
   }
 
+  async next() {
+    await this.page.getByRole('button', { name: 'Next' }).click();
+  }
+
+  async fillIncome(income: string) {
+    await this.page.getByLabel('Total monthly income from evidence').fill(income);
+  }
+
+  requestLetter() {
+    return this.page.locator('.confirmation-letter');
+  }
+
+  async openEvidenceRequestLetter() {
+    await this.skipHmrcIfNeeded();
+    const evidenceId = this.page.url().match(/\/evidence(?:_checks)?\/(\d+)/)?.[1];
+    if (!evidenceId) {
+      throw new Error(`No evidence check id in ${this.page.url()}`);
+    }
+    await this.page.goto(`/evidence_checks/${evidenceId}`);
+  }
+
+  async skipHmrcIfNeeded() {
+    await this.page.waitForURL(/\/evidence(?:_checks)?\/\d+/, { timeout: 30_000 });
+    if (this.page.url().includes('/hmrc/new')) {
+      await this.page.getByText('Do not select this application for HMRC income checking').click();
+      await this.page.locator('details').getByRole('button', { name: 'Next' }).click();
+      await this.page.waitForURL(/\/evidence_checks\/\d+(?:\/|$)/, { timeout: 30_000 });
+    }
+  }
+
+  async openWaitingEvidence() {
+    await this.skipHmrcIfNeeded();
+    const evidenceId = this.page.url().match(/\/evidence(?:_checks)?\/(\d+)/)?.[1];
+    if (!evidenceId) {
+      throw new Error(`No evidence check id in ${this.page.url()}`);
+    }
+    await this.page.goto(`/evidence/${evidenceId}`);
+  }
+
   async returnIncorrectEvidence() {
     await this.openAccuracy();
     await this.chooseIncorrect();
@@ -68,6 +107,6 @@ export class EvidenceCheckPage extends BasePage {
   }
 
   returnLetter() {
-    return this.page.locator('.evidence-confirmation-letter');
+    return this.page.locator('.confirmation-letter');
   }
 }

@@ -15,11 +15,23 @@ export class ApplicationDetailsPage extends BasePage {
     await this.page.locator(`#online_application_year_${prefix}`).fill(parts.year);
   }
 
+  feeField() {
+    return this.page.getByLabel('How much is the court or tribunal fee?');
+  }
+
+  errorSummary() {
+    return this.page.getByRole('alert');
+  }
+
   async fillCourtDetails(fee: string, received: DateParts, formName: string) {
     await this.fillDate('date_received', received);
-    await this.page.getByLabel('How much is the court or tribunal fee?').fill(fee);
+    await this.feeField().fill(fee);
     await this.page.getByRole('group', { name: 'Select jurisdiction' }).getByRole('radio').first().check();
     await this.page.getByLabel('Form number').fill(formName);
+  }
+
+  async clearFee() {
+    await this.feeField().fill('');
   }
 
   async fillRefund(caseNumber: string, feePaid: DateParts) {
@@ -41,8 +53,10 @@ export class ApplicationDetailsPage extends BasePage {
 
   async chooseDiscretionYes(managerName: string, reason: string) {
     await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
-    await this.page.getByLabel('Delivery Manager name').fill(managerName);
-    await this.page.getByLabel('Discretion reasons').fill(reason);
+    const manager = this.page.getByLabel('Delivery Manager name');
+    await manager.waitFor({ state: 'visible', timeout: 30_000 });
+    await manager.fill(managerName);
+    await this.page.getByLabel(/Discretion reasons?/).fill(reason);
   }
 
   async markEmergency(reason: string) {

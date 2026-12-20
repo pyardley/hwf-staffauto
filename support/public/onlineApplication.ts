@@ -29,6 +29,11 @@ export type PublicApplicationChoices = {
   incomePeriod?: 'last-month' | 'average';
   probate?: boolean;
   caseNumber?: string;
+  niNumber?: string;
+  homeOffice?: string;
+  paper?: boolean;
+  formName?: string;
+  employmentTribunalClaim?: string;
   afterSavings?: () => Promise<void>;
 };
 
@@ -47,7 +52,11 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   } else {
     await questions.answerFeeNotPaid();
   }
-  await questions.answerNoForm();
+  if (choices.formName) {
+    await questions.answerFormName(choices.formName);
+  } else {
+    await questions.answerNoForm();
+  }
   if (representative) {
     await questions.answerApplyingOnBehalf();
     if (choices.legalRepresentative) {
@@ -71,7 +80,12 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   } else {
     await questions.answerNotApplyingOnBehalf();
   }
-  await questions.answerNationalInsurance(alexTaylor.niNumber ?? '');
+  if (choices.homeOffice) {
+    await questions.answerNoNationalInsurance();
+    await questions.answerHomeOffice(choices.homeOffice);
+  } else {
+    await questions.answerNationalInsurance(choices.niNumber ?? alexTaylor.niNumber ?? '');
+  }
   if (married) {
     await questions.answerMarried();
     await questions.answerPartnerNationalInsurance(samPartner.niNumber ?? '');
@@ -88,7 +102,10 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   if (choices.benefits) {
     await questions.answerBenefitsYes();
   } else {
-    await questions.answerBenefitsNo();
+    // A Home Office number skips the benefits question and continues to children.
+    if (!choices.homeOffice) {
+      await questions.answerBenefitsNo();
+    }
     await questions.answerChildren(choices.children ?? 0);
     const applicantKinds = choices.incomeKinds ?? ['wage'];
     const partnerKinds = married ? (choices.partnerIncomeKinds ?? ['wage']) : [];
@@ -100,7 +117,9 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   } else {
     await questions.answerProbateNo();
   }
-  if (choices.caseNumber) {
+  if (choices.employmentTribunalClaim) {
+    await questions.answerEmploymentTribunalClaim(choices.employmentTribunalClaim);
+  } else if (choices.caseNumber) {
     await questions.answerCaseNumber(choices.caseNumber);
   } else {
     await questions.answerNoCaseNumber();
@@ -127,7 +146,11 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   // A refund skips paper-or-online only from the email question. A
   // representative never sees that question, so the address step still asks it.
   if (!choices.refund || representative) {
-    await questions.answerOnlineService();
+    if (choices.paper) {
+      await questions.answerPaperService();
+    } else {
+      await questions.answerOnlineService();
+    }
   }
 }
 
@@ -158,6 +181,6 @@ export async function submitPublicSummary(summaryPage: SummaryPage) {
 }
 
 async function sendSummary(summaryPage: SummaryPage) {
-  await summaryPage.signAsApplicantOrFriend();
+  await summaryPage.sign();
   await summaryPage.submit();
 }

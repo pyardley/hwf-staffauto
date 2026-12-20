@@ -180,6 +180,11 @@ export const applicantAddress = ukAddress();
 export const friendAddress = ukAddress();
 export const applicantEmail = emailAddress(alexTaylor);
 
+// DWP mock numbers from the staff app settings. A random NI is left out of
+// this list so a benefits journey does not pick a mock outcome by accident.
+export const dwpBenefitYesNi = 'SN789654A';
+export const dwpBenefitNoNi = 'SN789654B';
+
 export const standardFee = '100.00';
 // Fee £100 and income £1,700 is outcome none: the applicant can pay the whole fee.
 // The dumped part-payment application used this fee, which leaves an amount to pay.

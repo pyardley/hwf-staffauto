@@ -34,6 +34,13 @@ import { PartPaymentPage } from '@pages/staff/PartPaymentPage';
 import { PartPaymentAccuracyPage } from '@pages/staff/PartPaymentAccuracyPage';
 import { PartPaymentSummaryPage } from '@pages/staff/PartPaymentSummaryPage';
 import { PartPaymentConfirmationPage } from '@pages/staff/PartPaymentConfirmationPage';
+import { ProcessedApplicationsPage } from '@pages/staff/ProcessedApplicationsPage';
+import { DeletedApplicationsPage } from '@pages/staff/DeletedApplicationsPage';
+import { ReportsPage } from '@pages/staff/ReportsPage';
+import { GuidePage } from '@pages/staff/GuidePage';
+import { FeedbackPage } from '@pages/staff/FeedbackPage';
+import { CookiesPage } from '@pages/public/CookiesPage';
+import { StaticPage } from '@pages/public/StaticPage';
 
 const AD_DOMAIN_PATTERN = /\.(doubleclick|googlesyndication|adnxs)\.com/;
 const staffAuthFile = 'playwright/.auth/staff.json';
@@ -66,7 +73,14 @@ type Fixtures = {
   partPaymentAccuracyPage: PartPaymentAccuracyPage;
   partPaymentSummaryPage: PartPaymentSummaryPage;
   partPaymentConfirmationPage: PartPaymentConfirmationPage;
+  processedApplicationsPage: ProcessedApplicationsPage;
+  deletedApplicationsPage: DeletedApplicationsPage;
+  reportsPage: ReportsPage;
+  guidePage: GuidePage;
+  feedbackPage: FeedbackPage;
   publicPage: Page;
+  cookiesPage: CookiesPage;
+  publicStaticPage: (path: string) => StaticPage;
   publicHomePage: PublicHomePage;
   checklistPage: ChecklistPage;
   questionPage: QuestionPage;
@@ -125,6 +139,11 @@ export const test = base.extend<Fixtures>({
   partPaymentAccuracyPage: async ({ page }, use) => use(new PartPaymentAccuracyPage(page)),
   partPaymentSummaryPage: async ({ page }, use) => use(new PartPaymentSummaryPage(page)),
   partPaymentConfirmationPage: async ({ page }, use) => use(new PartPaymentConfirmationPage(page)),
+  processedApplicationsPage: async ({ page }, use) => use(new ProcessedApplicationsPage(page)),
+  deletedApplicationsPage: async ({ page }, use) => use(new DeletedApplicationsPage(page)),
+  reportsPage: async ({ page }, use) => use(new ReportsPage(page)),
+  guidePage: async ({ page }, use) => use(new GuidePage(page)),
+  feedbackPage: async ({ page }, use) => use(new FeedbackPage(page)),
   publicPage: async ({ context }, use) => {
     const tab = await context.newPage();
     // A public question is a separate document from the staff app. Cap each
@@ -140,6 +159,8 @@ export const test = base.extend<Fixtures>({
   questionPage: async ({ publicPage }, use) => use(new QuestionPage(publicPage)),
   publicSummaryPage: async ({ publicPage }, use) => use(new PublicSummaryPage(publicPage)),
   publicConfirmationPage: async ({ publicPage }, use) => use(new PublicConfirmationPage(publicPage)),
+  cookiesPage: async ({ publicPage }, use) => use(new CookiesPage(publicPage)),
+  publicStaticPage: async ({ publicPage }, use) => use((path: string) => new StaticPage(publicPage, path)),
   onlineApplicationDetailsPage: async ({ page }, use) => use(new OnlineApplicationDetailsPage(page)),
   onlineFeeApprovalPage: async ({ page }, use) => use(new OnlineFeeApprovalPage(page)),
   onlineBenefitEvidencePage: async ({ page }, use) => use(new OnlineBenefitEvidencePage(page)),

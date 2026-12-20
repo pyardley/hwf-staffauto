@@ -8,6 +8,7 @@ import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
 import { ChildrenPage } from '@pages/staff/paper/ChildrenPage';
 import { IncomeKindPage } from '@pages/staff/paper/IncomeKindPage';
 import { IncomePage } from '@pages/staff/paper/IncomePage';
+import { BenefitEvidencePage } from '@pages/staff/paper/BenefitEvidencePage';
 import { DeclarationPage } from '@pages/staff/paper/DeclarationPage';
 import { alexTaylor, dateParts, PersonalDetailsInput, standardFee } from '../../testData';
 
@@ -120,6 +121,26 @@ export async function signAsApplicant(pages: Pick<Journey, 'declarationPage'>) {
 export async function reachSummary(pages: Journey) {
   await reachDeclaration(pages);
   await signAsApplicant(pages);
+}
+
+export async function answerPaperEvidenceIfAsked(
+  page: Page,
+  benefitEvidencePage: BenefitEvidencePage,
+  evidence: 'Yes' | 'No',
+) {
+  if (!page.url().includes('/benefit_override/')) {
+    return;
+  }
+  if (evidence === 'No') {
+    await benefitEvidencePage.chooseNo();
+  } else {
+    await benefitEvidencePage.chooseYes();
+  }
+  await benefitEvidencePage.next();
+}
+
+export function paperEvidenceBlocked(page: Page) {
+  return new URL(page.url()).pathname === '/';
 }
 
 export async function continueToSummary(pages: Journey) {

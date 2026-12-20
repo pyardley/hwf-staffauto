@@ -29,8 +29,20 @@ export class HomePage extends BasePage {
     await this.page.getByRole('button', { name: 'Start now' }).click();
   }
 
+  onlineApplicationSection() {
+    return this.page.locator('#process-online-application');
+  }
+
+  onlineLookupError() {
+    return this.onlineApplicationSection().locator('.govuk-error-message, span.error');
+  }
+
+  searchError() {
+    return this.page.locator('#new_completed_search .govuk-error-message, #new_completed_search span.error');
+  }
+
   async lookUpOnlineApplication(reference: string) {
-    const section = this.page.locator('#process-online-application');
+    const section = this.onlineApplicationSection();
     await section.getByRole('textbox', { name: 'Reference' }).fill(reference);
     await section.getByRole('button', { name: 'Look up' }).click();
   }

@@ -52,7 +52,8 @@ export async function completeOnlineApplication(
     await extras.feeApprovalPage.fillManager(feeManager.firstName, feeManager.lastName);
     await extras.feeApprovalPage.next();
   }
-  await checkDetailsPage.completeProcessing();
+  // Benefits evidence is asked before Check details. Complete processing is
+  // only on the check-details page.
   if (applicationDetailsPage.page.url().includes('/benefits')) {
     if (!extras.benefitEvidencePage) {
       throw new Error('Benefit evidence page is required when the benefits check needs paper evidence');
@@ -63,5 +64,9 @@ export async function completeOnlineApplication(
       await extras.benefitEvidencePage.chooseYes();
     }
     await extras.benefitEvidencePage.next();
+    if (new URL(applicationDetailsPage.page.url()).pathname === '/') {
+      throw new Error('Paper evidence No cannot be processed while the benefits check requires evidence');
+    }
   }
+  await checkDetailsPage.completeProcessing();
 }

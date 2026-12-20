@@ -14,9 +14,13 @@ export class SavingsInvestmentsPage extends FormPage {
 
   async chooseBetween(amount: string, over66: boolean) {
     await this.page.getByRole('radio', { name: 'Between £4,250 and £15,999' }).check();
-    await this.page.getByRole('radio', { name: over66 ? 'Yes' : 'No', exact: true }).check();
+    const over66Choice = this.page.getByRole('radio', { name: over66 ? 'Yes' : 'No', exact: true });
+    await over66Choice.waitFor({ state: 'visible', timeout: 30_000 });
+    await over66Choice.check();
     if (!over66) {
-      await this.page.getByLabel('Total savings and investments').fill(amount);
+      const amountField = this.page.getByLabel('Total savings and investments');
+      await amountField.waitFor({ state: 'visible', timeout: 30_000 });
+      await amountField.fill(amount);
     }
   }
 

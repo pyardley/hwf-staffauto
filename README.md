@@ -17,11 +17,19 @@ Plans for the journeys live under `specs/`.
 - [Run the tests](#run-the-tests)
 - [What the suite covers](#what-the-suite-covers)
   - [Smoke](#smoke-testsstaffseedspects-testsstaffsign-inspects)
+  - [Sign-in and home](#sign-in-and-home-testsstaffsign-in-regressionspects)
   - [Paper application](#paper-application-testsstaffpaperpaper-applicationspects)
+  - [Paper regression](#paper-regression-testsstaffpaperpaper-regressionspects)
+  - [Online processing](#online-processing-testsstaffonlineprocess-online-applicationspects)
+  - [Evidence checks](#evidence-checks-testsstaffevidence-checksspects)
+  - [Part payments](#part-payments-testsstaffpart-paymentsspects)
+  - [Search and lists](#search-and-lists-testsstaffsearch-and-listsspects)
+  - [Admin and reports](#admin-and-reports-testsstaffadmin-and-reportsspects)
   - [Letter templates](#letter-templates-testsstaffpaperletter-templatesspects)
   - [LetterTemplates.md coverage](#lettertemplatesmd-coverage)
   - [Adding a letter scenario](#adding-a-letter-scenario)
   - [Public application](#public-application-testspubliconline-applicationspects)
+  - [Public regression](#public-regression-testspublicpublic-regressionspects)
 - [Not covered](#not-covered)
 - [Agents](#agents)
 - [License](#license)
@@ -52,8 +60,9 @@ hwf-staffauto/
     staff/online/          Completing an online application on the staff app
     public/                Public application answers
   tests/                   Playwright specs
-    staff/                 Setup, smoke, and sign-in
+    staff/                 Setup, smoke, sign-in, evidence, part payment, search, and admin
     staff/paper/           Paper application and letter templates
+    staff/online/          Completing an online application on the staff app
     public/                Public application
   playwright.config.ts     Browsers, timeouts, and the staff session
   package.json             Scripts and dependencies
@@ -282,6 +291,12 @@ A failed test keeps a screenshot, a video, and a trace under `test-results/`. `n
 - A signed-in user sees the home page and **Start now**.
 - Signing in with `STAFF_EMAIL` and `STAFF_PASSWORD` lands on the home page, with **Sign out** and **Start now**.
 
+### Sign-in and home (`tests/staff/sign-in-regression.spec.ts`)
+
+- A wrong password and a blank sign-in stay on the sign-in page and show an error.
+- The home page shows **Process a paper application**, **Process an online application**, **Find an application**, and the DWP and HMRC checker banners.
+- **Sign out** returns to sign-in.
+
 ### Paper application (`tests/staff/paper/paper-application.spec.ts`)
 
 `band_calculation` is on, so **Process a paper application** → **Start now** opens **Date received and fee status**. Today's date received uses the `q4_23` pages. The tests follow that path and the branches that stay on it:
@@ -297,6 +312,54 @@ A failed test keeps a screenshot, a video, and a trace under `test-results/`. `n
 - The statement of truth must say who signed. **Applicant** goes to **Check details**. **Litigation friend** collects representative names first.
 - Completing an income application opens **For HMRC income checking**, and **Search** on the home page finds that reference.
 - **Change** links on **Check details** return to the earlier page.
+
+### Paper regression (`tests/staff/paper/paper-regression.spec.ts`)
+
+- A fee already paid within 3 months continues to **Personal details**.
+- Discretion **Yes** asks for a Delivery Manager name and a discretion reason.
+- Partner details reject a one-character last name, then continue to **Application details**.
+- An emergency case reveals the reason field.
+- Savings of £16,000 or more skip to the declaration. Savings between the limits ask for the exact amount.
+- Benefits **Yes** with a passing DWP check skips **Children**. Benefits **Yes** with no paper evidence is not eligible when the DWP check can finish; if the live checker redirects home, the test asserts that processing without paper evidence is not working.
+- A legal representative inserts representative details. A married applicant collects partner income kinds.
+- A benefits full remission shows Eligible and no letter.
+
+### Online processing (`tests/staff/online/process-online-application.spec.ts`)
+
+- A blank or unknown **Look up** stays on the home page.
+- A public `HWF-` reference opens **Application details**. Look up accepts the reference in lower case.
+- An empty fee stays on **Application details** and asks for the court or tribunal fee.
+- Completing processing opens the digital confirmation, and the confirmation reference is the citizen `HWF-` reference.
+- A completed reference is not opened for processing again.
+- A fee at the approval threshold asks for a manager.
+- An incomplete online application cannot be processed.
+- An online refund asks for the case number and the date the fee was paid.
+- Online income full remission goes to HMRC.
+
+### Evidence checks (`tests/staff/evidence-checks.spec.ts`)
+
+- A full income remission opens HMRC. Skipping HMRC opens the evidence-request letter on **Application complete**, then **Waiting for evidence**.
+- A blank evidence-accuracy submit stays on the page and asks whether the evidence can be processed.
+- Correct evidence and matching income complete processing on `/evidence/:id/confirmation`.
+- Incorrect evidence returns the application on **Application complete** with the incorrect-evidence letter.
+
+### Part payments (`tests/staff/part-payments.spec.ts`)
+
+- A ready part payment completes processing.
+- A part payment that is not ready needs a reason and returns a letter.
+- A blank part-payment accuracy submit stays on the page and asks whether the part payment can be processed.
+
+### Search and lists (`tests/staff/search-and-lists.spec.ts`)
+
+- A blank search shows an error. An unknown reference shows no results.
+- A processed application can be found and opened. **Processed applications**, **Deleted applications**, and **Waiting for evidence** open.
+
+### Admin and reports (`tests/staff/admin-and-reports.spec.ts`)
+
+- A staff user can open their profile, guides, and feedback, and does not see **View staff**.
+- Letter template pages render.
+- A staff user cannot open Management Information.
+- An admin can open Management Information, the finance aggregated report, graphs, public submissions, raw data, staff, and the banner pages.
 
 ### Letter templates (`tests/staff/paper/letter-templates.spec.ts`)
 
@@ -336,7 +399,7 @@ Income of £100 a month is a full remission and opens HMRC rather than a letter.
 
 ### LetterTemplates.md coverage
 
-`LetterTemplates.md` names the Application complete letter that `letter_template()` would return, and the evidence-request letter shown while the application is still `waiting_for_evidence`. `data/letter-scenarios.csv` covers 14 of the 19 confirmation keys in that file.
+`LetterTemplates.md` names the Application complete letter that `letter_template()` would return, and the evidence-request letter shown while the application is still `waiting_for_evidence`. `data/letter-scenarios.csv` has a row for 18 of the 19 confirmation keys in that file.
 
 Covered, each as applicant and representative:
 
@@ -349,16 +412,18 @@ Covered, each as applicant and representative:
 | Refund, part | `new_letters.refund.part_html` | `new_letters.refund.part_representation_html` |
 | Refund, full | `new_letters.refund.full_html` | `new_letters.refund.full_representative_html` |
 | Evidence incorrect | `new_letters.evidence.evidence_incorrect_non_rep_html` | `new_letters.evidence.evidence_incorrect_html` |
+| Failed benefit check, not a refund | `new_letters.reject.dwp_reject_no_benefits_html` | `new_letters.reject.dwp_reject_no_benefits_representation_html` |
+| Failed benefit check, refund | `new_letters.reject.dwp_reject_no_benefits_refund_html` | `new_letters.reject.dwp_reject_no_benefits_refund_representation_html` |
 
-These templates from `LetterTemplates.md` have no CSV row:
+The failed-benefit rows are `BEN-NO`, `BEN-NO-REP`, `BEN-NO-REF`, `BEN-NO-REF-REP`, and the Online counterparts. They need Benefits **Yes** and paper evidence **No**. While the DWP evidence check is disabled, that answer redirects home with “Processing benefit applications without paper evidence is not working at the moment”, so those rows **Fail** until the checker can finish a failed benefit decision.
+
+This template from `LetterTemplates.md` has no CSV row:
 
 | Outcome | Applicant | Representative |
 | --- | --- | --- |
-| Failed benefit check, refund | `new_letters.reject.dwp_reject_no_benefits_refund_html` | `new_letters.reject.dwp_reject_no_benefits_refund_representation_html` |
-| Failed benefit check, not a refund | `new_letters.reject.dwp_reject_no_benefits_html` | `new_letters.reject.dwp_reject_no_benefits_representation_html` |
 | Older part-payment letter, UCD off | `letters.part-payment.send_part_payment_html` | same key; that letter has no applicant version |
 
-The evidence-request letter has no CSV row. While the application is `waiting_for_evidence`, the page builds `new_letters.new_letters.processed_application`: header, the income sections for `income_kind`, prisoner income, and footer. `letter_template()` returns that list of keys.
+The evidence-request letter is checked by `tests/staff/evidence-checks.spec.ts`, not by a CSV row. While the application is `waiting_for_evidence`, the page builds `new_letters.new_letters.processed_application`: header, the income sections for `income_kind`, prisoner income, and footer. `letter_template()` returns that list of keys.
 
 `letter_template()` returns `nil` when Application complete shows next steps and no letter: a decision override, or a full or part outcome with no refund. Those cases show next steps only. The CSV has no rows for them.
 
@@ -437,17 +502,24 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - **Finish** on the confirmation page without the checkbox stays there and asks the citizen to confirm they will add the reference to the court application.
 - **Submit** on the summary without saying who is signing stays on the summary and does not issue a reference.
 
+### Public regression (`tests/public/public-regression.spec.ts`)
+
+- The home page, cookies page, technical-help page, Welsh home page, cookie reject, and the terms, privacy, and accessibility pages render.
+- Each standard question rejects an empty submit. Contact email is optional, so that step submits an invalid address instead.
+- An invalid National Insurance number is rejected. No National Insurance number opens the Home Office question. A married applicant is asked for the partner National Insurance number. Savings between the limits open the extra savings question. Benefits **Yes** skips the income questions.
+- A legal representative, a paper application, a Home Office applicant, a married applicant, savings between the limits, a benefits applicant, and a probate applicant each receive an `HWF-` reference.
+- **Change** on the summary opens the savings question.
+- An `ET1` form still uses the default case-number question and issues a reference. The live apply-type page offers **Paper** and **Online service**.
+
 ## Not covered
 
-- Welsh, the cookie banner beyond dismissing it, the technical-help form, and the employment tribunal branch.
-- Completing partner details, children age bands, or the extra savings-amount page for **Between £4,250 and £15,999**.
-- A married applicant beyond the partner-details page, a Home Office number, probate details, or the extra savings-amount page, except where a paper test only checks that the control exists or that the format is rejected.
-- Benefits **Yes** through the DWP evidence page, and an online application that staff cannot process because it is incomplete.
-- A blank, unknown, or already-processed reference on **Process an online application**, and an online fee at the approval threshold.
-- Income of £100 as a letter. The paper suite checks that this outcome opens HMRC instead.
-- Completing a waiting part payment, including **No** on **Is the part-payment ready to process?**. The steps are in `support/staff/completePartPayment.ts` and are not yet a letter row.
-- The `LetterTemplates.md` letters with no CSV row: failed benefit check with and without a refund, the older part-payment letter used when UCD is off, and the evidence-request letter on `waiting_for_evidence`.
+- The remaining public plan scenarios that are not in the regression specs, including refund validation, children age bands, and every summary **Change** link.
+- Completing a waiting part payment as a letter CSV row. The dedicated part-payment specs cover ready and not-ready processing.
+- The older part-payment letter used when UCD is off.
+- Failed-benefit letters while the DWP evidence check is disabled and paper evidence **No** cannot be processed.
 - Application complete with no letter: a decision override, or a full or part outcome with no refund.
+- Manager-only navigation, editing another user's profile, and the remaining report pages that an admin can open beyond the admin regression checks.
+- Income of £100 as a letter. The paper and online suites check that this outcome opens HMRC instead.
 
 ## Agents
 

@@ -47,9 +47,12 @@ export class FeeStatusPage extends FormPage {
   }
 
   async chooseDiscretionYes(managerName: string, reason: string) {
+    await this.discretionApplied().waitFor({ state: 'visible', timeout: 30_000 });
     await this.discretionApplied().getByRole('radio', { name: 'Yes' }).check();
-    await this.page.getByLabel('Delivery Manager name').fill(managerName);
-    await this.page.getByLabel('Discretion reasons').fill(reason);
+    const manager = this.page.getByLabel('Delivery Manager name');
+    await manager.waitFor({ state: 'visible', timeout: 30_000 });
+    await manager.fill(managerName);
+    await this.page.getByLabel(/Discretion reasons?/).fill(reason);
   }
 
   async discretionVisible() {

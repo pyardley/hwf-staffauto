@@ -33,6 +33,11 @@ export class QuestionPage extends PublicPage {
     await this.continue();
   }
 
+  async answerFormName(formName: string) {
+    await this.page.locator('#form_name_identifier').fill(formName);
+    await this.continue();
+  }
+
   async answerNotApplyingOnBehalf() {
     await this.page.getByRole('radio', { name: 'No', exact: true }).check();
     await this.continue();
@@ -62,7 +67,7 @@ export class QuestionPage extends PublicPage {
   ) {
     await this.page.getByLabel('First name').fill(firstName);
     await this.page.getByLabel('Last name').fill(lastName);
-    await this.page.getByLabel('Email address').fill(email);
+    await this.page.getByRole('textbox', { name: 'Email address' }).fill(email);
     const organisationField = this.page.getByLabel('Organisation name');
     if (await organisationField.isVisible()) {
       await this.page.getByLabel('Position held at firm').fill('Solicitor');
@@ -91,6 +96,21 @@ export class QuestionPage extends PublicPage {
     const field = this.page.getByRole('textbox', { name: 'National Insurance number' });
     await field.waitFor({ state: 'visible' });
     await field.fill(number);
+    await this.continue();
+  }
+
+  async answerNoNationalInsurance() {
+    await this.page.getByRole('radio', { name: 'No', exact: true }).check();
+    await this.continue();
+  }
+
+  async answerHomeOffice(reference: string) {
+    await this.page.getByRole('textbox', { name: /Home Office/ }).fill(reference);
+    await this.continue();
+  }
+
+  async answerUnder16() {
+    await this.page.getByRole('radio', { name: 'No', exact: true }).check();
     await this.continue();
   }
 
@@ -270,6 +290,16 @@ export class QuestionPage extends PublicPage {
 
   async answerOnlineService() {
     await this.page.locator('label[for="apply_type_applying_method_online"]').click();
+    await this.continue();
+  }
+
+  async answerPaperService() {
+    await this.page.locator('label[for="apply_type_applying_method_paper"]').click();
+    await this.continue();
+  }
+
+  async answerEmploymentTribunalClaim(claimNumber: string) {
+    await this.page.getByRole('textbox', { name: /claim number/i }).fill(claimNumber);
     await this.continue();
   }
 }

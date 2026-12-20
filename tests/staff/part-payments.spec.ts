@@ -1,0 +1,185 @@
+// spec: specs/staff/full-regression.md
+
+import { test, expect } from '@fixtures/fixtures';
+import { completePartPayment, completePartPaymentNotReady } from '@support/staff/completePartPayment';
+import { startPaperApplication } from '@support/staff/paper/steps';
+import { alexTaylor, dateParts, partPaymentFee, partPaymentIncome } from '@support/testData';
+
+test.describe('Part payments', { tag: '@e2e' }, () => {
+  test.describe.configure({ timeout: 600_000 });
+
+  test('A ready part payment completes processing', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+    partPaymentAccuracyPage,
+    partPaymentSummaryPage,
+    partPaymentConfirmationPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+
+    await homePage.goto();
+    await page.getByRole('link', { name: 'Waiting for part-payment' }).click();
+    await expect(page).toHaveURL(/\/part_payments/);
+    await expect(page.getByRole('link', { name: reference })).toBeVisible();
+
+    await completePartPayment(
+      { homePage, partPaymentPage, partPaymentAccuracyPage, partPaymentSummaryPage, partPaymentConfirmationPage },
+      reference,
+    );
+    await expect(page).toHaveURL(partPaymentConfirmationPage.path);
+    await expect(partPaymentConfirmationPage.heading()).toHaveText('Processing complete');
+  });
+
+  test('A part payment that is not ready needs a reason and returns a letter', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+    partPaymentAccuracyPage,
+    partPaymentSummaryPage,
+    partPaymentConfirmationPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+
+    await completePartPaymentNotReady(
+      { homePage, partPaymentPage, partPaymentAccuracyPage, partPaymentSummaryPage, partPaymentConfirmationPage },
+      reference,
+      'Cheque is for the wrong amount',
+    );
+    await expect(page).toHaveURL(partPaymentConfirmationPage.path);
+    await expect(partPaymentConfirmationPage.letter()).toBeVisible();
+  });
+
+  test('Part-payment accuracy blank submit stays on the page', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+    partPaymentAccuracyPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await homePage.goto();
+    await homePage.openApplication(reference);
+    await partPaymentPage.start();
+    await partPaymentAccuracyPage.next();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is the part-payment ready to process?');
+    await expect(page.getByText('You need to say whether the part payment can be processed')).toBeVisible();
+  });
+});
+
+async function createWaitingPartPayment(pages: {
+  homePage: Parameters<typeof startPaperApplication>[0];
+  feeStatusPage: { fillNotRefund: (parts: ReturnType<typeof dateParts>) => Promise<void>; next: () => Promise<void> };
+  personalDetailsPage: { enter: (details: typeof alexTaylor) => Promise<void>; next: () => Promise<void> };
+  applicationDetailsPage: { fillStandard: (fee: string) => Promise<void>; next: () => Promise<void> };
+  savingsInvestmentsPage: { chooseUnder4250: () => Promise<void>; next: () => Promise<void> };
+  benefitsPage: { chooseNo: () => Promise<void>; next: () => Promise<void> };
+  childrenPage: { chooseNo: () => Promise<void>; next: () => Promise<void> };
+  incomeKindPage: { chooseWages: () => Promise<void>; next: () => Promise<void> };
+  incomePage: { fillLastMonth: (income: string) => Promise<void>; next: () => Promise<void> };
+  declarationPage: { chooseApplicant: () => Promise<void>; next: () => Promise<void> };
+  summaryPage: { complete: () => Promise<void> };
+  evidenceCheckPage: { confirmPaperIncome: (income: string) => Promise<void> };
+  confirmationPage: { reference: () => { innerText: () => Promise<string> } };
+}) {
+  await startPaperApplication(pages.homePage);
+  await pages.feeStatusPage.fillNotRefund(dateParts(new Date()));
+  await pages.feeStatusPage.next();
+  await pages.personalDetailsPage.enter(alexTaylor);
+  await pages.personalDetailsPage.next();
+  await pages.applicationDetailsPage.fillStandard(partPaymentFee);
+  await pages.applicationDetailsPage.next();
+  await pages.savingsInvestmentsPage.chooseUnder4250();
+  await pages.savingsInvestmentsPage.next();
+  await pages.benefitsPage.chooseNo();
+  await pages.benefitsPage.next();
+  await pages.childrenPage.chooseNo();
+  await pages.childrenPage.next();
+  await pages.incomeKindPage.chooseWages();
+  await pages.incomeKindPage.next();
+  await pages.incomePage.fillLastMonth(partPaymentIncome);
+  await pages.incomePage.next();
+  await pages.declarationPage.chooseApplicant();
+  await pages.declarationPage.next();
+  await pages.summaryPage.complete();
+  await pages.evidenceCheckPage.confirmPaperIncome(partPaymentIncome);
+  return (await pages.confirmationPage.reference().innerText()).trim();
+}
