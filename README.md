@@ -15,6 +15,7 @@ Plans for the journeys live under `specs/`.
   - [Feature switches](#feature-switches)
   - [Users](#users)
 - [Run the tests](#run-the-tests)
+  - [Test runs](#test-runs)
 - [What the suite covers](#what-the-suite-covers)
   - [Smoke](#smoke-testsstaffseedspects-testsstaffsign-inspects)
   - [Sign-in and home](#sign-in-and-home-testsstaffsign-in-regressionspects)
@@ -282,6 +283,31 @@ npx playwright test tests/public/online-application.spec.ts --project=chromium -
 ```
 
 A failed test keeps a screenshot, a video, and a trace under `test-results/`. `npm run report` opens the HTML report in `playwright-report/`.
+
+### Test runs
+
+Counts are the tests Playwright lists for that command, including the setup sign-in. Times are estimates from a local Chromium run with one worker, both apps on this machine. The letter runner is one Playwright test that walks every row in `data/letter-scenarios.csv`. While the DWP evidence check is disabled, the eight `BEN-NO` rows fail.
+
+| Run | Command | What it covers | Tests | Estimated time |
+| --- | --- | --- | --- | --- |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 105 | about 19 minutes |
+| All browsers | `npm test` | Every spec on Chromium, Firefox, and WebKit | 313 | about 1 hour |
+| Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 4 | under 1 minute |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 101 | about 19 minutes |
+| Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 4 | under 1 minute |
+| Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, and sign out | 6 | under 1 minute |
+| Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 26 | about 2 minutes |
+| Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, and a benefits full remission | 13 | about 1 minute |
+| Letter templates | `npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium` | Paper and Online confirmation letters for the CSV scenarios, including refunds, part payment, incorrect evidence, and failed benefit checks | 2 tests, 45 rows | about 8 minutes |
+| Online processing | `npx playwright test tests/staff/online/process-online-application.spec.ts --project=chromium` | **Look up**, empty fee, completion, processed and incomplete references, fee approval, refund details, and HMRC | 12 | about 2 minutes |
+| Evidence checks | `npx playwright test tests/staff/evidence-checks.spec.ts --project=chromium` | HMRC skip, evidence-request letter, blank accuracy submit, matching income, and incorrect evidence | 5 | about 1 minute |
+| Part payments | `npx playwright test tests/staff/part-payments.spec.ts --project=chromium` | Ready payment, payment not ready, and a blank accuracy submit | 4 | about 1 minute |
+| Search and lists | `npx playwright test tests/staff/search-and-lists.spec.ts --project=chromium` | Blank and unknown search, opening a processed application, and the processed, deleted, and waiting-for-evidence lists | 6 | under 1 minute |
+| Admin and reports | `npx playwright test tests/staff/admin-and-reports.spec.ts --project=chromium` | Profile, guides, feedback, letter templates, staff versus admin report access, finance report, staff list, and banner pages | 7 | about 1 to 2 minutes |
+| Public application | `npx playwright test tests/public/online-application.spec.ts --project=chromium` | Checklist, refund validation, applicant, litigation friend, savings reject, refund skip, and confirmation or summary validation | 9 | about 1 minute |
+| Public regression | `npx playwright test tests/public/public-regression.spec.ts --project=chromium` | Home, cookies, help, question validation, married, savings extra, benefits, Home Office, legal representative, paper, probate, Welsh, static pages, and ET1 | 22 | about 2 minutes |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, and admin | 76 | about 16 minutes |
+| Public specs | `npx playwright test tests/public --project=chromium` | Public application journeys and public regression | 30 | about 3 minutes |
 
 ## What the suite covers
 
