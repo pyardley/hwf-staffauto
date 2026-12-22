@@ -15,4 +15,9 @@ export class ConfirmationPage extends PublicPage {
   async finish() {
     await this.page.getByRole('button', { name: 'Finish application' }).click();
   }
+
+  async confirmReference() {
+    // The online confirmation label is not tied to the checkbox id.
+    await this.page.locator('.govuk-checkboxes__input').check();
+  }
 }

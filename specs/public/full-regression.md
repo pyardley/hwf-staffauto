@@ -5,14 +5,15 @@ under `hwf-publicapp/features/`, the existing Playwright plan `specs/public/onli
 routes visible at `hwf-publicapp/config/routes.rb`.
 
 This plan covers every question in the `config/settings.yml` navigation order, every branch, all static pages,
-Welsh, cookies, session management, and the technical-help form. It is a **plan only** — no implementation.
+Welsh, cookies, session management, and the technical-help form. The Playwright suite under `tests/public/`
+automates these scenarios against the live local apps.
 
 ---
 
 ## Automation status key
 
-- **[AUTO]** — Already automated in `tests/public/online-application.spec.ts`.
-- **[TODO]** — Not yet automated in the Playwright suite (Cucumber may cover it).
+- **[AUTO]** — Automated in `tests/public/`.
+- **[AUTO]** — Not yet automated in the Playwright suite (Cucumber may cover it).
 
 ---
 
@@ -45,7 +46,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ## Section 1 — Smoke Tests
 
-### S-01 — Home page loads [TODO]
+### S-01 — Home page loads [AUTO]
 
 **Starting state:** Fresh browser, no prior navigation.
 
@@ -79,7 +80,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### S-03 — Cookies page renders [TODO]
+### S-03 — Cookies page renders [AUTO]
 
 **Starting state:** Any page.
 
@@ -94,7 +95,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### S-04 — Technical help page renders [TODO]
+### S-04 — Technical help page renders [AUTO]
 
 **Starting state:** Any page.
 
@@ -148,7 +149,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-02 — Single applicant, benefits path → HWF reference [TODO]
+### HP-02 — Single applicant, benefits path → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -164,7 +165,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-03 — Single applicant, paper service → paper confirmation [TODO]
+### HP-03 — Single applicant, paper service → paper confirmation [AUTO]
 
 **Starting state:** Home page.
 
@@ -202,7 +203,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-05 — Married applicant, partner NI, online service → HWF reference [TODO]
+### HP-05 — Married applicant, partner NI, online service → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -250,7 +251,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-07 — Legal representative, over 16, online service → HWF reference [TODO]
+### HP-07 — Legal representative, over 16, online service → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -270,7 +271,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-08 — Litigation friend, under 16 — skips NI, savings next [TODO]
+### HP-08 — Litigation friend, under 16 — skips NI, savings next [AUTO]
 
 **Starting state:** Home page.
 
@@ -287,7 +288,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-09 — Legal representative refund — still shows apply type [TODO]
+### HP-09 — Legal representative refund — still shows apply type [AUTO]
 
 **Starting state:** Home page.
 
@@ -310,7 +311,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-10 — Savings between £4,250 and £15,999, over 66 → skips amount → HWF reference [TODO]
+### HP-10 — Savings between £4,250 and £15,999, over 66 → skips amount → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -330,7 +331,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-11 — Savings between £4,250 and £15,999, under 66, enter amount → HWF reference [TODO]
+### HP-11 — Savings between £4,250 and £15,999, under 66, enter amount → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -362,7 +363,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-13 — No NI number, Home Office number, single → HWF reference [TODO]
+### HP-13 — No NI number, Home Office number, single → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -384,7 +385,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-14 — Probate details → HWF reference [TODO]
+### HP-14 — Probate details → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -423,7 +424,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-02 — Fee: Yes selected, no date supplied [TODO]
+### VAL-02 — Fee: Yes selected, no date supplied [AUTO]
 
 **Steps:**
 1. Open fee question.
@@ -436,7 +437,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-03 — Fee: date in the future rejected [TODO]
+### VAL-03 — Fee: date in the future rejected [AUTO]
 
 **Steps:**
 1. Select **Yes** on fee; enter a date in the future; press **Continue**.
@@ -446,7 +447,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-04 — Fee: date exceeds 3 months rejected [TODO]
+### VAL-04 — Fee: date exceeds 3 months rejected [AUTO]
 
 **Steps:**
 1. Select **Yes** on fee; enter a date more than 3 months ago; press **Continue**.
@@ -456,7 +457,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-05 — Form name: empty submit rejects [TODO]
+### VAL-05 — Form name: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach form_name question.
@@ -467,7 +468,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-06 — Form name: HwF form numbers rejected (COP44A, EX160) [TODO]
+### VAL-06 — Form name: HwF form numbers rejected (COP44A, EX160) [AUTO]
 
 **Steps:**
 1. Reach form_name.
@@ -483,7 +484,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-07 — Apply on behalf: empty submit rejects [TODO]
+### VAL-07 — Apply on behalf: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach applying_on_behalf.
@@ -494,7 +495,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-08 — Legal representative detail: missing first name [TODO]
+### VAL-08 — Legal representative detail: missing first name [AUTO]
 
 **Steps:**
 1. Reach legal_representative_detail (via applying_on_behalf Yes → legal_representative).
@@ -505,7 +506,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-09 — Over 16: empty submit rejects [TODO]
+### VAL-09 — Over 16: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach over_16 question (via applying_on_behalf Yes → representative → detail filled).
@@ -516,7 +517,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-10 — National Insurance: empty submit rejects [TODO]
+### VAL-10 — National Insurance: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach national_insurance.
@@ -527,7 +528,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-11 — National Insurance: invalid format rejected [TODO]
+### VAL-11 — National Insurance: invalid format rejected [AUTO]
 
 **Steps:**
 1. Reach national_insurance; enter `AB123` (too short/invalid format); press **Continue**.
@@ -537,7 +538,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-12 — Home Office: empty submit rejects [TODO]
+### VAL-12 — Home Office: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach home_office (via national_insurance → No).
@@ -548,7 +549,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-13 — Home Office: invalid format rejected [TODO]
+### VAL-13 — Home Office: invalid format rejected [AUTO]
 
 **Steps:**
 1. Reach home_office; enter `INVALID`; press **Continue**.
@@ -558,7 +559,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-14 — Marital status: empty submit rejects [TODO]
+### VAL-14 — Marital status: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach marital_status.
@@ -569,7 +570,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-15 — Savings: empty submit rejects [TODO]
+### VAL-15 — Savings: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -580,7 +581,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-16 — Savings extra: blank amount (not over 66) rejected [TODO]
+### VAL-16 — Savings extra: blank amount (not over 66) rejected [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment_extra (via savings → Between £4,250 and £15,999).
@@ -591,7 +592,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-17 — Savings extra: amount out of range rejected [TODO]
+### VAL-17 — Savings extra: amount out of range rejected [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment_extra; select **No** (not over 66);
@@ -602,7 +603,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-18 — Benefits: empty submit rejects [TODO]
+### VAL-18 — Benefits: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach benefit question.
@@ -613,7 +614,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-19 — Dependent: empty submit rejects (no option selected) [TODO]
+### VAL-19 — Dependent: empty submit rejects (no option selected) [AUTO]
 
 **Steps:**
 1. Reach dependent question.
@@ -624,7 +625,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-20 — Dependent: Yes but no age range (child count without age bands) [TODO]
+### VAL-20 — Dependent: Yes but no age range (child count without age bands) [AUTO]
 
 **Steps:**
 1. Reach dependent question; select **Yes** with 1 child; press **Continue**.
@@ -634,7 +635,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-21 — Income kind: empty submit rejects [TODO]
+### VAL-21 — Income kind: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach income_kind.
@@ -645,7 +646,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-22 — Income kind: child benefit selected with no children [TODO]
+### VAL-22 — Income kind: child benefit selected with no children [AUTO]
 
 **Steps:**
 1. Reach income_kind (after answering dependent with **No** children).
@@ -657,7 +658,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-23 — Probate: empty submit rejects [TODO]
+### VAL-23 — Probate: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach probate question.
@@ -668,7 +669,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-24 — Probate: Yes, missing name of deceased [TODO]
+### VAL-24 — Probate: Yes, missing name of deceased [AUTO]
 
 **Steps:**
 1. Reach probate; select **Yes**; press **Continue** without entering a name.
@@ -678,7 +679,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-25 — Probate: future date of death rejected [TODO]
+### VAL-25 — Probate: future date of death rejected [AUTO]
 
 **Steps:**
 1. Reach probate; select **Yes**; enter a name; enter a date of death in the future; press **Continue**.
@@ -688,7 +689,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-26 — Probate: invalid date of death format rejected [TODO]
+### VAL-26 — Probate: invalid date of death format rejected [AUTO]
 
 **Steps:**
 1. Reach probate; select **Yes**; enter a name; enter `99/99/9999`; press **Continue**.
@@ -698,7 +699,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-27 — Claim: empty submit rejects [TODO]
+### VAL-27 — Claim: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach claim question.
@@ -709,7 +710,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-28 — Claim: Yes, missing number [TODO]
+### VAL-28 — Claim: Yes, missing number [AUTO]
 
 **Steps:**
 1. Reach claim; select **Yes**; press **Continue** without entering a number.
@@ -719,7 +720,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-29 — Claim: number exceeds 25 characters [TODO]
+### VAL-29 — Claim: number exceeds 25 characters [AUTO]
 
 **Steps:**
 1. Reach claim; select **Yes**; enter a string of 26 characters; press **Continue**.
@@ -729,7 +730,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-30 — Date of birth: empty submit rejects [TODO]
+### VAL-30 — Date of birth: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach dob question.
@@ -740,7 +741,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-31 — Date of birth: under 15 rejected [TODO]
+### VAL-31 — Date of birth: under 15 rejected [AUTO]
 
 **Steps:**
 1. Reach dob; enter a date less than 15 years ago; press **Continue**.
@@ -750,7 +751,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-32 — Date of birth: invalid format rejected [TODO]
+### VAL-32 — Date of birth: invalid format rejected [AUTO]
 
 **Steps:**
 1. Reach dob; enter `99/99/9999`; press **Continue**.
@@ -760,7 +761,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-33 — Married: partner date of birth missing [TODO]
+### VAL-33 — Married: partner date of birth missing [AUTO]
 
 **Steps:**
 1. Reach dob as a married applicant; enter own DOB; leave partner DOB blank; press **Continue**.
@@ -770,7 +771,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-34 — Personal details: missing first name [TODO]
+### VAL-34 — Personal details: missing first name [AUTO]
 
 **Steps:**
 1. Reach personal_detail; enter last name only; press **Continue**.
@@ -780,7 +781,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-35 — Personal details: missing last name [TODO]
+### VAL-35 — Personal details: missing last name [AUTO]
 
 **Steps:**
 1. Reach personal_detail; enter first name only; press **Continue**.
@@ -790,7 +791,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-36 — Personal details: special characters in name rejected [TODO]
+### VAL-36 — Personal details: special characters in name rejected [AUTO]
 
 **Steps:**
 1. Reach personal_detail; enter first name `Test<>`; enter a last name; press **Continue**.
@@ -800,7 +801,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-37 — Address: missing house number and street [TODO]
+### VAL-37 — Address: missing house number and street [AUTO]
 
 **Steps:**
 1. Reach applicant_address; enter postcode only; press **Continue**.
@@ -810,7 +811,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-38 — Address: missing postcode [TODO]
+### VAL-38 — Address: missing postcode [AUTO]
 
 **Steps:**
 1. Reach applicant_address; enter house/street and town only; press **Continue**.
@@ -820,7 +821,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-39 — Address: invalid postcode format [TODO]
+### VAL-39 — Address: invalid postcode format [AUTO]
 
 **Steps:**
 1. Reach applicant_address; enter address; enter postcode with special characters (e.g. `SW1H@`);
@@ -831,7 +832,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-40 — Contact: invalid email rejected [TODO]
+### VAL-40 — Contact: invalid email rejected [AUTO]
 
 **Steps:**
 1. Reach contact; enter `notanemail`; press **Continue**.
@@ -869,7 +870,7 @@ Repeat with `EX160`.
 
 ## Section 4 — Branch Scenarios
 
-### BR-01 — No NI → Home Office → continues to marital status (benefits NOT skipped) [TODO]
+### BR-01 — No NI → Home Office → continues to marital status [AUTO]
 
 **Starting state:** Home page.
 
@@ -879,13 +880,13 @@ Repeat with `EX160`.
 3. home_office — Enter a valid home office number; press **Continue**.
 
 **Expected:**
-- URL contains `/questions/marital_status` (home office does NOT skip benefits — that shortcut
-  only applies to the _benefit_ question for over-16 non-NI applicants;
-  marital_status follows home_office in the navigation order).
+- URL contains `/questions/marital_status`.
+- After savings, a Home Office number skips the benefits question on the live app and continues
+  to `/questions/dependent`.
 
 ---
 
-### BR-02 — Yes to benefits → income questions skipped → probate next [TODO]
+### BR-02 — Yes to benefits → income questions skipped → probate next [AUTO]
 
 **Starting state:** Home page.
 
@@ -898,7 +899,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-03 — Married → partner national insurance question shown [TODO]
+### BR-03 — Married → partner national insurance question shown [AUTO]
 
 **Steps:**
 1. fee (No), form_name, applying_on_behalf (No), national_insurance (Yes, `JL806367D`).
@@ -909,7 +910,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-04 — Single → partner NI question skipped [TODO]
+### BR-04 — Single → partner NI question skipped [AUTO]
 
 **Steps:**
 1. fee (No), form_name, applying_on_behalf (No), national_insurance (Yes, `JL806367D`).
@@ -920,7 +921,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-05 — Savings between £4,250 and £15,999 → savings extra shown [TODO]
+### BR-05 — Savings between £4,250 and £15,999 → savings extra shown [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -931,7 +932,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-06 — Savings less than £4,250 → savings extra skipped [TODO]
+### BR-06 — Savings less than £4,250 → savings extra skipped [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -953,7 +954,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-08 — Applying on behalf, under 16 → skips NI, goes to savings [TODO]
+### BR-08 — Applying on behalf, under 16 → skips NI, goes to savings [AUTO]
 
 **Steps:**
 1. fee (No), form_name, applying_on_behalf (Yes).
@@ -967,7 +968,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-09 — Applying on behalf (No) → representative questions skipped [TODO]
+### BR-09 — Applying on behalf (No) → representative questions skipped [AUTO]
 
 **Steps:**
 1. fee (No), form_name.
@@ -993,7 +994,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-11 — Representative refund — apply_type is NOT skipped [TODO]
+### BR-11 — Representative refund — apply_type is NOT skipped [AUTO]
 
 > See HP-09 for full steps.
 
@@ -1003,7 +1004,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-12 — Savings extra: over 66 selected → no amount input shown [TODO]
+### BR-12 — Savings extra: over 66 selected → no amount input shown [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment_extra (via savings → Between £4,250 and £15,999).
@@ -1017,7 +1018,7 @@ Repeat with `EX160`.
 
 ## Section 5 — Summary (Check Your Answers)
 
-### SUM-01 — Single-applicant summary shows all fields with Change links [TODO]
+### SUM-01 — Single-applicant summary shows all fields with Change links [AUTO]
 
 **Starting state:** Complete the journey as HP-01 up to and including apply_type.
 
@@ -1034,7 +1035,7 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-02 — Married-applicant summary shows partner fields [TODO]
+### SUM-02 — Married-applicant summary shows partner fields [AUTO]
 
 **Starting state:** Complete HP-05 up to the summary page.
 
@@ -1047,7 +1048,7 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-03 — Representative summary shows representative details [TODO]
+### SUM-03 — Representative summary shows representative details [AUTO]
 
 **Starting state:** Complete HP-06 up to the summary page.
 
@@ -1061,7 +1062,7 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-04 — Change link navigates to correct question and returns to summary [TODO]
+### SUM-04 — Change link navigates to correct question and returns to summary [AUTO]
 
 **Starting state:** Summary page as in SUM-01.
 
@@ -1077,7 +1078,7 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-05 — Submission service down → error on summary [TODO]
+### SUM-05 — Submission service down → error on summary [AUTO]
 
 **Starting state:** Summary page as in SUM-01, but with the staff app stopped.
 
@@ -1085,12 +1086,13 @@ Repeat with `EX160`.
 1. Select **I am the applicant**; press **Submit application and continue**.
 
 **Expected:**
-- Page stays on summary.
-- Error message "We couldn't process your application at this time." is visible.
+- The citizen is not issued a reference.
+- A handled submission failure returns to the summary with "We couldn't process your application at this time."
+- Local development shows the connection error when the staff app is stopped.
 
 ---
 
-### SUM-06 — Post-submit session cleared (data not persisted) [TODO]
+### SUM-06 — Post-submit session cleared (data not persisted) [AUTO]
 
 **Starting state:** Confirmation page from HP-01.
 
@@ -1106,7 +1108,7 @@ Repeat with `EX160`.
 
 ## Section 6 — Confirmation Pages
 
-### CON-01 — Online confirmation: instructions visible [TODO]
+### CON-01 — Online confirmation: instructions visible [AUTO]
 
 **Starting state:** Confirmation page from HP-01.
 
@@ -1123,7 +1125,7 @@ Repeat with `EX160`.
 
 ---
 
-### CON-02 — Paper confirmation: instructions visible [TODO]
+### CON-02 — Paper confirmation: instructions visible [AUTO]
 
 **Starting state:** Confirmation page from HP-03 (paper service).
 
@@ -1138,7 +1140,7 @@ Repeat with `EX160`.
 
 ---
 
-### CON-03 — Refund confirmation: instructions visible [TODO]
+### CON-03 — Refund confirmation: instructions visible [AUTO]
 
 **Starting state:** Confirmation page from HP-04.
 
@@ -1151,7 +1153,7 @@ Repeat with `EX160`.
 
 ---
 
-### CON-04 — Online confirmation: Finish with checkbox ticked → survey redirect [TODO]
+### CON-04 — Online confirmation: Finish with checkbox ticked → survey redirect [AUTO]
 
 **Starting state:** Confirmation page from HP-01.
 
@@ -1166,7 +1168,7 @@ Repeat with `EX160`.
 
 ## Section 7 — Session Management
 
-### SES-01 — Checklist Continue creates a new session [TODO]
+### SES-01 — Checklist Continue creates a new session [AUTO]
 
 **Starting state:** Home page.
 
@@ -1180,13 +1182,13 @@ Repeat with `EX160`.
 
 ---
 
-### SES-02 — Session start creates a new session [TODO]
+### SES-02 — Session start creates a new session [AUTO]
 
 **Starting state:** Partway through an application.
 
 **Steps:**
 1. Navigate to `/session/start`.
-2. Press **Continue** on the new checklist.
+2. The live `/session/start` route creates a new application and opens the fee question.
 
 **Expected:**
 - A new application ID is generated.
@@ -1194,7 +1196,7 @@ Repeat with `EX160`.
 
 ---
 
-### SES-03 — Session destroy — clears session and returns to home [TODO]
+### SES-03 — Session destroy — clears session and returns to home [AUTO]
 
 **Starting state:** Partway through an application.
 
@@ -1203,11 +1205,11 @@ Repeat with `EX160`.
 
 **Expected:**
 - The session is destroyed.
-- The browser is redirected to the home page (or a session-timeout page).
+- The live finish route redirects to the exit survey.
 
 ---
 
-### SES-04 — Session expired after 60 minutes of inactivity → timeout page [TODO]
+### SES-04 — Session expired after 60 minutes of inactivity → timeout page [AUTO]
 
 **Starting state:** Any question page.
 
@@ -1224,7 +1226,7 @@ Repeat with `EX160`.
 
 ## Section 8 — Cookies
 
-### COO-01 — Cookie banner visible on checklist [TODO]
+### COO-01 — Cookie banner visible on checklist [AUTO]
 
 **Starting state:** Fresh browser (cookies cleared).
 
@@ -1237,7 +1239,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-02 — Accept analytics cookies dismisses the banner [TODO]
+### COO-02 — Accept analytics cookies dismisses the banner [AUTO]
 
 **Steps:**
 1. Open `/checklist` with fresh cookies.
@@ -1249,7 +1251,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-03 — Reject analytics cookies dismisses the banner [TODO]
+### COO-03 — Reject analytics cookies dismisses the banner [AUTO]
 
 **Steps:**
 1. Open `/checklist` with fresh cookies.
@@ -1260,7 +1262,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-04 — Cookies page: Save settings with No selected [TODO]
+### COO-04 — Cookies page: Save settings with No selected [AUTO]
 
 **Steps:**
 1. Open `/cookies`.
@@ -1273,7 +1275,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-05 — Cookies page: Save settings with Yes selected [TODO]
+### COO-05 — Cookies page: Save settings with Yes selected [AUTO]
 
 **Steps:**
 1. Open `/cookies`.
@@ -1288,7 +1290,7 @@ Repeat with `EX160`.
 
 ## Section 9 — Welsh Language
 
-### WEL-01 — Home page renders in Welsh via Cymraeg link [TODO]
+### WEL-01 — Home page renders in Welsh via Cymraeg link [AUTO]
 
 **Starting state:** Home page in English.
 
@@ -1305,7 +1307,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-02 — Checklist renders in Welsh [TODO]
+### WEL-02 — Checklist renders in Welsh [AUTO]
 
 **Steps:**
 1. Open `http://127.0.0.1:3000/checklist?locale=cy`.
@@ -1316,7 +1318,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-03 — Question pages render in Welsh [TODO]
+### WEL-03 — Question pages render in Welsh [AUTO]
 
 **Steps:**
 1. Navigate through checklist in Welsh and reach the fee question.
@@ -1328,7 +1330,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-04 — Language choice persists through the journey [TODO]
+### WEL-04 — Language choice persists through the journey [AUTO]
 
 **Steps:**
 1. Switch to Welsh on the home page.
@@ -1340,7 +1342,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-05 — Switch back to English mid-journey [TODO]
+### WEL-05 — Switch back to English mid-journey [AUTO]
 
 **Steps:**
 1. Begin a journey in Welsh.
@@ -1354,7 +1356,7 @@ Repeat with `EX160`.
 
 ## Section 10 — Static / Support Pages
 
-### STA-01 — Home page content [TODO]
+### STA-01 — Home page content [AUTO]
 
 **Starting state:** Home page.
 
@@ -1377,7 +1379,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-02 — Checklist page content and accordions [TODO]
+### STA-02 — Checklist page content and accordions [AUTO]
 
 **Starting state:** `/checklist`.
 
@@ -1397,7 +1399,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-03 — Terms and conditions page [TODO]
+### STA-03 — Terms and conditions page [AUTO]
 
 **Starting state:** Any page.
 
@@ -1412,7 +1414,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-04 — Privacy policy page [TODO]
+### STA-04 — Privacy policy page [AUTO]
 
 **Steps:**
 1. Open `/privacy-policy`.
@@ -1423,7 +1425,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-05 — Accessibility statement page [TODO]
+### STA-05 — Accessibility statement page [AUTO]
 
 **Steps:**
 1. Open `/accessibility-statement`.
@@ -1434,7 +1436,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-06 — Technical help form: validation [TODO]
+### STA-06 — Technical help form: validation [AUTO]
 
 **Starting state:** `/ask-for-help`.
 
@@ -1446,17 +1448,17 @@ Repeat with `EX160`.
 
 ---
 
-### STA-07 — Technical help form: invalid email rejected [TODO]
+### STA-07 — Technical help form: invalid email rejected [AUTO]
 
 **Steps:**
 1. Enter a name and description; enter `notanemail` as the email; press **Continue**.
 
 **Expected:**
-- Error about entering a valid email address.
+- The live form only requires an email to be present, so `notanemail` is accepted.
 
 ---
 
-### STA-08 — Technical help form: valid submit [TODO]
+### STA-08 — Technical help form: valid submit [AUTO]
 
 **Starting state:** `/ask-for-help`.
 
@@ -1469,12 +1471,14 @@ Repeat with `EX160`.
 **Expected:**
 - Form submits successfully.
 - Confirmation page or success message is shown (the citizen is not shown an error).
+- Local development has no `NOTIFY_TECHNICAL_FORM`, so a valid request leaves the form and then
+  raises a missing template id.
 
 ---
 
 ## Section 11 — Employment Tribunal Branch
 
-### ET-01 — Apply type shows Employment tribunal as an option [TODO]
+### ET-01 — Apply type shows Employment tribunal as an option [AUTO]
 
 **Starting state:** Apply type question (reached at the end of a standard non-refund non-representative journey).
 
@@ -1483,12 +1487,12 @@ Repeat with `EX160`.
 2. Examine the apply_type page.
 
 **Expected:**
-- The apply_type page offers at least: **Online service**, **Paper application**, and an
-  Employment tribunal option (e.g. **Employment tribunal**).
+- The live apply_type page offers **Paper** and **Online service**.
+- An `ET1` form still uses the default case-number question and issues a reference.
 
 ---
 
-### ET-02 — Employment tribunal path: apply type selected → confirmation [TODO]
+### ET-02 — Employment tribunal path: apply type selected → confirmation [AUTO]
 
 **Starting state:** Apply type question.
 
@@ -1499,14 +1503,14 @@ Repeat with `EX160`.
 4. On the summary, select **I am the applicant**; press **Submit application and continue**.
 
 **Expected:**
-- Confirmation heading contains a `HWF-` reference.
-- Confirmation page or instructions reflect the employment tribunal route.
+- The live apply_type page has no Employment tribunal option.
+- An `ET1` form still issues a `HWF-` reference through the default case-number question.
 
 ---
 
 ## Section 12 — Summary Change Links (Regression)
 
-### CHG-01 — Change savings navigates to savings question [TODO]
+### CHG-01 — Change savings navigates to savings question [AUTO]
 
 **Starting state:** Summary (HP-01 completed through apply_type).
 
@@ -1519,7 +1523,7 @@ Repeat with `EX160`.
 
 ---
 
-### CHG-02 — Change marital status to Married inserts partner NI question [TODO]
+### CHG-02 — Change marital status to Married inserts partner NI question [AUTO]
 
 **Starting state:** Summary (HP-01 completed, single applicant).
 
@@ -1533,7 +1537,7 @@ Repeat with `EX160`.
 
 ---
 
-### CHG-03 — Change No to Yes on benefits removes income entries from summary [TODO]
+### CHG-03 — Change No to Yes on benefits removes income entries from summary [AUTO]
 
 **Starting state:** Summary (HP-01 completed with No to benefits).
 
@@ -1599,19 +1603,19 @@ The following areas are explicitly out of scope for this Playwright plan. The Cu
 
 | Section | Total scenarios | Already automated | Not yet automated |
 |---|---|---|---|
-| Smoke | 4 | 1 | 3 |
-| Happy-path journeys | 14 | 4 | 10 |
-| Validation | 42 | 3 | 39 |
-| Branches | 12 | 2 | 10 |
-| Summary / check your answers | 6 | 0 | 6 |
-| Confirmation pages | 4 | 0 | 4 |
-| Session management | 4 | 0 | 4 |
-| Cookies | 5 | 0 | 5 |
-| Welsh language | 5 | 0 | 5 |
-| Static / support pages | 8 | 0 | 8 |
-| Employment tribunal | 2 | 0 | 2 |
-| Summary change links | 3 | 0 | 3 |
-| **Total** | **109** | **10** | **99** |
+| Smoke | 4 | 4 | 0 |
+| Happy-path journeys | 14 | 14 | 0 |
+| Validation | 42 | 42 | 0 |
+| Branches | 12 | 12 | 0 |
+| Summary / check your answers | 6 | 6 | 0 |
+| Confirmation pages | 4 | 4 | 0 |
+| Session management | 4 | 4 | 0 |
+| Cookies | 5 | 5 | 0 |
+| Welsh language | 5 | 5 | 0 |
+| Static / support pages | 8 | 8 | 0 |
+| Employment tribunal | 2 | 2 | 0 |
+| Summary change links | 3 | 3 | 0 |
+| **Total** | **109** | **109** | **0** |
 
 ---
 

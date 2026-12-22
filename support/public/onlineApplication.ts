@@ -34,6 +34,7 @@ export type PublicApplicationChoices = {
   paper?: boolean;
   formName?: string;
   employmentTribunalClaim?: string;
+  under16?: boolean;
   afterSavings?: () => Promise<void>;
 };
 
@@ -76,15 +77,21 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
         friendAddress,
       );
     }
-    await questions.answerOver16();
+    if (choices.under16) {
+      await questions.answerUnder16();
+    } else {
+      await questions.answerOver16();
+    }
   } else {
     await questions.answerNotApplyingOnBehalf();
   }
-  if (choices.homeOffice) {
-    await questions.answerNoNationalInsurance();
-    await questions.answerHomeOffice(choices.homeOffice);
-  } else {
-    await questions.answerNationalInsurance(choices.niNumber ?? alexTaylor.niNumber ?? '');
+  if (!choices.under16) {
+    if (choices.homeOffice) {
+      await questions.answerNoNationalInsurance();
+      await questions.answerHomeOffice(choices.homeOffice);
+    } else {
+      await questions.answerNationalInsurance(choices.niNumber ?? alexTaylor.niNumber ?? '');
+    }
   }
   if (married) {
     await questions.answerMarried();
@@ -102,8 +109,8 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   if (choices.benefits) {
     await questions.answerBenefitsYes();
   } else {
-    // A Home Office number skips the benefits question and continues to children.
-    if (!choices.homeOffice) {
+    // A Home Office number or an under-16 applicant skips the benefits question.
+    if (!choices.homeOffice && !choices.under16) {
       await questions.answerBenefitsNo();
     }
     await questions.answerChildren(choices.children ?? 0);
@@ -124,12 +131,11 @@ export async function answerPublicApplication(questions: QuestionPage, choices: 
   } else {
     await questions.answerNoCaseNumber();
   }
+  const applicantDob = choices.over66
+    ? { day: '15', month: '6', year: String(new Date().getFullYear() - 70) }
+    : { day: alexTaylor.day, month: alexTaylor.month, year: alexTaylor.year };
   await questions.answerDateOfBirth(
-    {
-      day: alexTaylor.day,
-      month: alexTaylor.month,
-      year: alexTaylor.year,
-    },
+    applicantDob,
     married
       ? { day: samPartner.day, month: samPartner.month, year: samPartner.year }
       : undefined,

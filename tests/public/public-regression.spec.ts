@@ -17,19 +17,24 @@ test.describe('Public application regression', { tag: '@e2e' }, () => {
     await publicHomePage.goto();
     await expect(publicPage.getByRole('heading', { level: 1 })).toHaveText('Get help paying court and tribunal fees');
     await expect(publicPage.getByRole('button', { name: 'Start now' })).toBeVisible();
+    await expect(publicPage.getByRole('heading', { name: 'Cookies on help with fees' })).toBeVisible();
     await expect(publicPage.getByRole('link', { name: 'Cymraeg', exact: true }).first()).toBeVisible();
   });
 
   test('Cookies page renders', async ({ cookiesPage, publicPage }) => {
     await cookiesPage.goto();
     await expect(publicPage.getByRole('heading', { level: 1 })).toHaveText('Cookies');
+    await expect(publicPage.getByRole('heading', { name: 'Essential cookies' })).toBeVisible();
+    await expect(publicPage.getByRole('radio', { name: 'No', exact: true })).toBeVisible();
     await cookiesPage.save(false);
     await expect(publicPage.getByText("You've set your cookie preferences")).toBeVisible();
   });
 
   test('Technical help page renders', async ({ publicStaticPage, publicPage }) => {
     await publicStaticPage('/ask-for-help').goto();
-    await expect(publicPage.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(publicPage.getByRole('heading', { level: 1 })).toHaveText('Ask for technical help');
+    await expect(publicPage.getByLabel('Name')).toBeVisible();
+    await expect(publicPage.getByText('we cannot offer legal advice')).toBeVisible();
   });
 
   test('Each question rejects an empty submit', async ({

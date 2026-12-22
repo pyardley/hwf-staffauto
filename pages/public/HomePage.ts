@@ -17,6 +17,13 @@ export class HomePage extends PublicPage {
     // The confirmation banner sits above the content, so Start now stays usable.
   }
 
+  async acceptCookies() {
+    const accept = this.page.getByRole('button', { name: 'Accept analytics cookies' });
+    if (await accept.isVisible()) {
+      await accept.click();
+    }
+  }
+
   async start() {
     await this.goto();
     await this.dismissCookies();

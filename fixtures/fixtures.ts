@@ -41,6 +41,7 @@ import { GuidePage } from '@pages/staff/GuidePage';
 import { FeedbackPage } from '@pages/staff/FeedbackPage';
 import { CookiesPage } from '@pages/public/CookiesPage';
 import { StaticPage } from '@pages/public/StaticPage';
+import { HelpRequestPage } from '@pages/public/HelpRequestPage';
 
 const AD_DOMAIN_PATTERN = /\.(doubleclick|googlesyndication|adnxs)\.com/;
 const staffAuthFile = 'playwright/.auth/staff.json';
@@ -81,6 +82,7 @@ type Fixtures = {
   publicPage: Page;
   cookiesPage: CookiesPage;
   publicStaticPage: (path: string) => StaticPage;
+  helpRequestPage: HelpRequestPage;
   publicHomePage: PublicHomePage;
   checklistPage: ChecklistPage;
   questionPage: QuestionPage;
@@ -151,6 +153,9 @@ export const test = base.extend<Fixtures>({
     // instead of holding the worker for the whole test timeout.
     tab.setDefaultTimeout(30_000);
     tab.setDefaultNavigationTimeout(30_000);
+    // Cookie preference is stored on 127.0.0.1 and is saved with the staff
+    // session. Clear it so each public test starts with the banner visible.
+    await context.clearCookies({ name: 'cookie_setting' });
     await use(tab);
     await tab.close();
   },
@@ -161,6 +166,7 @@ export const test = base.extend<Fixtures>({
   publicConfirmationPage: async ({ publicPage }, use) => use(new PublicConfirmationPage(publicPage)),
   cookiesPage: async ({ publicPage }, use) => use(new CookiesPage(publicPage)),
   publicStaticPage: async ({ publicPage }, use) => use((path: string) => new StaticPage(publicPage, path)),
+  helpRequestPage: async ({ publicPage }, use) => use(new HelpRequestPage(publicPage)),
   onlineApplicationDetailsPage: async ({ page }, use) => use(new OnlineApplicationDetailsPage(page)),
   onlineFeeApprovalPage: async ({ page }, use) => use(new OnlineFeeApprovalPage(page)),
   onlineBenefitEvidencePage: async ({ page }, use) => use(new OnlineBenefitEvidencePage(page)),

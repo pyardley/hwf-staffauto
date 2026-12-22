@@ -164,12 +164,19 @@ export class QuestionPage extends PublicPage {
 
   override async continue() {
     const before = this.page.url();
+    // A second invalid submit on the same question already has an alert. Stamp
+    // the current document so the wait ends only after this submit re-renders.
+    await this.page.evaluate(() => {
+      (window as unknown as { __hwfContinueStamp?: number }).__hwfContinueStamp = 1;
+    });
     await this.page.locator('#continue-button').click({ noWaitAfter: true });
     // Question pages share scripts with the rest of the service, and the load
     // event can sit open after the document has arrived. The next page is ready
-    // once its address changes, or this page is re-rendered with an error.
+    // once its address changes, or this document is replaced.
     await this.page.waitForFunction(
-      (previous) => window.location.href !== previous || document.querySelector('[role="alert"]') !== null,
+      (previous) =>
+        window.location.href !== previous ||
+        (window as unknown as { __hwfContinueStamp?: number }).__hwfContinueStamp !== 1,
       before,
     );
   }
@@ -301,5 +308,95 @@ export class QuestionPage extends PublicPage {
   async answerEmploymentTribunalClaim(claimNumber: string) {
     await this.page.getByRole('textbox', { name: /claim number/i }).fill(claimNumber);
     await this.continue();
+  }
+
+  async chooseFeePaid() {
+    await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
+    await this.page.locator('#fee_day_date_paid').waitFor({ state: 'visible' });
+  }
+
+  async fillFeeDate(parts: DateParts) {
+    await this.fillNumber('#fee_day_date_paid', parts.day);
+    await this.fillNumber('#fee_month_date_paid', parts.month);
+    await this.fillNumber('#fee_year_date_paid', parts.year);
+  }
+
+  async fillFormName(formName: string) {
+    await this.page.locator('#form_name_identifier').fill(formName);
+  }
+
+  async chooseSavingsExtraNotOver66() {
+    await this.page.getByRole('radio', { name: 'No', exact: true }).check();
+  }
+
+  async fillSavingsAmount(amount: string) {
+    await this.page.getByLabel(/How much between £4,250 and £15,999/).fill(amount);
+  }
+
+  async chooseChildrenCount(count: number) {
+    await this.page.locator('#dependent_children_number').selectOption(String(count));
+    if (count > 0) {
+      await this.page.locator('select[name="dependent[children_bands][]"]').first().waitFor({ state: 'visible' });
+    }
+  }
+
+  async chooseChildBenefit() {
+    await this.page.locator('#income_kind_applicant_child_benefit').check();
+  }
+
+  async chooseProbateYes() {
+    await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
+    await this.page.getByLabel('Name of deceased').waitFor({ state: 'visible' });
+  }
+
+  async fillProbate(deceasedName: string, dateOfDeath: DateParts) {
+    await this.page.getByLabel('Name of deceased').fill(deceasedName);
+    await this.fillNumber('#probate_day_date_of_death', dateOfDeath.day);
+    await this.fillNumber('#probate_month_date_of_death', dateOfDeath.month);
+    await this.fillNumber('#probate_year_date_of_death', dateOfDeath.year);
+  }
+
+  async chooseClaimYes() {
+    await this.page.locator('#claim_default_number_true').check();
+    await this.page.locator('#claim_default_identifier').waitFor({ state: 'visible' });
+  }
+
+  async fillClaimNumber(identifier: string) {
+    await this.page.locator('#claim_default_identifier').fill(identifier);
+  }
+
+  async fillDateOfBirth(parts: DateParts, partner?: DateParts) {
+    await this.fillNumber('#dob_day', parts.day);
+    await this.fillNumber('#dob_month', parts.month);
+    await this.fillNumber('#dob_year', parts.year);
+    if (partner) {
+      await this.fillNumber('#dob_partner_day', partner.day);
+      await this.fillNumber('#dob_partner_month', partner.month);
+      await this.fillNumber('#dob_partner_year', partner.year);
+    }
+  }
+
+  async fillName(firstName: string, lastName: string) {
+    await this.page.getByLabel('First name').fill(firstName);
+    await this.page.getByLabel('Last name').fill(lastName);
+  }
+
+  async fillAddress(street: string, town: string, postcode: string) {
+    const streetField = this.page.getByLabel('House number and street');
+    if (!(await streetField.isVisible())) {
+      const manual = this.page.getByRole('button', { name: 'Enter address manually' }).or(
+        this.page.getByRole('link', { name: 'Enter address manually' }),
+      );
+      if (await manual.isVisible()) {
+        await manual.click();
+      }
+    }
+    await streetField.fill(street);
+    await this.page.getByLabel('Town or City').fill(town);
+    await this.page.getByLabel('Postcode').fill(postcode);
+  }
+
+  async fillLegalRepresentativeLastName(lastName: string) {
+    await this.page.getByLabel('Last name').fill(lastName);
   }
 }
