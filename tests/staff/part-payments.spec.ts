@@ -1,7 +1,12 @@
 // spec: specs/staff/full-regression.md
 
 import { test, expect } from '@fixtures/fixtures';
-import { completePartPayment, completePartPaymentNotReady } from '@support/staff/completePartPayment';
+import {
+  completePartPayment,
+  completePartPaymentNotReady,
+  reachPartPaymentNotReadySummary,
+  reachPartPaymentSummary,
+} from '@support/staff/completePartPayment';
 import { startPaperApplication } from '@support/staff/paper/steps';
 import { alexTaylor, dateParts, partPaymentFee, partPaymentIncome } from '@support/testData';
 
@@ -142,6 +147,190 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is the part-payment ready to process?');
     await expect(page.getByText('You need to say whether the part payment can be processed')).toBeVisible();
+  });
+
+  test('Part payment show page displays the required headings', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await homePage.goto();
+    await homePage.openApplication(reference);
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Waiting for part-payment');
+    await expect(page.getByRole('heading', { name: 'Process part-payment' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Processing summary' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Personal details' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Application details' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Result' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start now' })).toBeVisible();
+    await expect(page.getByText(/The applicant must pay/)).toBeVisible();
+    await expect(page.getByText('Evidence of income needs to be checked')).toHaveCount(0);
+  });
+
+  test('Part payment accuracy Yes shows Passed on Check details', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+    partPaymentAccuracyPage,
+    partPaymentSummaryPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await reachPartPaymentSummary(
+      { homePage, partPaymentPage, partPaymentAccuracyPage, partPaymentSummaryPage },
+      reference,
+    );
+
+    await expect(page.getByText('Passed').first()).toBeVisible();
+    await expect(partPaymentSummaryPage.paymentResult()).toBeVisible();
+  });
+
+  test('Part payment accuracy No requires a reason and shows Failed', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+    partPaymentAccuracyPage,
+    partPaymentSummaryPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await homePage.goto();
+    await homePage.openApplication(reference);
+    await partPaymentPage.start();
+    await partPaymentAccuracyPage.chooseNo();
+    await partPaymentAccuracyPage.next();
+
+    await expect(partPaymentAccuracyPage.heading()).toBeVisible();
+
+    await reachPartPaymentNotReadySummary(
+      { homePage, partPaymentPage, partPaymentAccuracyPage, partPaymentSummaryPage },
+      reference,
+      'REASON',
+    );
+    await expect(page.getByRole('term').filter({ hasText: 'Ready to process' })).toBeVisible();
+    await expect(page.getByText('REASON', { exact: true })).toBeVisible();
+    await expect(partPaymentSummaryPage.notReadyResult()).toBeVisible();
+  });
+
+  test('Return application from the part-payment queue', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+  }) => {
+    const reference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await homePage.goto();
+    await homePage.openApplication(reference);
+    await partPaymentPage.returnApplication();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Processing complete');
+    await page.getByRole('link', { name: 'Back to start' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find an application');
+
+    await page.getByRole('link', { name: 'Waiting for part-payment' }).click();
+    await expect(page.getByRole('link', { name: reference })).toHaveCount(0);
   });
 });
 

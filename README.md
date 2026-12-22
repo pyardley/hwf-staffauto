@@ -26,6 +26,7 @@ Plans for the journeys live under `specs/`.
   - [Part payments](#part-payments-testsstaffpart-paymentsspects)
   - [Search and lists](#search-and-lists-testsstaffsearch-and-listsspects)
   - [Admin and reports](#admin-and-reports-testsstaffadmin-and-reportsspects)
+  - [Admin regression](#admin-regression-testsstaffadmin-regressionspects)
   - [Letter templates](#letter-templates-testsstaffpaperletter-templatesspects)
   - [LetterTemplates.md coverage](#lettertemplatesmd-coverage)
   - [Adding a letter scenario](#adding-a-letter-scenario)
@@ -293,26 +294,27 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 155 | about 25 minutes |
-| All browsers | `npm test` | Every spec on Chromium, Firefox, and WebKit | 463 | about 1 hour 15 minutes |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 192 | about 36 minutes |
+| All browsers | `npm test` | Every spec on Chromium, Firefox, and WebKit | 574 | about 1 hour 50 minutes |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 4 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 151 | about 25 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 187 | about 36 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 4 | under 1 minute |
-| Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, and sign out | 6 | under 1 minute |
+| Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 7 | under 1 minute |
 | Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 26 | about 2 minutes |
-| Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, and a benefits full remission | 13 | about 1 minute |
+| Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, and a benefits full remission | 21 | about 2 minutes |
 | Letter templates | `npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium` | Paper and Online confirmation letters for the CSV scenarios, including refunds, part payment, incorrect evidence, and failed benefit checks | 2 tests, 45 rows | about 8 minutes |
 | Online processing | `npx playwright test tests/staff/online/process-online-application.spec.ts --project=chromium` | **Look up**, empty fee, completion, processed and incomplete references, fee approval, refund details, and HMRC | 12 | about 2 minutes |
-| Evidence checks | `npx playwright test tests/staff/evidence-checks.spec.ts --project=chromium` | HMRC skip, evidence-request letter, blank accuracy submit, matching income, and incorrect evidence | 5 | about 1 minute |
-| Part payments | `npx playwright test tests/staff/part-payments.spec.ts --project=chromium` | Ready payment, payment not ready, and a blank accuracy submit | 4 | about 1 minute |
-| Search and lists | `npx playwright test tests/staff/search-and-lists.spec.ts --project=chromium` | Blank and unknown search, opening a processed application, and the processed, deleted, and waiting-for-evidence lists | 6 | under 1 minute |
-| Admin and reports | `npx playwright test tests/staff/admin-and-reports.spec.ts --project=chromium` | Profile, guides, feedback, letter templates, staff versus admin report access, finance report, staff list, and banner pages | 7 | about 1 to 2 minutes |
+| Evidence checks | `npx playwright test tests/staff/evidence-checks.spec.ts --project=chromium` | HMRC skip, evidence-request letter, accuracy, income results, refunds after evidence, and return from the queue | 14 | about 2 minutes |
+| Part payments | `npx playwright test tests/staff/part-payments.spec.ts --project=chromium` | Ready payment, payment not ready, show headings, accuracy Yes and No, and return from the queue | 8 | about 2 minutes |
+| Search and lists | `npx playwright test tests/staff/search-and-lists.spec.ts --project=chromium` | Search, processed and deleted details, delete, waiting lists, pagination, completed part payment, and failed-benefit reprocess | 13 | about 2 minutes |
+| Admin and reports | `npx playwright test tests/staff/admin-and-reports.spec.ts --project=chromium` | Profile, guides, feedback, letter templates, staff versus admin report access, finance reports, staff list, and banner pages | 8 | about 1 to 2 minutes |
+| Admin regression | `npx playwright test tests/staff/admin-regression.spec.ts --project=chromium` | Profile restrictions, password checks, feedback, invitation form, business entities, manager limits, and a role change | 8 | about 7 minutes |
 | Public application | `npx playwright test tests/public/online-application.spec.ts --project=chromium` | Checklist, refund validation, applicant, litigation friend, savings reject, refund skip, and confirmation or summary validation | 9 | about 1 minute |
 | Public regression | `npx playwright test tests/public/public-regression.spec.ts --project=chromium` | Home, cookies, help, question validation, married, savings extra, benefits, Home Office, legal representative, paper, probate, Welsh, static pages, and ET1 | 22 | about 2 minutes |
 | Public journeys | `npx playwright test tests/public/public-journeys.spec.ts --project=chromium` | Under-16, legal representative refund, over 66 savings, Home Office skip, summary, Change links, and confirmation | 19 | about 2 minutes |
 | Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, session, and a stopped staff app | 17 | about 2 minutes |
 | Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, and address | 17 | about 1 minute |
-| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, and admin | 76 | about 16 minutes |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, admin, and roles | 113 | about 28 minutes |
 | Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, and validation | 80 | about 8 minutes |
 
 ## What the suite covers
@@ -327,7 +329,8 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 - A wrong password and a blank sign-in stay on the sign-in page and show an error.
 - The home page shows **Process a paper application**, **Process an online application**, **Find an application**, and the DWP and HMRC checker banners.
-- **Sign out** returns to sign-in.
+- **Sign out** returns to sign-in. A later visit to `/` still redirects to sign-in.
+- **Forgot your password?** accepts the staff email. The live button is **Get new password**, and the confirmation says the reset email will arrive in a few minutes.
 
 ### Paper application (`tests/staff/paper/paper-application.spec.ts`)
 
@@ -354,7 +357,12 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - Savings of £16,000 or more skip to the declaration. Savings between the limits ask for the exact amount.
 - Benefits **Yes** with a passing DWP check skips **Children**. Benefits **Yes** with no paper evidence is not eligible when the DWP check can finish; if the live checker redirects home, the test asserts that processing without paper evidence is not working.
 - A legal representative inserts representative details. A married applicant collects partner income kinds.
-- A benefits full remission shows Eligible and no letter.
+- A benefits full remission shows Eligible, no letter, and the next-step instructions.
+- Fee **Yes** shows the date paid field. Discretion **Yes** continues to **Personal details**.
+- Partner details continue to **Application details**. A blank partner submit also continues, because those fields are not required.
+- Application details shows the fee amount field. Fee search appears only when `freg_enabled` is on.
+- Savings between the limits for an applicant over 66 hides the amount field. Wages continues to the income amount.
+- Benefits **Yes** shows paper evidence when the DWP checker cannot confirm the claim. Paper evidence **Yes** gives a full remission.
 
 ### Online processing (`tests/staff/online/process-online-application.spec.ts`)
 
@@ -374,24 +382,45 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - A blank evidence-accuracy submit stays on the page and asks whether the evidence can be processed.
 - Correct evidence and matching income complete processing on `/evidence/:id/confirmation`.
 - Incorrect evidence returns the application on **Application complete** with the incorrect-evidence letter.
+- The evidence show page lists the required headings and the evidence banner. **Start now** opens accuracy. **Yes** opens income. **No** asks for a rejection reason and then shows not eligible.
+- Evidence income can finish as none, part, or full. A refund can stay full or become a part refund after evidence.
+- **Return application** from the evidence queue completes processing and removes the reference from the queue.
 
 ### Part payments (`tests/staff/part-payments.spec.ts`)
 
 - A ready part payment completes processing.
 - A part payment that is not ready needs a reason and returns a letter.
 - A blank part-payment accuracy submit stays on the page and asks whether the part payment can be processed.
+- The part-payment show page lists the required headings and the must-pay banner. Accuracy **Yes** shows Passed. Accuracy **No** needs a reason, then Check details shows **Ready to process** `no` and **Reasons**.
+- **Return application** from the part-payment queue completes processing and removes the reference from the queue.
 
 ### Search and lists (`tests/staff/search-and-lists.spec.ts`)
 
 - A blank search shows an error. An unknown reference shows no results.
-- A processed application can be found and opened. **Processed applications**, **Deleted applications**, and **Waiting for evidence** open.
+- A processed application can be found and opened. Search results show the processed application columns.
+- **Processed applications**, **Deleted applications**, and **Waiting for evidence** open. Processed and deleted lists paginate when more than one page exists.
+- A processed application detail shows the name and outcome. A completed part payment shows the paid amount and income from evidence.
+- Delete requires a description, then removes the application. The deleted reference can be searched and opened.
+- Waiting for evidence and waiting for part-payment references can be searched.
+- A failed-benefit application can be reprocessed when paper evidence is accepted. If the DWP evidence check is disabled, the test asserts that processing without paper evidence is not working.
 
 ### Admin and reports (`tests/staff/admin-and-reports.spec.ts`)
 
 - A staff user can open their profile, guides, and feedback, and does not see **View staff**.
-- Letter template pages render.
+- Letter template pages render, including the four benefit-not-received letters, the eight appeal titles, and the five LCEP titles.
 - A staff user cannot open Management Information.
-- An admin can open Management Information, the finance aggregated report, graphs, public submissions, raw data, staff, and the banner pages.
+- An admin can open Management Information, the finance aggregated and transactional reports, graphs, public submissions, raw data, PowerBI, applications by court, purge history, staff, and the banner pages.
+
+### Admin regression (`tests/staff/admin-regression.spec.ts`)
+
+- A staff user cannot open another profile or change their own role.
+- A staff user can change their name, then restore it. A `@gmail.com` address is rejected.
+- A blank new password is rejected. Another user's password page is refused.
+- A staff user can submit feedback and does not see **Feedback received**. An admin can read that list.
+- The invitation form is present. Local development has no Notify invitation template, so a complete invite raises a missing template id.
+- An admin can add, update, and deactivate a business entity. The SOP code is unique for the run, and leftover Playwright entities are deactivated.
+- Saving the notification banner keeps the edit page available.
+- A manager sees **View office** and **View staff**, cannot edit business entities, and cannot change their own role. An admin role change to Manager is visible after the staff user signs back in, then the role is restored to User.
 
 ### Letter templates (`tests/staff/paper/letter-templates.spec.ts`)
 
@@ -574,7 +603,7 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - The older part-payment letter used when UCD is off.
 - Failed-benefit letters while the DWP evidence check is disabled and paper evidence **No** cannot be processed.
 - Application complete with no letter: a decision override, or a full or part outcome with no refund.
-- Manager-only navigation, editing another user's profile, and the remaining report pages that an admin can open beyond the admin regression checks.
+- A successful staff password change, inviting a previously deleted user, removing a staff member, transferring a staff member, and reprocessing a failed-benefit application with **No**.
 - Income of £100 as a letter. The paper and online suites check that this outcome opens HMRC instead.
 
 ## Agents

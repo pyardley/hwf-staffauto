@@ -109,4 +109,19 @@ export class EvidenceCheckPage extends BasePage {
   returnLetter() {
     return this.page.locator('.confirmation-letter');
   }
+
+  async returnApplication(reason: string) {
+    await this.page.getByText("What to do if evidence hasn't arrived").click();
+    await this.page.getByRole('link', { name: 'Return application' }).click();
+    await this.page.getByRole('radio', { name: reason }).check();
+    await this.page.getByRole('button', { name: 'Next' }).click();
+  }
+
+  async completeProcessing() {
+    await this.page.getByRole('button', { name: 'Complete processing' }).click();
+  }
+
+  async continueFromResult() {
+    await this.page.getByRole('link', { name: 'Next' }).click();
+  }
 }

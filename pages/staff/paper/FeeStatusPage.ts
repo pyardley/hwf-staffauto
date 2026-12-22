@@ -32,9 +32,17 @@ export class FeeStatusPage extends FormPage {
     await this.page.getByRole('radio', { name: 'No', exact: true }).check();
   }
 
-  async markRefund(feePaid: DateParts) {
+  async chooseRefund() {
     await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
     await this.page.locator('#application_day_date_fee_paid').waitFor({ state: 'visible' });
+  }
+
+  dateFeePaidDay() {
+    return this.page.locator('#application_day_date_fee_paid');
+  }
+
+  async markRefund(feePaid: DateParts) {
+    await this.chooseRefund();
     await this.fillDate('date_fee_paid', feePaid, true);
   }
 

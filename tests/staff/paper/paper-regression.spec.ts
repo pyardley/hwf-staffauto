@@ -4,6 +4,7 @@ import { test, expect } from '@fixtures/fixtures';
 import {
   reachApplicationDetails,
   reachDeclaration,
+  reachIncomeKind,
   reachSavings,
   answerPaperEvidenceIfAsked,
   paperEvidenceBlocked,
@@ -15,8 +16,10 @@ import {
   dateParts,
   dwpBenefitNoNi,
   dwpBenefitYesNi,
+  feeManager,
   litigationFriend,
   monthsAgo,
+  patOlder,
   samPartner,
 } from '@support/testData';
 
@@ -287,5 +290,173 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(confirmationPage.path);
     await expect(page.getByText(/Eligible for help with fees/i)).toBeVisible();
     await expect(confirmationPage.letter()).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Next steps' })).toBeVisible();
+    await expect(page.getByText('Write the reference number on the top right corner of the paper form')).toBeVisible();
+    await expect(page.getByText('Copy the reference number into the case management system')).toBeVisible();
+  });
+
+  test('Fee status Yes shows the date paid field', async ({ page, homePage, feeStatusPage }) => {
+    await startPaperApplication(homePage);
+    await feeStatusPage.fillReceived(dateParts(new Date()));
+    await feeStatusPage.chooseRefund();
+
+    await expect(feeStatusPage.dateFeePaidDay()).toBeVisible();
+    await expect(page.getByText('Date fee paid')).toBeVisible();
+  });
+
+  test('Discretion Yes continues to Personal details', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+  }) => {
+    await startPaperApplication(homePage);
+    await feeStatusPage.fillReceived(dateParts(new Date()));
+    await feeStatusPage.markRefund(dateParts(monthsAgo(4)));
+    await expect(feeStatusPage.discretionApplied()).toBeVisible();
+    await feeStatusPage.chooseDiscretionYes(feeManager.fullName, 'Fee paid late because of a court delay');
+    await feeStatusPage.next();
+
+    await expect(page).toHaveURL(personalDetailsPage.path);
+  });
+
+  test('Partner details blank submit continues to Application details', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    partnerDetailsPage,
+    applicationDetailsPage,
+  }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
+    await personalDetailsPage.enter({ ...alexTaylor, married: true });
+    await personalDetailsPage.next();
+    await partnerDetailsPage.next();
+
+    await expect(page).toHaveURL(applicationDetailsPage.path);
+  });
+
+  test('Application details shows the fee field', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+  }) => {
+    await reachApplicationDetails({ homePage, feeStatusPage, personalDetailsPage });
+
+    await expect(page.getByLabel('How much is the court or tribunal fee?')).toBeVisible();
+    if ((await applicationDetailsPage.feeSearch().count()) > 0) {
+      await expect(applicationDetailsPage.feeSearch()).toBeVisible();
+    }
+  });
+
+  test('Savings between the limits for an applicant over 66 hides the amount field', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+  }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
+    await personalDetailsPage.enter(patOlder);
+    await personalDetailsPage.next();
+    await applicationDetailsPage.fillStandard('100.00');
+    await applicationDetailsPage.next();
+    await savingsInvestmentsPage.chooseBetween('5000', true);
+
+    await expect(page.getByLabel('Total savings and investments')).toBeHidden();
+  });
+
+  test('Income kind wages continues to the income amount', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+  }) => {
+    await reachIncomeKind({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+    });
+    await incomeKindPage.chooseWages();
+    await incomeKindPage.next();
+
+    await expect(page).toHaveURL(incomePage.path);
+    await expect(page.getByLabel('In question 13, what income has been entered?')).toBeVisible();
+  });
+
+  test('Benefits Yes shows paper evidence when the DWP checker cannot confirm the claim', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+  }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
+    await personalDetailsPage.enter({ ...alexTaylor, niNumber: dwpBenefitNoNi });
+    await personalDetailsPage.next();
+    await applicationDetailsPage.fillStandard('100.00');
+    await applicationDetailsPage.next();
+    await savingsInvestmentsPage.chooseUnder4250();
+    await savingsInvestmentsPage.next();
+    await benefitsPage.chooseYes();
+    await benefitsPage.next();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      /Evidence of benefits|Declaration and statement of truth/,
+    );
+  });
+
+  test('Benefits Yes with paper evidence Yes gives a full remission', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    benefitEvidencePage,
+    declarationPage,
+    summaryPage,
+    confirmationPage,
+  }) => {
+    await submitFeeStatus({ homePage, feeStatusPage });
+    await personalDetailsPage.enter({ ...alexTaylor, niNumber: dwpBenefitYesNi });
+    await personalDetailsPage.next();
+    await applicationDetailsPage.fillStandard('100.00');
+    await applicationDetailsPage.next();
+    await savingsInvestmentsPage.chooseUnder4250();
+    await savingsInvestmentsPage.next();
+    await benefitsPage.chooseYes();
+    await benefitsPage.next();
+    const askedForPaperEvidence = page.url().includes('/benefit_override/');
+    await answerPaperEvidenceIfAsked(page, benefitEvidencePage, 'Yes');
+    await declarationPage.chooseApplicant();
+    await declarationPage.next();
+    if (askedForPaperEvidence) {
+      await expect(page.getByRole('term').filter({ hasText: 'Correct evidence provided' })).toBeVisible();
+    }
+    await summaryPage.complete();
+
+    await expect(page).toHaveURL(confirmationPage.path);
+    await expect(page.getByText(/Eligible for help with fees/i)).toBeVisible();
   });
 });

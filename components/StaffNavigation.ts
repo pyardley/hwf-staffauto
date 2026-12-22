@@ -25,4 +25,9 @@ export class StaffNavigation {
   viewProfileLink() {
     return this.page.getByRole('link', { name: 'View profile' });
   }
+
+  async viewOffice() {
+    await this.viewOfficeLink().click();
+    await this.page.getByRole('heading', { level: 1, name: 'Office details' }).waitFor();
+  }
 }

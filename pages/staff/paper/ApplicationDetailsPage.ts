@@ -20,6 +20,10 @@ export class ApplicationDetailsPage extends FormPage {
     await this.page.getByLabel('Case number').fill('CASE123');
   }
 
+  feeSearch() {
+    return this.page.getByLabel('Fee search (Fee amount, jurisdiction, service type, event type)');
+  }
+
   probateCase() {
     return this.page.getByRole('checkbox', { name: 'This is a probate case' });
   }

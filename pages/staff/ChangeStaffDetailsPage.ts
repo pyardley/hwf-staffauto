@@ -10,8 +10,36 @@ export class ChangeStaffDetailsPage extends BasePage {
     super(page);
   }
 
+  nameField() {
+    return this.page.getByLabel('Name', { exact: true });
+  }
+
+  emailField() {
+    return this.page.getByLabel('Email', { exact: true });
+  }
+
+  roleRadios() {
+    return this.page.getByRole('radio', { name: /^(User|Manager|Admin)$/ });
+  }
+
+  officeSelect() {
+    return this.page.getByLabel('Office');
+  }
+
+  async fillName(name: string) {
+    await this.nameField().fill(name);
+  }
+
+  async fillEmail(email: string) {
+    await this.emailField().fill(email);
+  }
+
   async chooseRole(role: StaffRole) {
     await this.page.getByRole('radio', { name: role, exact: true }).check();
+  }
+
+  async chooseOffice(office: string) {
+    await this.officeSelect().selectOption({ label: office });
   }
 
   async save() {

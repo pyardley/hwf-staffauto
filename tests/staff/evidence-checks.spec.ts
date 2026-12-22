@@ -1,11 +1,12 @@
 // spec: specs/staff/full-regression.md
 
 import { test, expect } from '@fixtures/fixtures';
+import { reachWaitingEvidence } from '@support/staff/paper/completeApplication';
 import {
   reachSummary,
   startPaperApplication,
 } from '@support/staff/paper/steps';
-import { alexTaylor, dateParts, partPaymentFee, partPaymentIncome } from '@support/testData';
+import { alexTaylor, dateParts, monthsAgo, partPaymentFee, partPaymentIncome } from '@support/testData';
 import { HomePage } from '@pages/staff/HomePage';
 import { ApplicationDetailsPage } from '@pages/staff/paper/ApplicationDetailsPage';
 import { BenefitsPage } from '@pages/staff/paper/BenefitsPage';
@@ -167,7 +168,393 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Application complete');
     await expect(evidenceCheckPage.returnLetter()).toBeVisible();
   });
+
+  test('Evidence show page displays the required headings', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachWaitingEvidence(page, {
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+    });
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Waiting for evidence');
+    await expect(page.getByRole('heading', { name: 'Process evidence' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Processing summary' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Personal details' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Application details' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Result' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start now' })).toBeVisible();
+    await expect(page.getByText('Evidence of income needs to be checked')).toBeVisible();
+  });
+
+  test('Evidence accuracy Yes opens the income page', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachPartOutcomeSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Is the evidence ready to process?');
+    await evidenceCheckPage.chooseCorrect();
+    await evidenceCheckPage.next();
+
+    await expect(page).toHaveURL(/\/evidence\/\d+\/income/);
+    await expect(page.getByLabel('Total monthly income from evidence')).toBeVisible();
+  });
+
+  test('Evidence accuracy No opens the rejection reason page', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachPartOutcomeSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await evidenceCheckPage.chooseIncorrect();
+    await evidenceCheckPage.next();
+
+    await expect(page.getByRole('checkbox', { name: 'Requested sources not provided' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Wrong type provided' })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Requested sources not provided' }).check();
+    await evidenceCheckPage.next();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check details');
+    await expect(page.getByText(/Not eligible for help with fees/)).toBeVisible();
+  });
+
+  test('Evidence income result pages show none, part, and full outcomes', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachPartOutcomeSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await evidenceCheckPage.chooseCorrect();
+    await evidenceCheckPage.next();
+    await evidenceCheckPage.fillIncome(partPaymentIncome);
+    await evidenceCheckPage.next();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Income result');
+    await expect(page.getByText(/The applicant must pay/)).toBeVisible();
+    await evidenceCheckPage.continueFromResult();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check details');
+    await evidenceCheckPage.completeProcessing();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Application complete');
+  });
+
+  test('A high evidence income shows not eligible', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachPartOutcomeSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await evidenceCheckPage.chooseCorrect();
+    await evidenceCheckPage.next();
+    await evidenceCheckPage.fillIncome('5000');
+    await evidenceCheckPage.next();
+
+    await expect(page.getByText(/Not eligible for help with fees/)).toBeVisible();
+  });
+
+  test('A low evidence income shows eligible', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachPartOutcomeSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await evidenceCheckPage.chooseCorrect();
+    await evidenceCheckPage.next();
+    await evidenceCheckPage.fillIncome('800');
+    await evidenceCheckPage.next();
+
+    await expect(page.getByText(/Eligible for help with fees/)).toBeVisible();
+  });
+
+  test('A refund that stays full after evidence shows the refund amount', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachRefundEvidence({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await evidenceCheckPage.chooseCorrect();
+    await evidenceCheckPage.next();
+    await evidenceCheckPage.fillIncome('1000');
+    await evidenceCheckPage.next();
+
+    await expect(page.getByText(/The amount to be refunded should be £100/)).toBeVisible();
+    await evidenceCheckPage.continueFromResult();
+    await evidenceCheckPage.completeProcessing();
+    await expect(page.getByText(/The amount to be refunded should be £100/)).toBeVisible();
+  });
+
+  test('A refund that becomes a part refund after evidence shows the refund amount', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    await reachRefundEvidence({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+    });
+    await evidenceCheckPage.openAccuracy();
+    await evidenceCheckPage.chooseCorrect();
+    await evidenceCheckPage.next();
+    await evidenceCheckPage.fillIncome('1500');
+    await evidenceCheckPage.next();
+
+    await expect(page.getByText(/The amount to be refunded should be/)).toBeVisible();
+    await expect(page.getByText('The applicant must pay')).toHaveCount(0);
+  });
+
+  test('Return application from the evidence queue', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+  }) => {
+    const reference = await reachWaitingEvidence(page, {
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+    });
+    await evidenceCheckPage.returnApplication('citizen not proceeding');
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Processing complete');
+    await page.getByRole('link', { name: 'Back to start' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find an application');
+
+    await page.getByRole('link', { name: 'Waiting for evidence' }).click();
+    await expect(page.getByRole('link', { name: reference })).toHaveCount(0);
+  });
 });
+
+async function reachRefundEvidence(pages: {
+  homePage: HomePage;
+  feeStatusPage: FeeStatusPage;
+  personalDetailsPage: PersonalDetailsPage;
+  applicationDetailsPage: ApplicationDetailsPage;
+  savingsInvestmentsPage: SavingsInvestmentsPage;
+  benefitsPage: BenefitsPage;
+  childrenPage: ChildrenPage;
+  incomeKindPage: IncomeKindPage;
+  incomePage: IncomePage;
+  declarationPage: DeclarationPage;
+  summaryPage: SummaryPage;
+}) {
+  await startPaperApplication(pages.homePage);
+  await pages.feeStatusPage.fillReceived(dateParts(new Date()));
+  await pages.feeStatusPage.markRefund(dateParts(monthsAgo(1)));
+  await pages.feeStatusPage.next();
+  await pages.personalDetailsPage.enter(alexTaylor);
+  await pages.personalDetailsPage.next();
+  await pages.applicationDetailsPage.fillStandard('100.00');
+  await pages.applicationDetailsPage.next();
+  await pages.savingsInvestmentsPage.chooseUnder4250();
+  await pages.savingsInvestmentsPage.next();
+  await pages.benefitsPage.chooseNo();
+  await pages.benefitsPage.next();
+  await pages.childrenPage.chooseNo();
+  await pages.childrenPage.next();
+  await pages.incomeKindPage.chooseWages();
+  await pages.incomeKindPage.next();
+  await pages.incomePage.fillLastMonth('1000');
+  await pages.incomePage.next();
+  await pages.declarationPage.chooseApplicant();
+  await pages.declarationPage.next();
+  await pages.summaryPage.complete();
+}
 
 async function reachPartOutcomeSummary(pages: {
   homePage: HomePage;

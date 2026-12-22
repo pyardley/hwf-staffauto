@@ -20,12 +20,14 @@ Existing journey plans remain the source for the scenarios already automated:
 
 | Area | Spec | What it proves |
 | --- | --- | --- |
-| Staff smoke and sign-in | `tests/staff/seed.spec.ts`, `tests/staff/sign-in.spec.ts` | Anonymous visit redirects to sign-in. A staff user can sign in and see **Start now**. |
-| Paper processing | `tests/staff/paper/paper-application.spec.ts` | The `q4_23` paper path, the main validation checks, married partner details opening, fee approval, refund discretion, children **Yes** revealing age bands, benefits **Yes** skipping children, declaration blank and litigation friend, HMRC after a full income remission, search for the issued reference, and **Change** links. |
-| Letters | `tests/staff/paper/letter-templates.spec.ts` | 37 CSV rows covering 14 confirmation letter keys, Paper and Online, applicant and representative. |
-| Public journeys | `tests/public/online-application.spec.ts` | Checklist, empty fee submit, applicant and litigation-friend references, savings £16,000 or more, refund skipping paper-or-online, Finish without the checkbox, and summary without the declaration. |
+| Staff smoke and sign-in | `tests/staff/seed.spec.ts`, `tests/staff/sign-in.spec.ts`, `tests/staff/sign-in-regression.spec.ts` | Anonymous visit redirects to sign-in. A staff user can sign in, see the home sections, sign out, and request a password reset. |
+| Paper processing | `tests/staff/paper/paper-application.spec.ts`, `tests/staff/paper/paper-regression.spec.ts` | The `q4_23` paper path, validation, partner details, savings branches, benefits evidence, legal representative, married income, HMRC, and a benefits full remission. |
+| Online processing | `tests/staff/online/process-online-application.spec.ts` | Look up, empty fee, completion, processed and incomplete references, fee approval, refund details, and HMRC. |
+| Evidence, part payment, search, and admin | `tests/staff/evidence-checks.spec.ts`, `tests/staff/part-payments.spec.ts`, `tests/staff/search-and-lists.spec.ts`, `tests/staff/admin-and-reports.spec.ts`, `tests/staff/admin-regression.spec.ts` | Evidence and part-payment processing, search and lists, reports, profile, feedback, business entities, and role checks. |
+| Letters | `tests/staff/paper/letter-templates.spec.ts` | 45 CSV rows covering the confirmation letter keys, Paper and Online, applicant and representative. |
+| Public journeys | `tests/public/online-application.spec.ts` and the other `tests/public/` specs | Checklist, validation, branches, summary, confirmation, cookies, Welsh, static pages, and employment tribunal. |
 
-The current suite is a journey suite. It is not yet a full regression of either app.
+The public plan is fully automated. The staff plan covers 169 of 174 scenarios.
 
 ## Cross-app journeys a full regression must keep
 
@@ -37,7 +39,7 @@ These journeys need both apps running, with the public `SUBMISSION_URL` pointing
 4. A completed `HWF-` reference cannot be processed again.
 5. An incomplete online application stays on the staff home page and is not processed.
 
-The letter CSV already runs the happy path of steps 1 to 3 for the covered letter keys. Dedicated online-processing specs are still needed for lookup errors, incomplete applications, fee approval, refunds, and HMRC.
+The letter CSV runs the happy path of steps 1 to 3 for the covered letter keys. `tests/staff/online/process-online-application.spec.ts` covers lookup errors, incomplete applications, fee approval, refunds, and HMRC.
 
 ## Public application regression
 
@@ -45,13 +47,13 @@ The letter CSV already runs the happy path of steps 1 to 3 for the covered lette
 
 | Section | Scenarios | Already automated |
 | --- | --- | --- |
-| Smoke | 4 | 1 |
-| Happy-path journeys | 14 | 4 |
-| Validation | 42 | 3 |
-| Branches | 12 | 2 |
-| Summary, confirmation, session, cookies, Welsh, static pages, employment tribunal, change links | 37 | 0 |
+| Smoke | 4 | 4 |
+| Happy-path journeys | 14 | 14 |
+| Validation | 42 | 42 |
+| Branches | 12 | 12 |
+| Summary, confirmation, session, cookies, Welsh, static pages, employment tribunal, change links | 37 | 37 |
 
-Of the 109 public scenarios, 10 are already automated and 99 are not. The public plan covers every question in `config/settings.yml`, including representative, married, Home Office, savings extra, benefits, probate, refund, paper or online, Welsh, cookies, and the help form. Question pages, summary, and confirmation were planned from the Cucumber features and the existing Playwright tests, because the planning browser could not create a live application session.
+All 109 public scenarios are automated. The public plan covers every question in `config/settings.yml`, including representative, married, Home Office, savings extra, benefits, probate, refund, paper or online, Welsh, cookies, and the help form.
 
 ## Staff application regression
 
@@ -59,47 +61,38 @@ Of the 109 public scenarios, 10 are already automated and 99 are not. The public
 
 | Section | Scenarios | Already automated |
 | --- | --- | --- |
-| Smoke and authentication | 8 | 2 |
-| Paper processing | 50 | 33 |
-| Online processing | 11 | 2 |
-| Evidence checks | 16 | 1 |
-| Part payments | 11 | 0 |
-| Search and application lists | 18 | 0 |
-| Letter templates and reports | 25 | 7 |
-| Admin pages | 25 | 0 |
-| Guides and support | 4 | 0 |
-| Role differences | 6 | 0 |
-| **Total** | **174** | **45** |
+| Smoke and authentication | 8 | 8 |
+| Paper processing | 50 | 50 |
+| Online processing | 11 | 11 |
+| Evidence checks | 16 | 16 |
+| Part payments | 11 | 11 |
+| Search and application lists | 18 | 17 |
+| Letter templates and reports | 25 | 25 |
+| Admin pages | 25 | 21 |
+| Guides and support | 4 | 4 |
+| Role differences | 6 | 6 |
+| **Total** | **174** | **169** |
 
-Paper processing and the covered letter keys are the only staff areas with substantial Playwright coverage today. Online processing is exercised only through the letter CSV and the public journey tests that complete a staff lookup. Evidence, part payment, search lists, admin, and reports are not yet Playwright specs.
+The remaining staff scenarios are a successful password change, inviting a previously deleted user, removing a staff member, transferring a staff member, and reprocessing a failed-benefit application with **No**. Failed-benefit letter rows fail while the DWP evidence check is disabled.
 
 ## Gaps that a full regression must close
 
 Public:
 
-- Remaining question validation
-- Married, legal representative, Home Office, savings extra, benefits, children, probate, and paper journeys
-- Summary **Change** links
-- Cookies, Welsh, static pages, and the employment tribunal branch
+- The public plan is automated. Remaining public gaps are listed in `specs/public/full-regression.md` and the suite README.
 
 Staff:
 
-- Dedicated online lookup and completion specs
-- Evidence check completion, including incorrect evidence as its own spec rather than only a letter row
-- Part-payment ready and not-ready journeys
-- Search, processed applications, deleted applications
-- Failed-benefit letters, evidence-request letter, decision override, and next-steps-only confirmation
-- Admin, reports, guides, and feedback
-- Role differences for user, manager, and admin
+- A successful password change, inviting a previously deleted user, removing a staff member, and transferring a staff member
+- Reprocessing a failed-benefit application with **No**
+- Failed-benefit letters while the DWP evidence check is disabled
+- Decision override
 
 ## Suggested implementation order
 
-1. Keep the current smoke, paper, letter, and public journey specs as the regression gate.
-2. Add dedicated online-processing specs from `specs/staff/online/process-online-application.md`.
-3. Add evidence and part-payment completion, including the remaining letter keys.
-4. Add the remaining public branches and the highest-risk validation checks.
-5. Add search, lists, admin, reports, and role checks.
-6. Add Welsh, cookies, static pages, and the employment tribunal branch.
+1. Keep the current smoke, paper, letter, online, evidence, part-payment, search, admin, and public specs as the regression gate.
+2. Cover the remaining staff admin and failed-benefit reprocess **No** scenarios when those flows can run without changing seeded users or depending on a disabled DWP evidence check.
+3. Keep failed-benefit letter rows in the CSV so they pass when the DWP evidence check can finish.
 
 Generate tests from the detailed plans with `playwright-test-generator`. Keep page objects in the existing split: `pages/public/`, `pages/staff/paper/`, and `pages/staff/online/`.
 

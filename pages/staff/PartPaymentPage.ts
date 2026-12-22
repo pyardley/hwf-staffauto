@@ -15,4 +15,9 @@ export class PartPaymentPage extends BasePage {
   async start() {
     await this.page.getByRole('link', { name: 'Start now' }).click();
   }
+
+  async returnApplication() {
+    await this.page.getByText('What to do when a part payment has not been received').click();
+    await this.page.getByRole('button', { name: 'Return application' }).click();
+  }
 }
