@@ -1,21 +1,10 @@
-// spec: specs/staff/full-regression.md
 
 import { test, expect } from '@fixtures/fixtures';
 import { staffCredentials } from '@support/testData';
 import { StaffNavigation } from '@components/StaffNavigation';
 
-test.describe('Staff authentication regression', () => {
-  /**
-   * ST-1.3 — Sign in with wrong password shows an error
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/sign-in-regression.spec.ts`)
-   * Starting state: Sign-in page at `/users/sign_in`.
-   * Steps
-   * 1. Fill Email with the STAFF_EMAIL value.
-   * 2. Fill Password with an incorrect value.
-   * 3. Press Sign in.
-   * Expected: Page stays on `/users/sign_in`. Error message reads "Invalid Email or password."
-   */
+test.describe('Staff authentication regression', { tag: '@e2e' }, () => {
+  // ST-1.3
   test('ST-1.3 Sign in with the wrong password shows an error', async ({ browser }) => {
     const context = await browser.newContext({
       storageState: { cookies: [], origins: [] },
@@ -34,16 +23,8 @@ test.describe('Staff authentication regression', () => {
     }
   });
 
-  /**
-   * ST-1.4 — Sign in with blank fields shows an error
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/sign-in-regression.spec.ts`)
-   * Starting state: Sign-in page at `/users/sign_in`.
-   * Steps
-   * 1. Leave both Email and Password blank.
-   * 2. Press Sign in.
-   * Expected: Page stays on sign-in. Error is shown.
-   */
+  // ST-1.4
+
   test('ST-1.4 Sign in with blank fields shows an error', async ({ browser }) => {
     const context = await browser.newContext({
       storageState: { cookies: [], origins: [] },
@@ -62,15 +43,7 @@ test.describe('Staff authentication regression', () => {
 });
 
 test.describe('Staff home regression', { tag: '@e2e' }, () => {
-  /**
-   * ST-1.7 — Home page shows all three main sections
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/sign-in-regression.spec.ts`)
-   * Starting state: Signed in as staff user, home page.
-   * Steps
-   * 1. Navigate to `/`.
-   * Expected: Page contains Process a paper application with a Start now button, Process an online application with a Look up field and button, and Find an application with a Search field and button. The completed-applications sidebar shows Processed applications, Deleted applications, Waiting for evidence, and Waiting for part-payment links.
-   */
+  // ST-1.7
   test('ST-1.7 Home page shows the paper, online, and search sections', async ({ page, homePage }) => {
     await homePage.goto();
     await expect(page.getByRole('heading', { name: 'Process a paper application' })).toBeVisible();
@@ -83,30 +56,16 @@ test.describe('Staff home regression', { tag: '@e2e' }, () => {
     await expect(page.getByRole('link', { name: 'Waiting for part-payment' })).toBeVisible();
   });
 
-  /**
-   * ST-1.6 — Home page shows DWP and HMRC checker banners
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/sign-in-regression.spec.ts`)
-   * Starting state: Signed in as staff user, home page.
-   * Steps
-   * 1. Navigate to `/`.
-   * Expected: The page shows a DWP checker banner ("The link to DWP for benefit checks is working" or "You can't check an applicant's benefits") and an HMRC checker banner ("The link to HMRC for income checks is working"). Both banners are visible. Note: if either service is offline, the banner text changes accordingly; this scenario validates the banners are always rendered regardless of checker state.
-   */
+  // ST-1.6
+
   test('ST-1.6 Home page shows the DWP and HMRC checker banners', async ({ page, homePage }) => {
     await homePage.goto();
     await expect(page.getByText('DWP checker', { exact: true })).toBeVisible();
     await expect(page.getByText('HMRC checker', { exact: true })).toBeVisible();
   });
 
-  /**
-   * ST-1.5 — Sign out returns to sign-in
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/sign-in-regression.spec.ts`)
-   * Starting state: Signed in as staff user, home page.
-   * Steps
-   * 1. Click Sign out in the navigation bar.
-   * Expected: Browser lands on `/users/sign_in` (or `/`). The session is cleared; a direct navigation to `/` immediately redirects to sign-in again.
-   */
+  // ST-1.5
+
   test('ST-1.5 Sign out returns to sign in', async ({ page, homePage }) => {
     await homePage.goto();
     await new StaffNavigation(page).signOut();
@@ -116,18 +75,8 @@ test.describe('Staff home regression', { tag: '@e2e' }, () => {
   });
 });
 
-test.describe('Staff password reset', () => {
-  /**
-   * ST-1.8 — Password reset request sends a reset link
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/sign-in-regression.spec.ts`). The live button is Get new password.
-   * Starting state: Sign-in page.
-   * Steps
-   * 1. Click Forgot your password?.
-   * 2. Fill in a registered email address.
-   * 3. Click Get new password.
-   * Expected: Page shows "You will receive an email with instructions on how to reset your password in a few minutes."
-   */
+test.describe('Staff password reset', { tag: '@e2e' }, () => {
+  // ST-1.8
   test('ST-1.8 Password reset request sends a reset link', async ({ browser }) => {
     const context = await browser.newContext({
       storageState: { cookies: [], origins: [] },

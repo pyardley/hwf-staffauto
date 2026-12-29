@@ -45,6 +45,7 @@ import { HelpRequestPage } from '@pages/public/HelpRequestPage';
 
 const AD_DOMAIN_PATTERN = /\.(doubleclick|googlesyndication|adnxs)\.com/;
 const staffAuthFile = 'playwright/.auth/staff.json';
+const adminAuthFile = 'playwright/.auth/admin.json';
 
 type Fixtures = {
   blockAdDomains: void;
@@ -110,7 +111,16 @@ export const test = base.extend<Fixtures>({
   persistStaffSession: [
     async ({ page }, use) => {
       await use();
-      if (!page.url().includes('/users/sign_in')) {
+      if (page.url().includes('/users/sign_in') || page.url() === 'about:blank') {
+        return;
+      }
+      // Edit banner is admin-only. Saving that session to the staff file would
+      // make the next test run as the admin.
+      if ((await page.getByRole('link', { name: 'Edit banner' }).count()) > 0) {
+        await page.context().storageState({ path: adminAuthFile });
+        return;
+      }
+      if ((await page.getByRole('link', { name: 'Sign out' }).count()) > 0) {
         await page.context().storageState({ path: staffAuthFile });
       }
     },

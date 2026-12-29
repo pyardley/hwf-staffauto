@@ -1,4 +1,3 @@
-// spec: specs/staff/full-regression.md
 
 import { test, expect } from '@fixtures/fixtures';
 import {
@@ -13,32 +12,12 @@ import { alexTaylor, dateParts, partPaymentFee, partPaymentIncome } from '@suppo
 test.describe('Part payments', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
 
-  /**
-   * ST-5.1 — Waiting for part-payment page lists applications
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Signed in. At least one application is in `waiting_for_part_payment` state with a part payment record.
-   * Steps
-   * 1. Navigate to `/` and click Waiting for part-payment in the sidebar.
-   * Expected: URL is `/part_payments`. Applications awaiting payment are listed in a table.
-   *
-   * ST-5.5 — Part payment Check details — Complete processing shows Processing complete
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Part payment Check details page, outcome is Passed.
-   * Steps
-   * 1. Press Complete processing.
-   * Expected: Confirmation page shows Processing complete. No "We have received your payment however it was not correct" message.
-   *
-   * ST-5.10 — Waiting for part-payment dashboard lists applications
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Signed in. Applications are in `waiting_for_part_payment` state.
-   * Steps
-   * 1. Navigate to `/`.
-   * 2. Click Waiting for part-payment.
-   * Expected: URL is `/part_payments`. Applications are listed, most recent first.
-   */
+  // ST-5.1
+
+  // ST-5.5
+
+  // ST-5.10
+
   test('ST-5.1 A ready part payment completes processing', async ({
     page,
     homePage,
@@ -88,15 +67,8 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
     await expect(partPaymentConfirmationPage.heading()).toHaveText('Processing complete');
   });
 
-  /**
-   * ST-5.8 — Part payment Check details — Complete processing for Failed shows rejection message
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Part payment Check details page, outcome is Failed.
-   * Steps
-   * 1. Press Complete processing.
-   * Expected: Confirmation page shows Processing complete and "We have received the part-payment towards the fee. However, we are unable to accept it because:".
-   */
+  // ST-5.8
+
   test('ST-5.8 A part payment that is not ready needs a reason and returns a letter', async ({
     page,
     homePage,
@@ -142,15 +114,8 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
     await expect(partPaymentConfirmationPage.letter()).toBeVisible();
   });
 
-  /**
-   * ST-5.3 — Part payment accuracy — blank submit stays on page
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Part payment accuracy page (`/part_payments/:id/accuracy`), accessed via Start now on the show page.
-   * Steps
-   * 1. Press Next without selecting Yes or No.
-   * Expected: Page re-renders with Is the part-payment ready to process?.
-   */
+  // ST-5.3
+
   test('ST-5.3 Part-payment accuracy blank submit stays on the page', async ({
     page,
     homePage,
@@ -193,24 +158,10 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
     await expect(page.getByText('You need to say whether the part payment can be processed')).toBeVisible();
   });
 
-  /**
-   * ST-5.2 — Part payment show page displays all required headings
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Waiting for part-payment page.
-   * Steps
-   * 1. Click a reference in the list.
-   * Expected: URL is `/part_payments/:id`. Page shows: Waiting for part-payment, Process part-payment, Processing summary, Personal details, Application details, Result. A Start now link is present.
-   *
-   * ST-5.11 — Part payment banner shown when part-payment data present but still waiting
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Evidence show page for a post-UCD application where state is `waiting_for_part_payment` and a part payment has been created.
-   * Steps
-   * 1. Navigate to the evidence show page.
-   * Expected: "The applicant must pay £[amount] towards the fee" banner is shown. Evidence banner is not shown.
-   *
-   */
+  // ST-5.2
+
+  // ST-5.11
+
   test('ST-5.2 Part payment show page displays the required headings', async ({
     page,
     homePage,
@@ -256,16 +207,8 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
     await expect(page.getByText('Evidence of income needs to be checked')).toHaveCount(0);
   });
 
-  /**
-   * ST-5.4 — Part payment accuracy — Yes goes to Check details with Passed
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Part payment accuracy page.
-   * Steps
-   * 1. Choose Yes (payment is correct).
-   * 2. Press Next.
-   * Expected: URL is the part-payment summary / Check details. Summary shows "Part paymentPassed" and "The applicant has paid £[amount] towards the fee".
-   */
+  // ST-5.4
+
   test('ST-5.4 Part payment accuracy Yes shows Passed on Check details', async ({
     page,
     homePage,
@@ -309,27 +252,10 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
     await expect(partPaymentSummaryPage.paymentResult()).toBeVisible();
   });
 
-  /**
-   * ST-5.6 — Part payment accuracy — No requires a reason
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Part payment accuracy page.
-   * Steps
-   * 1. Choose No.
-   * 2. Leave the reason field blank.
-   * 3. Press Next.
-   * Expected: Page stays on the accuracy page and shows an error (or the page asks for a reason before continuing).
-   *
-   * ST-5.7 — Part payment accuracy — No with reason shows Failed on Check details
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`). Live Check details shows Ready to process `no` and Reasons, not Failed.
-   * Starting state: Part payment accuracy page.
-   * Steps
-   * 1. Choose No.
-   * 2. Enter reason `REASON`.
-   * 3. Press Next.
-   * Expected: Check details shows Ready to process `no`, Reasons `REASON`, and "The applicant will need to make a new application".
-   */
+  // ST-5.6
+
+  // ST-5.7
+
   test('ST-5.6 Part payment accuracy No requires a reason and shows Failed', async ({
     page,
     homePage,
@@ -382,16 +308,8 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
     await expect(partPaymentSummaryPage.notReadyResult()).toBeVisible();
   });
 
-  /**
-   * ST-5.9 — Return application from part-payment queue
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/part-payments.spec.ts`)
-   * Starting state: Waiting for part-payment page.
-   * Steps
-   * 1. Click a reference.
-   * 2. Click Return application.
-   * Expected: Page shows Processing complete. Clicking Back to start returns to the home page. The application no longer appears in the part-payment queue.
-   */
+  // ST-5.9
+
   test('ST-5.9 Return application from the part-payment queue', async ({
     page,
     homePage,

@@ -20,4 +20,4 @@ Every scenario in the plans has a unique reference:
 - `ST-1.1` — `specs/staff/full-regression.md`
 - `PUB-S-01` — `specs/public/full-regression.md`
 
-The matching Playwright test title starts with that reference. The test also carries a comment with the plan path, steps, and expected result.
+The matching Playwright test title starts with that reference. The test also carries a comment with that scenario id.

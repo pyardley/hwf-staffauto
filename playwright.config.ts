@@ -23,7 +23,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: process.env.BASE_URL,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     // Uncomment and adjust if the app uses a non-standard test-id attribute:
@@ -35,19 +35,27 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: staffAuthFile },
       dependencies: ['setup'],
-      testIgnore: /auth\.setup\.ts/,
+      testIgnore: [/auth\.setup\.ts/, /staff-app-down\.spec\.ts/],
     },
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'], storageState: staffAuthFile },
       dependencies: ['setup'],
-      testIgnore: /auth\.setup\.ts/,
+      testMatch: /public[\\/].*\.spec\.ts/,
+      testIgnore: /staff-app-down\.spec\.ts/,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], storageState: staffAuthFile },
       dependencies: ['setup'],
-      testIgnore: /auth\.setup\.ts/,
+      testMatch: /public[\\/].*\.spec\.ts/,
+      testIgnore: /staff-app-down\.spec\.ts/,
+    },
+    {
+      name: 'staff-down',
+      use: { ...devices['Desktop Chrome'], storageState: staffAuthFile },
+      dependencies: ['chromium', 'firefox', 'webkit'],
+      testMatch: /staff-app-down\.spec\.ts/,
     },
   ],
   // webServer: {

@@ -1,71 +1,57 @@
-// spec: specs/staff/full-regression.md
 
 import { test, expect } from '@fixtures/fixtures';
 import { StaffNavigation } from '@components/StaffNavigation';
 import { restoreStaffSession, signInAsAdmin } from '@support/staff/adminSession';
 import { setStaffRole } from '@support/staff/setStaffRole';
+import {
+  createThrowawayUser,
+  newThrowawayUser,
+  removeThrowawayUser,
+  softDeleteThrowawayUser,
+} from '@support/staff/throwawayUser';
 import { staffCredentials } from '@support/testData';
 
 test.describe('Staff admin regression', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
 
-  /**
-   * ST-8.5 — Staff profile — user cannot view another user's profile
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as staff user.
-   * Steps
-   * 1. Navigate directly to `/users/:other_id` for a different user.
-   * Expected: Page does not show the other user's email.
-   *
-   * ST-8.8 — Staff profile — user role is not editable by the user
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Staff profile edit page (as a standard user).
-   * Steps
-   * 1. Inspect the edit form.
-   * Expected: The role field is not an editable dropdown (the user cannot change their own role to Manager).
-   */
+  // ST-8.5
+
+  // ST-8.8
+
   test('ST-8.5 A staff user cannot open another profile or change their role', async ({
     page,
     homePage,
     changeStaffDetailsPage,
+    signInPage,
   }) => {
+    await signInAsAdmin(page, signInPage);
+    await page.goto('/users');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Staff');
+    const otherRow = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('link', { name: /@/ }) })
+      .filter({ hasNotText: staffCredentials().email })
+      .first();
+    const otherPath = await otherRow.getByRole('link').first().getAttribute('href');
+    if (!otherPath) {
+      throw new Error('No other staff profile link on the staff list');
+    }
+    await restoreStaffSession(page, signInPage);
+
     await homePage.goto();
     const navigation = new StaffNavigation(page);
     await navigation.viewProfileLink().click();
-    const ownId = page.url().match(/\/users\/(\d+)/)?.[1];
-    if (!ownId) {
-      throw new Error(`No user id in ${page.url()}`);
-    }
     await page.getByRole('link', { name: 'Change details' }).click();
     await expect(changeStaffDetailsPage.roleRadios()).toHaveCount(0);
 
-    await page.goto(`/users/${Number(ownId) + 1}`);
-    await expect(page.getByText(staffCredentials().email)).toHaveCount(0);
+    await page.goto(otherPath);
+    await expect(page.getByText('You don’t have permission to do this')).toBeVisible();
   });
 
-  /**
-   * ST-8.6 — Staff profile — edit name and email
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`). The test changes the name, restores it, and does not complete an email change.
-   * Starting state: Staff profile edit page (`/users/:id/edit`).
-   * Steps
-   * 1. Click View profile then access the edit page.
-   * 2. Change the Name field to a new name.
-   * 3. Change Email to a new, valid `hmcts.net` or `hmcts.gsi.gov.uk` address.
-   * 4. Press Save changes.
-   * Expected: Confirmation message "We have sent an email with a confirmation link to [new email] address. Please allow 5–10 minutes for this message to arrive."
-   *
-   * ST-8.7 — Staff profile — email with invalid domain is rejected
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Staff profile edit page.
-   * Steps
-   * 1. Change Email to a `@gmail.com` address.
-   * 2. Press Save changes.
-   * Expected: Error "You're not able to create an account with this email address. Only approved domains are allowed."
-   */
+  // ST-8.6
+
+  // ST-8.7
+
   test('ST-8.6 A staff user can change their name and an invalid email is rejected', async ({
     page,
     homePage,
@@ -90,24 +76,10 @@ test.describe('Staff admin regression', { tag: '@e2e' }, () => {
     await expect(page.getByText(originalName.trim())).toBeVisible();
   });
 
-  /**
-   * ST-8.10 — Staff profile — change password requires new password
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Password edit page.
-   * Steps
-   * 1. Fill current password and confirmation but not the new password.
-   * 2. Press Update password.
-   * Expected: Error "You must enter a password".
-   *
-   * ST-8.11 — Staff profile — user cannot edit another user's password
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as a standard user.
-   * Steps
-   * 1. Navigate to the password edit page for a different user.
-   * Expected: Error "You don't have permission to do this".
-   */
+  // ST-8.10
+
+  // ST-8.11
+
   test('ST-8.10 Password change requires a new password and another user is refused', async ({
     page,
     homePage,
@@ -128,28 +100,10 @@ test.describe('Staff admin regression', { tag: '@e2e' }, () => {
     await expect(page.getByRole('heading', { name: 'Change your password' })).toHaveCount(0);
   });
 
-  /**
-   * ST-9.2 — Feedback — user submits feedback
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as staff user, home page.
-   * Steps
-   * 1. Click Feedback in the navigation bar.
-   * 2. Fill in the experience field with "Awesome user experience!".
-   * 3. Fill in the ideas field with "Needs more kitten".
-   * 4. Choose a satisfaction rating (e.g. 5 stars).
-   * 5. Choose a help score.
-   * 6. Press Send feedback.
-   * Expected: Success message "Your feedback has been recorded" is shown.
-   *
-   * ST-9.4 — Feedback — regular user does not see Feedback received list
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as staff user.
-   * Steps
-   * 1. Click Feedback.
-   * Expected: Page does not show Feedback received.
-   */
+  // ST-9.2
+
+  // ST-9.4
+
   test('ST-9.2 A staff user can submit feedback and does not see the received list', async ({
     page,
     homePage,
@@ -162,87 +116,50 @@ test.describe('Staff admin regression', { tag: '@e2e' }, () => {
     await expect(page.getByText('Your feedback has been recorded')).toBeVisible();
   });
 
-  /**
-   * ST-8.15 — Admin — invite a user
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`). Local development has no Notify invitation template, so a complete invite raises a missing template id.
-   * Starting state: Signed in as admin. Navigate to `/users/invitation/new`.
-   * Steps
-   * 1. Fill in Email (a valid `digital.justice.gov.uk` address), Name, Role (User), and Office (Bristol).
-   * 2. Press Send an invitation.
-   * Expected: The invited user appears in the staff list with the correct name and office. An invitation email is sent.
-   *
-   * ST-8.21 — Business entities — index shows Update, Deactivate, and Add links
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as admin. Navigate to `/offices/:id/business_entities`.
-   * Steps
-   * 1. Navigate to the business entities page for the admin's office.
-   * Expected: The table shows one Update link, one Deactivate link, and five Add links (one per jurisdiction slot).
-   *
-   * ST-8.22 — Business entities — update changes description and SOP code
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Business entities page.
-   * Steps
-   * 1. Click the Update link for an existing entity.
-   * 2. Change the Name and SOP code fields.
-   * 3. Press Update business entity.
-   * Expected: Index page reflects the new name and SOP code. The original entity has been deactivated (valid_to is set).
-   *
-   * ST-8.23 — Business entities — add creates a new entity
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Business entities page.
-   * Steps
-   * 1. Click an Add link for a jurisdiction.
-   * 2. Fill in name and SOP code.
-   * 3. Press Create business entity.
-   * Expected: Index reflects the new entity. Only four Add links remain (one jurisdiction now has an entity).
-   *
-   * ST-8.24 — Business entities — deactivate removes the entity
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Business entities page.
-   * Steps
-   * 1. Click Deactivate for an existing entity.
-   * 2. Press Deactivate on the confirmation.
-   * Expected: Six Add links now appear (the deactivated entity's jurisdiction slot is free). No Deactivate links remain.
-   *
-   * ST-8.25 — Admin — manage message info banner
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`, `tests/staff/admin-and-reports.spec.ts`)
-   * Starting state: Signed in as admin.
-   * Steps
-   * 1. Navigate to the admin message info management page.
-   * 2. Create or update a message.
-   * Expected: The home page or the target page shows the new message text.
-   *
-   * ST-9.3 — Feedback — admin can read feedback submissions
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as admin.
-   * Steps
-   * 1. Click Feedback in the navigation bar.
-   * Expected: Page shows Feedback received heading and lists existing feedback entries.
-   */
-  test('ST-8.15 An admin can read feedback and manage office records', async ({ page, signInPage }) => {
+  // ST-8.15
+
+  test('ST-8.15 An admin can invite a user', async ({ page, signInPage }) => {
     const invitedEmail = `playwright.invite.${Date.now()}@digital.justice.gov.uk`;
     await signInAsAdmin(page, signInPage);
     try {
-      await page.getByRole('link', { name: 'Feedback' }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Feedback received');
-
       await page.goto('/users/invitation/new');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Send invitation');
       await page.getByLabel('Name').fill('Playwright Invite');
       await page.getByLabel('Email').fill(invitedEmail);
       await page.getByLabel('Role').selectOption({ label: 'User' });
       await page.getByRole('button', { name: 'Send an invitation' }).click();
-      // Local development has no Notify invitation template, so a complete
-      // invite leaves the form and then raises a missing template id.
-      await expect(page.getByRole('heading', { level: 1 })).toContainText(/Staff|ArgumentError/);
-      await expect(page.getByText('Missing template ID').first()).toBeVisible();
+      const missingTemplate = page.getByText('Missing template ID').first();
+      const staffList = page.getByRole('heading', { level: 1, name: 'Staff' });
+      await expect(missingTemplate.or(staffList)).toBeVisible();
+      test.skip(
+        await missingTemplate.isVisible(),
+        'Local Notify has no invitation template, so a complete invite raises a missing template id',
+      );
+      await expect(page.getByText(invitedEmail)).toBeVisible();
+    } finally {
+      await restoreStaffSession(page, signInPage);
+    }
+  });
+
+  // ST-8.15
+
+  // ST-8.21
+
+  // ST-8.22
+
+  // ST-8.23
+
+  // ST-8.24
+
+  // ST-8.25
+
+  // ST-9.3
+
+  test('ST-8.25 An admin can read feedback, manage office records, and change the banner', async ({ page, signInPage }) => {
+    await signInAsAdmin(page, signInPage);
+    try {
+      await page.getByRole('link', { name: 'Feedback' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Feedback received');
 
       await page.goto('/');
       await new StaffNavigation(page).viewOffice();
@@ -271,74 +188,51 @@ test.describe('Staff admin regression', { tag: '@e2e' }, () => {
       }
 
       await page.goto('/notifications/edit');
-      const message = page.locator('trix-editor, textarea, [contenteditable="true"]').first();
+      const message = page.locator('trix-editor');
       await expect(message).toBeVisible();
+      const originalMessage = (await message.innerText()).trim();
+      const showOnHome = page.getByLabel('Show on admin homepage');
+      const originallyShown = await showOnHome.isChecked();
+      const marker = `Playwright banner ${Date.now()}`;
+      await message.click();
+      await page.keyboard.press('Control+A');
+      await page.keyboard.type(marker);
+      await showOnHome.check();
       await page.getByRole('button', { name: 'Save changes' }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByText('Your changes have been saved.')).toBeVisible();
+      await page.goto('/');
+      await expect(page.getByText(marker)).toBeVisible();
+
+      await page.goto('/notifications/edit');
+      await message.click();
+      await page.keyboard.press('Control+A');
+      await page.keyboard.type(originalMessage);
+      if (originallyShown) {
+        await showOnHome.check();
+      } else {
+        await showOnHome.uncheck();
+      }
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(page.getByText('Your changes have been saved.')).toBeVisible();
     } finally {
       await restoreStaffSession(page, signInPage);
     }
   });
 
-  /**
-   * ST-8.2 — Manager navigation — View office and View staff links
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as a manager.
-   * Steps
-   * 1. Navigate to `/`.
-   * Expected: Navigation bar includes View office and View staff.
-   *
-   * ST-8.3 — View staff list — manager sees active users
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as manager. Navigate to `/users`.
-   * Steps
-   * 1. Click View staff in the navigation bar.
-   * Expected: URL is `/users`. List of staff members is shown with names, emails, and roles.
-   *
-   * ST-8.12 — Manager can view own office
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as manager.
-   * Steps
-   * 1. Click View office in the navigation bar.
-   * Expected: URL is `/offices/:id`. Heading is Office details.
-   *
-   * ST-8.13 — Manager cannot view another office
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as manager.
-   * Steps
-   * 1. Navigate directly to `/offices/:other_id` for a different office.
-   * Expected: Page shows "You don't have permission to do this".
-   *
-   * ST-8.20 — Admin — manager cannot see business entity edit link
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as manager. Navigate to their office edit page.
-   * Steps
-   * 1. Navigate to `/offices/:id/edit`.
-   * Expected: "Edit the business entities" text is not shown.
-   *
-   * ST-10.2 — Manager navigation includes office and staff links
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as manager.
-   * Steps
-   * 1. Navigate to `/`.
-   * 2. Inspect the navigation bar.
-   * Expected: Navigation includes all links from 10.1 plus View office and View staff.
-   *
-   * ST-8.14 — Manager cannot prevent themselves from being downgraded to user role
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as manager. Navigate to their own user edit page.
-   * Steps
-   * 1. Attempt to change own role from Manager to User.
-   * Expected: The change is blocked (no option or redirect with an error).
-   *
-   */
+  // ST-8.2
+
+  // ST-8.3
+
+  // ST-8.12
+
+  // ST-8.13
+
+  // ST-8.20
+
+  // ST-10.2
+
+  // ST-8.14
+
   test('ST-8.2 A manager sees office and staff links and cannot edit business entities', async ({
     page,
     signInPage,
@@ -377,26 +271,10 @@ test.describe('Staff admin regression', { tag: '@e2e' }, () => {
     }
   });
 
-  /**
-   * ST-10.5 — Admin can set a user's role
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Signed in as admin. Navigate to a user's edit page.
-   * Steps
-   * 1. Change the user's role from User to Manager.
-   * 2. Save.
-   * Expected: The user's role is updated. The user now sees View office and View staff after their next sign-in.
-   *
-   * ST-10.6 — Staff user role change via admin: sign-back-in reflects new role
-   * Plan: specs/staff/full-regression.md
-   * Status: Already automated (`tests/staff/admin-regression.spec.ts`)
-   * Starting state: Admin has changed STAFF_EMAIL from User to Manager (via the existing `setStaffRole` helper path).
-   * Steps
-   * 1. Admin signs in and navigates to View staff.
-   * 2. Filters to active users and sets STAFF_EMAIL to Manager.
-   * 3. Admin signs out and STAFF_EMAIL signs in.
-   * Expected: STAFF_EMAIL's navigation now includes View office and View staff.
-   */
+  // ST-10.5
+
+  // ST-10.6
+
   test('ST-10.5 Admin role change is reflected after the staff user signs back in', async ({
     page,
     signInPage,
@@ -410,6 +288,110 @@ test.describe('Staff admin regression', { tag: '@e2e' }, () => {
     } finally {
       await setStaffRole({ page, signInPage, staffPage, changeStaffDetailsPage }, 'User');
       await expect(new StaffNavigation(page).viewStaffLink()).toHaveCount(0);
+    }
+  });
+
+  // ST-8.9
+  test('ST-8.9 A staff user can change their password', async ({ page, signInPage }) => {
+    const user = newThrowawayUser();
+    const nextPassword = `${user.password}Next`;
+    await createThrowawayUser(user);
+    try {
+      await page.context().clearCookies();
+      await signInPage.goto();
+      await signInPage.signIn(user.email, user.password);
+      await expect(page.getByRole('button', { name: 'Start now' })).toBeVisible();
+      await new StaffNavigation(page).viewProfileLink().click();
+      await page.getByRole('link', { name: 'Change your password' }).click();
+      await page.getByLabel('Current password').fill(user.password);
+      await page.getByLabel(/^New password/).fill(nextPassword);
+      await page.getByLabel('Confirm new password').fill(nextPassword);
+      await page.getByRole('button', { name: 'Update password' }).click();
+      await expect(page.getByText('Your account has been updated successfully.')).toBeVisible();
+      await new StaffNavigation(page).signOut();
+      await signInPage.signIn(user.email, nextPassword);
+      await expect(page.getByRole('button', { name: 'Start now' })).toBeVisible();
+    } finally {
+      await restoreStaffSession(page, signInPage);
+      await removeThrowawayUser(user.email);
+    }
+  });
+
+  // ST-8.16
+  test('ST-8.16 Inviting a previously deleted user shows a warning', async ({ page, signInPage }) => {
+    const user = newThrowawayUser();
+    await createThrowawayUser(user);
+    await softDeleteThrowawayUser(user.email);
+    await signInAsAdmin(page, signInPage);
+    try {
+      await page.goto('/users/invitation/new');
+      await page.getByLabel('Name').fill(user.name);
+      await page.getByLabel('Email').fill(user.email);
+      await page.getByLabel('Role').selectOption({ label: 'User' });
+      await page.getByRole('button', { name: 'Send an invitation' }).click();
+      await expect(page.getByText('That user has previously been deleted')).toBeVisible();
+    } finally {
+      await restoreStaffSession(page, signInPage);
+      await removeThrowawayUser(user.email);
+    }
+  });
+
+  // ST-8.17
+  test('ST-8.17 An admin can remove a staff member', async ({ page, signInPage }) => {
+    const user = newThrowawayUser();
+    await createThrowawayUser(user);
+    await signInAsAdmin(page, signInPage);
+    try {
+      await page.goto('/users');
+      await page.getByRole('row').filter({ hasText: user.email }).getByRole('link', { name: user.name }).click();
+      page.once('dialog', (dialog) => dialog.accept());
+      await page.getByRole('link', { name: 'Remove staff member' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Staff');
+      await expect(page.getByText(user.email)).toHaveCount(0);
+    } finally {
+      await restoreStaffSession(page, signInPage);
+      await removeThrowawayUser(user.email);
+    }
+  });
+
+  // ST-8.18
+  test('ST-8.18 An admin can transfer a staff member to another office', async ({
+    page,
+    signInPage,
+    changeStaffDetailsPage,
+  }) => {
+    const user = newThrowawayUser();
+    await createThrowawayUser(user);
+    await signInAsAdmin(page, signInPage);
+    try {
+      await page.goto('/users');
+      await page.getByRole('row').filter({ hasText: user.email }).getByRole('link', { name: 'Change details' }).click();
+      const office = changeStaffDetailsPage.officeSelect();
+      const currentOffice = await office.inputValue();
+      const nextOffice = await office.locator('option').evaluateAll(
+        (options, selected) =>
+          options
+            .map((option) => (option as HTMLOptionElement).value)
+            .find((value) => value && value !== selected) ?? '',
+        currentOffice,
+      );
+      if (!nextOffice) {
+        throw new Error('No other office is available for the transfer');
+      }
+      const nextOfficeName = (
+        await office.locator('option').evaluateAll(
+          (options, value) =>
+            options.find((option) => (option as HTMLOptionElement).value === value)?.textContent ?? '',
+          nextOffice,
+        )
+      ).trim();
+      await office.selectOption(nextOffice);
+      await changeStaffDetailsPage.save();
+      await expect(page.getByText('User updated.')).toBeVisible();
+      await expect(page.getByRole('row', { name: /^Office/ })).toContainText(nextOfficeName);
+    } finally {
+      await restoreStaffSession(page, signInPage);
+      await removeThrowawayUser(user.email);
     }
   });
 });

@@ -35,6 +35,7 @@ Plans for the journeys live under `specs/`.
   - [Public journeys](#public-journeys-testspublicpublic-journeysspects)
   - [Public pages](#public-pages-testspublicpublic-pagesspects)
   - [Public validation](#public-validation-testspublicpublic-validationspects)
+  - [Public accessibility](#public-accessibility-testspublicaccessibilityspects)
 - [Not covered](#not-covered)
 - [Agents](#agents)
 - [License](#license)
@@ -83,7 +84,7 @@ hwf-staffauto/
 | `components/` | Shared multi-element widgets. They are plain classes and do not extend `BasePage`. |
 | `fixtures/fixtures.ts` | One fixture per page object. Tests take those fixtures instead of constructing pages inline. A public journey uses a second browser tab. |
 | `support/` | Journey helpers that span more than one page, plus `testData.ts`, `csv.ts`, and `letterTemplates.ts`. |
-| `tests/` | Specs. `tests/staff/auth.setup.ts` signs in and saves `playwright/.auth/staff.json`. |
+| `tests/` | Specs. `tests/staff/auth.setup.ts` signs in and saves `playwright/.auth/staff.json` and `playwright/.auth/admin.json`. |
 | `specs/` | Plans written for the planner, generator, and healer. |
 | `data/letter-scenarios.csv` | Input rows for the letter test. |
 | `results/` | Output of the last letter run. Not committed. |
@@ -101,7 +102,7 @@ hwf-staffauto/
 - A staff user whose office has at least one jurisdiction. **Start now** is missing when the office has none.
 - `band_calculation` switched on on the staff app. With it on, **Start now** opens **Date received and fee status**, and a date received on or after 27 October 2023 uses the `q4_23` pages.
 - The public app's `SUBMISSION_URL` pointing at the staff app (`http://localhost:3001` in development) and the same submission token on both apps. A failed post returns the citizen to the summary with "We couldn't process your application at this time."
-- `LetterTemplates.md`, by default `C:\Users\PaulYardley\Projects\HwF_Public\LetterTemplates.md`. It lists the staff locale YAML files. The letter tests read those files from `STAFF_APP_ROOT` (default `../hwf-staffapp`).
+- `LetterTemplates.md`, by default `../../../HwF_Public/LetterTemplates.md` from this repo. It lists the staff locale YAML files. The letter tests read those files from `STAFF_APP_ROOT` (default `../hwf-staffapp`).
 - The DWP and HMRC checker banners on the staff home page showing that both links are working. The paper income journey finishes on the HMRC evidence page, and that page is only reached when the checker is up.
 
 Both apps should be started with `RAILS_RELOADING=false` when the code is on the Windows drive and Rails is running under WSL. Code reloading and Propshaft's asset sweep stat the whole tree on every request, and that drive makes each request take about half a minute. Each `development.rb` should set:
@@ -135,6 +136,7 @@ copy .env.example .env
 | `ADMIN_PASSWORD` | Password for that admin |
 | `LETTER_TEMPLATES_DOC` | Optional path to `LetterTemplates.md` |
 | `STAFF_APP_ROOT` | Optional path to `hwf-staffapp` when it is not the sibling directory |
+| `PUBLIC_APP_ROOT` | Optional path to `hwf-publicapp` when it is not the sibling directory |
 
 `.env` is not committed. `setStaffRole` in `support/staff/setStaffRole.ts` signs out, signs in as the admin, filters **View staff** to active users, sets `STAFF_EMAIL` to User or Manager, then signs back in as that staff user.
 
@@ -260,17 +262,18 @@ The quotes around the task are required. `bundle exec rake user:create` with no 
 
 ## Run the tests
 
-The setup project signs in once and saves the session to `playwright/.auth/staff.json`. That file is not committed. If it already holds a session cookie younger than 45 minutes, setup does not sign in again. Devise times the session out an hour after the last request. A later test that lands on the sign-in page signs in and refreshes the file.
+The setup project signs in once as the staff user and once as the admin, and saves those sessions to `playwright/.auth/staff.json` and `playwright/.auth/admin.json`. Those files are not committed. If a file already holds a session cookie younger than 45 minutes, setup does not sign that user in again. Devise times the session out an hour after the last request. A later test that lands on the sign-in page signs in and refreshes the file. Admin tests load the admin session. The staff session file is not overwritten with an admin cookie.
 
 | Script | What it runs |
 | --- | --- |
-| `npm test` | Every test, on Chromium, Firefox, and WebKit |
+| `npm test` | Staff tests on Chromium, public tests on Chromium, Firefox, and WebKit, then PUB-SUM-05 |
 | `npm run test:smoke` | Tests tagged `@smoke`. Ad-domain blocking is on. No retries |
 | `npm run test:e2e` | Tests tagged `@e2e`. Ad-domain blocking is off. Two retries |
 | `npm run test:ui` | Playwright UI mode |
 | `npm run test:headed` | A visible browser |
 | `npm run report` | The last HTML report |
 | `npm run lint` | ESLint |
+| `npm run check:ids` | Scenario ids in `tests/` exist in `specs/` |
 | `npm run typecheck` | `tsc --noEmit` |
 
 `npm test` is three full passes. For a local run, one browser is enough:
@@ -290,32 +293,34 @@ A failed test keeps a screenshot, a video, and a trace under `test-results/`. `n
 
 ### Test runs
 
-Counts are the tests Playwright lists for that command, including the setup sign-in. Times are estimates from a local Chromium run with one worker, both apps on this machine. The letter runner is one Playwright test that walks every row in `data/letter-scenarios.csv`. While the DWP evidence check is disabled, the eight `BEN-NO` rows fail.
+Counts are the tests Playwright lists for that command, including the setup sign-in. Times are estimates from a local Chromium run with one worker, both apps on this machine. Each row in `data/letter-scenarios.csv` is its own Playwright test. While the DWP evidence check is disabled, the eight `BEN-NO` rows are skipped.
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 192 | about 36 minutes |
-| All browsers | `npm test` | Every spec on Chromium, Firefox, and WebKit | 574 | about 1 hour 50 minutes |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 248 | about 48 minutes |
+| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 415 | about 1 hour |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 4 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 187 | about 36 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 246 | about 48 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 4 | under 1 minute |
 | Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 7 | under 1 minute |
 | Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 26 | about 2 minutes |
-| Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, and a benefits full remission | 21 | about 2 minutes |
-| Letter templates | `npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium` | Paper and Online confirmation letters for the CSV scenarios, including refunds, part payment, incorrect evidence, and failed benefit checks | 2 tests, 45 rows | about 8 minutes |
+| Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, a benefits full remission, and a decision override | 23 | about 2 minutes |
+| Letter templates | `npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium` | Paper and Online confirmation letters for the CSV scenarios, including refunds, part payment, incorrect evidence, and failed benefit checks | 46 | about 8 minutes |
 | Online processing | `npx playwright test tests/staff/online/process-online-application.spec.ts --project=chromium` | **Look up**, empty fee, completion, processed and incomplete references, fee approval, refund details, and HMRC | 12 | about 2 minutes |
 | Evidence checks | `npx playwright test tests/staff/evidence-checks.spec.ts --project=chromium` | HMRC skip, evidence-request letter, accuracy, income results, refunds after evidence, and return from the queue | 14 | about 2 minutes |
 | Part payments | `npx playwright test tests/staff/part-payments.spec.ts --project=chromium` | Ready payment, payment not ready, show headings, accuracy Yes and No, and return from the queue | 8 | about 2 minutes |
-| Search and lists | `npx playwright test tests/staff/search-and-lists.spec.ts --project=chromium` | Search, processed and deleted details, delete, waiting lists, pagination, completed part payment, and failed-benefit reprocess | 13 | about 2 minutes |
+| Search and lists | `npx playwright test tests/staff/search-and-lists.spec.ts --project=chromium` | Search, processed and deleted details, delete, waiting lists, pagination, completed part payment, and failed-benefit reprocess | 15 | about 2 minutes |
 | Admin and reports | `npx playwright test tests/staff/admin-and-reports.spec.ts --project=chromium` | Profile, guides, feedback, letter templates, staff versus admin report access, finance reports, staff list, and banner pages | 8 | about 1 to 2 minutes |
-| Admin regression | `npx playwright test tests/staff/admin-regression.spec.ts --project=chromium` | Profile restrictions, password checks, feedback, invitation form, business entities, manager limits, and a role change | 8 | about 7 minutes |
+| Admin regression | `npx playwright test tests/staff/admin-regression.spec.ts --project=chromium` | Profile restrictions, password change, feedback, invitation form, deleted-user warning, remove, transfer, business entities, manager limits, and a role change | 14 | about 7 minutes |
 | Public application | `npx playwright test tests/public/online-application.spec.ts --project=chromium` | Checklist, refund validation, applicant, litigation friend, savings reject, refund skip, and confirmation or summary validation | 9 | about 1 minute |
 | Public regression | `npx playwright test tests/public/public-regression.spec.ts --project=chromium` | Home, cookies, help, question validation, married, savings extra, benefits, Home Office, legal representative, paper, probate, Welsh, static pages, and ET1 | 22 | about 2 minutes |
 | Public journeys | `npx playwright test tests/public/public-journeys.spec.ts --project=chromium` | Under-16, legal representative refund, over 66 savings, Home Office skip, summary, Change links, and confirmation | 19 | about 2 minutes |
-| Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, session, and a stopped staff app | 17 | about 2 minutes |
+| Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, and session | 16 | about 2 minutes |
+| Staff app down | `npx playwright test --project=staff-down --no-deps` | PUB-SUM-05, with the staff app stopped. The full suite runs this project last | 1 | about 2 minutes |
 | Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, and address | 17 | about 1 minute |
-| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, admin, and roles | 113 | about 28 minutes |
-| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, and validation | 80 | about 8 minutes |
+| Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, and terms | 5 | about 1 minute |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, admin, and roles | 165 | about 40 minutes |
+| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 85 | about 8 minutes |
 
 ## What the suite covers
 
@@ -363,6 +368,7 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - Application details shows the fee amount field. Fee search appears only when `freg_enabled` is on.
 - Savings between the limits for an applicant over 66 hides the amount field. Wages continues to the income amount.
 - Benefits **Yes** shows paper evidence when the DWP checker cannot confirm the claim. Paper evidence **Yes** gives a full remission.
+- A decision override grants help with fees and shows **Next steps** with no letter.
 
 ### Online processing (`tests/staff/online/process-online-application.spec.ts`)
 
@@ -402,7 +408,7 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - A processed application detail shows the name and outcome. A completed part payment shows the paid amount and income from evidence.
 - Delete requires a description, then removes the application. The deleted reference can be searched and opened.
 - Waiting for evidence and waiting for part-payment references can be searched.
-- A failed-benefit application can be reprocessed when paper evidence is accepted. If the DWP evidence check is disabled, the test asserts that processing without paper evidence is not working.
+- A failed-benefit application can be reprocessed when paper evidence is accepted, or with **No** so it stays not eligible. If the DWP evidence check is disabled, those tests skip with a reason.
 
 ### Admin and reports (`tests/staff/admin-and-reports.spec.ts`)
 
@@ -415,16 +421,18 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 - A staff user cannot open another profile or change their own role.
 - A staff user can change their name, then restore it. A `@gmail.com` address is rejected.
-- A blank new password is rejected. Another user's password page is refused.
+- A blank new password is rejected. Another user's password page is refused. A throwaway staff user can change their password and sign in with the new one.
 - A staff user can submit feedback and does not see **Feedback received**. An admin can read that list.
-- The invitation form is present. Local development has no Notify invitation template, so a complete invite raises a missing template id.
+- A complete invite is skipped when local Notify has no invitation template and the request raises a missing template id.
+- Inviting a previously deleted throwaway user shows **That user has previously been deleted**.
+- An admin can remove a throwaway staff member, and can transfer a throwaway staff member to another office.
 - An admin can add, update, and deactivate a business entity. The SOP code is unique for the run, and leftover Playwright entities are deactivated.
-- Saving the notification banner keeps the edit page available.
+- Saving a changed notification banner shows the new text on the home page, then the original message is restored.
 - A manager sees **View office** and **View staff**, cannot edit business entities, and cannot change their own role. An admin role change to Manager is visible after the staff user signs back in, then the role is restored to User.
 
 ### Letter templates (`tests/staff/paper/letter-templates.spec.ts`)
 
-One test reads `data/letter-scenarios.csv` and writes `results/letter-scenarios.csv`. The results file is not committed. A row that throws is marked **Fail** and the later rows still run. The test fails at the end if any row is **Fail**. A channel or representative the runner does not know is **Not run**. The flow columns on the row decide which pages the journey visits.
+Each row in `data/letter-scenarios.csv` is its own test. After every row, including a retry, the suite writes `results/letter-scenarios.csv`. The results file is not committed. A row that throws is marked **Fail**. A channel or representative the runner does not know is **Not run**. While the DWP evidence check is disabled, the eight `BEN-NO` rows are skipped and recorded as **Not run**. The flow columns on the row decide which pages the journey visits.
 
 **Pass** or **Fail** is the template regex match against the staff letter YAML. Placeholders in the template become gaps, and the most specific matching key is kept.
 
@@ -476,7 +484,7 @@ Covered, each as applicant and representative:
 | Failed benefit check, not a refund | `new_letters.reject.dwp_reject_no_benefits_html` | `new_letters.reject.dwp_reject_no_benefits_representation_html` |
 | Failed benefit check, refund | `new_letters.reject.dwp_reject_no_benefits_refund_html` | `new_letters.reject.dwp_reject_no_benefits_refund_representation_html` |
 
-The failed-benefit rows are `BEN-NO`, `BEN-NO-REP`, `BEN-NO-REF`, `BEN-NO-REF-REP`, and the Online counterparts. They need Benefits **Yes** and paper evidence **No**. While the DWP evidence check is disabled, that answer redirects home with “Processing benefit applications without paper evidence is not working at the moment”, so those rows **Fail** until the checker can finish a failed benefit decision.
+The failed-benefit rows are `BEN-NO`, `BEN-NO-REP`, `BEN-NO-REF`, `BEN-NO-REF-REP`, and the Online counterparts. They need Benefits **Yes** and paper evidence **No**. While the DWP evidence check is disabled, that answer redirects home with “Processing benefit applications without paper evidence is not working at the moment”, so those rows are skipped until the checker can finish a failed benefit decision.
 
 This template from `LetterTemplates.md` has no CSV row:
 
@@ -596,14 +604,18 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - Probate **Yes** rejects a missing name, a future date, and an invalid date. Claim **Yes** rejects a missing number and a number over 25 characters.
 - Date of birth rejects an under-15 date and an invalid date. A married applicant must enter the partner date of birth. Personal details reject a missing name and special characters. Address rejects a missing street, a missing postcode, and an invalid postcode.
 
+### Public accessibility (`tests/public/accessibility.spec.ts`)
+
+- axe scans of the home page, checklist, cookies page, technical help page, and terms and conditions fail on serious or critical violations.
+
 ## Not covered
 
 - Every summary **Change** link. The public journeys check National Insurance, savings, status, and benefits.
 - Completing a waiting part payment as a letter CSV row. The dedicated part-payment specs cover ready and not-ready processing.
 - The older part-payment letter used when UCD is off.
 - Failed-benefit letters while the DWP evidence check is disabled and paper evidence **No** cannot be processed.
-- Application complete with no letter: a decision override, or a full or part outcome with no refund.
-- A successful staff password change, inviting a previously deleted user, removing a staff member, transferring a staff member, and reprocessing a failed-benefit application with **No**.
+- Application complete with no letter for a full or part outcome with no refund. A decision override is covered in paper regression.
+- Reprocessing a failed-benefit application with **No** while the DWP evidence check is disabled. The test skips with a reason.
 - Income of £100 as a letter. The paper and online suites check that this outcome opens HMRC instead.
 
 ## Agents

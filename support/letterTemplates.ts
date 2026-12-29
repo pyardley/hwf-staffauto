@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-
-const DEFAULT_GUIDE = 'C:\\Users\\PaulYardley\\Projects\\HwF_Public\\LetterTemplates.md';
+import { letterTemplatesDoc, staffAppRoot } from './repoPaths';
 
 export type LetterTemplate = {
   key: string;
@@ -9,9 +8,9 @@ export type LetterTemplate = {
 };
 
 export function loadLetterTemplates(): LetterTemplate[] {
-  const guidePath = process.env.LETTER_TEMPLATES_DOC ?? DEFAULT_GUIDE;
+  const guidePath = letterTemplatesDoc();
   const guide = fs.readFileSync(guidePath, 'utf8');
-  const staffApp = process.env.STAFF_APP_ROOT ?? path.resolve(process.cwd(), '..', 'hwf-staffapp');
+  const staffApp = staffAppRoot();
   const yamlPaths = [...guide.matchAll(/`(config\/locales\/[^`]+\.ya?ml)`/g)].map((match) =>
     path.join(staffApp, match[1]),
   );

@@ -1,8 +1,17 @@
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
+import { staffAppRoot, suiteFile, toWslPath } from '../repoPaths';
 
 const execFileAsync = promisify(execFile);
-const startScript = '/mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-staffauto/support/public/start-staffapp.sh';
+
+function staffOrigin() {
+  return (process.env.BASE_URL ?? 'http://127.0.0.1:3001/').replace(/\/$/, '');
+}
+
+function staffPort() {
+  const url = new URL(`${staffOrigin()}/`);
+  return url.port || (url.protocol === 'https:' ? '443' : '80');
+}
 
 export async function stopStaffApp() {
   await execFileAsync('wsl.exe', [
@@ -10,7 +19,8 @@ export async function stopStaffApp() {
     'Ubuntu',
     '--',
     'bash',
-    '/mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-staffauto/support/public/stop-staffapp.sh',
+    suiteFile('support', 'public', 'stop-staffapp.sh'),
+    staffPort(),
   ]);
   await waitForStaff(false);
 }
@@ -18,20 +28,33 @@ export async function stopStaffApp() {
 export async function startStaffApp() {
   // Keep the WSL process attached to Puma. A short-lived wsl.exe command
   // tears down background jobs when that command exits.
-  const child = spawn('wsl.exe', ['-d', 'Ubuntu', '--', 'bash', startScript], {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
-  });
+  const child = spawn(
+    'wsl.exe',
+    [
+      '-d',
+      'Ubuntu',
+      '--',
+      'bash',
+      suiteFile('support', 'public', 'start-staffapp.sh'),
+      toWslPath(staffAppRoot()),
+      staffPort(),
+    ],
+    {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    },
+  );
   child.unref();
   await waitForStaff(true);
 }
 
 async function waitForStaff(up: boolean) {
   const deadline = Date.now() + 120_000;
+  const signInUrl = `${staffOrigin()}/users/sign_in`;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch('http://127.0.0.1:3001/users/sign_in');
+      const response = await fetch(signInUrl);
       if (up && response.ok) {
         return;
       }

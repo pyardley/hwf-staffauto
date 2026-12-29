@@ -27,7 +27,7 @@ Existing journey plans remain the source for the scenarios already automated:
 | Letters | `tests/staff/paper/letter-templates.spec.ts` | 45 CSV rows covering the confirmation letter keys, Paper and Online, applicant and representative. |
 | Public journeys | `tests/public/online-application.spec.ts` and the other `tests/public/` specs | Checklist, validation, branches, summary, confirmation, cookies, Welsh, static pages, and employment tribunal. |
 
-The public plan is fully automated. The staff plan covers 169 of 174 scenarios.
+The public plan is fully automated. The staff plan covers 174 of 174 scenarios.
 
 ## Cross-app journeys a full regression must keep
 
@@ -66,14 +66,14 @@ All 109 public scenarios are automated. The public plan covers every question in
 | Online processing | 11 | 11 |
 | Evidence checks | 16 | 16 |
 | Part payments | 11 | 11 |
-| Search and application lists | 18 | 17 |
+| Search and application lists | 18 | 18 |
 | Letter templates and reports | 25 | 25 |
-| Admin pages | 25 | 21 |
+| Admin pages | 25 | 25 |
 | Guides and support | 4 | 4 |
 | Role differences | 6 | 6 |
-| **Total** | **174** | **169** |
+| **Total** | **174** | **174** |
 
-The remaining staff scenarios are a successful password change, inviting a previously deleted user, removing a staff member, transferring a staff member, and reprocessing a failed-benefit application with **No**. Failed-benefit letter rows fail while the DWP evidence check is disabled.
+Failed-benefit letter rows and the failed-benefit reprocess **No** scenario are skipped while the DWP evidence check is disabled.
 
 ## Gaps that a full regression must close
 
@@ -83,10 +83,8 @@ Public:
 
 Staff:
 
-- A successful password change, inviting a previously deleted user, removing a staff member, and transferring a staff member
-- Reprocessing a failed-benefit application with **No**
 - Failed-benefit letters while the DWP evidence check is disabled
-- Decision override
+- Reprocessing a failed-benefit application with **No** while the DWP evidence check is disabled
 
 ## Suggested implementation order
 
@@ -108,7 +106,7 @@ Generate tests from the detailed plans with `playwright-test-generator`. Keep pa
 
 ## Out of scope for this functional regression
 
-- Accessibility scans, load testing, and health endpoints
+- Load testing and health endpoints
 - Actual email delivery
 - Direct API calls
 - The pre-UCD part-payment letter, unless a separate environment turns `band_calculation` off

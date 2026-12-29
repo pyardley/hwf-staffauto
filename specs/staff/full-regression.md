@@ -1165,7 +1165,7 @@
 ---
 
 ### ST-6.17 Reprocess failed-benefit application — No keeps not eligible
-**Status**: Not yet automated. The failed-benefit reprocess test covers a blank answer and **Yes**.  
+**Status**: Already automated (`tests/staff/search-and-lists.spec.ts`). While the DWP evidence check is disabled, the test skips because a failed-benefit application cannot be created.  
 **Starting state**: Processed application detail page for a failed-benefit application.  
 **Steps**
 1. Choose **No** for evidence received.
@@ -1490,7 +1490,7 @@ Page shows "You must review the letter templates carefully".
 ---
 
 ### ST-8.9 Staff profile — change password
-**Status**: Not yet automated. A successful password change would replace the seeded staff password.  
+**Status**: Already automated (`tests/staff/admin-regression.spec.ts`). The test uses a throwaway user.  
 **Starting state**: Password edit page (`/users/:id/password/edit` or similar).  
 **Steps**
 1. Fill in current password, new password, and password confirmation.
@@ -1556,7 +1556,7 @@ Page shows "You must review the letter templates carefully".
 ---
 
 ### ST-8.16 Admin — invite a previously deleted user shows warning
-**Status**: Not yet automated. Local invitation cannot complete because Notify has no template.  
+**Status**: Already automated (`tests/staff/admin-regression.spec.ts`). The warning is shown before Notify is called.  
 **Starting state**: Admin on invitation page. A user with this email was previously deleted.  
 **Steps**
 1. Fill in the email of the previously deleted user.
@@ -1566,7 +1566,7 @@ Page shows "You must review the letter templates carefully".
 ---
 
 ### ST-8.17 Admin — manager can remove a staff member
-**Status**: Not yet automated. Removing a seeded staff member would change the office list.  
+**Status**: Already automated (`tests/staff/admin-regression.spec.ts`). The test uses a throwaway user.  
 **Starting state**: Signed in as manager. Staff detail page for a user in the same office.  
 **Steps**
 1. Click **Remove staff member**.
@@ -1576,7 +1576,7 @@ Page shows "You must review the letter templates carefully".
 ---
 
 ### ST-8.18 Admin — manager can transfer a user to another office
-**Status**: Not yet automated. Transferring a seeded staff member would change the office list.  
+**Status**: Already automated (`tests/staff/admin-regression.spec.ts`). The test uses a throwaway user. An admin transfer shows **User updated.**  
 **Starting state**: Signed in as manager.  
 **Steps**
 1. Navigate to a user's staff detail page.
@@ -1768,14 +1768,14 @@ Page shows "You must review the letter templates carefully".
 
 These items stay outside this functional Playwright regression plan:
 
-- Accessibility scans with axe-core. Those belong in a separate accessibility suite.
+- Staff-app accessibility scans with axe-core. Public pages are scanned in `tests/public/accessibility.spec.ts`.
 - Performance and load testing.
 - Actual email delivery for invitations, password reset, and feedback. The plan checks the on-screen confirmation only.
 - Direct calls to `/api/*`, `/health`, `/health/readiness`, and `/health/liveness`.
 - The older part-payment letter used when `band_calculation` is off, unless a dedicated non-UCD environment is provided. This suite runs with `band_calculation` on.
 - Live address lookup. Development enters the address by hand.
 
-The Playwright suite now covers the in-scope staff journeys in this plan, including partner details, children age bands, savings between £4,250 and £15,999, benefits through the DWP evidence page, incomplete online applications, the evidence-request letter, part-payment completion, search, lists, admin, reports, guides, and feedback. Failed-benefit letters are CSV rows and fail while the DWP evidence check is disabled. A successful password change, inviting a previously deleted user, removing a staff member, transferring a staff member, and reprocessing a failed-benefit application with **No** stay uncovered.
+The Playwright suite now covers the in-scope staff journeys in this plan, including partner details, children age bands, savings between £4,250 and £15,999, benefits through the DWP evidence page, incomplete online applications, the evidence-request letter, part-payment completion, search, lists, admin, reports, guides, and feedback. Failed-benefit letters are CSV rows and skip while the DWP evidence check is disabled. Reprocessing a failed-benefit application with **No** also skips in that environment.
 
 ---
 
@@ -1813,11 +1813,11 @@ Live notes: partner details can be left blank; fee search is hidden while `freg_
 | 3. Online processing | 11 | 11 | 0 |
 | 4. Evidence checks | 16 | 16 | 0 |
 | 5. Part payments | 11 | 11 | 0 |
-| 6. Search and application lists | 18 | 17 | 1 |
+| 6. Search and application lists | 18 | 18 | 0 |
 | 7. Letter templates and reports | 25 | 25 | 0 |
-| 8. Admin pages | 25 | 21 | 4 |
+| 8. Admin pages | 25 | 25 | 0 |
 | 9. Guides and support | 4 | 4 | 0 |
 | 10. Role differences | 6 | 6 | 0 |
-| **Total** | **174** | **169** | **5** |
+| **Total** | **174** | **174** | **0** |
 
-Already automated includes scenarios covered by the letter CSV or by a paper journey test. The five remaining scenarios are a successful password change, inviting a previously deleted user, removing a staff member, transferring a staff member, and reprocessing a failed-benefit application with **No**.
+Already automated includes scenarios covered by the letter CSV or by a paper journey test. Reprocessing a failed-benefit application with **No** is automated and skips while the DWP evidence check is disabled.

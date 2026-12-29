@@ -2,5 +2,12 @@
 set -eu
 export PATH="$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH"
 eval "$(rbenv init - bash)"
-cd /mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-publicapp
-exec bundle exec rails runner /mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-staffauto/support/public/expire-public-session.rb "$1"
+public_root="${1:-}"
+runner="${2:-}"
+app_id="${3:-}"
+if [ -z "$public_root" ] || [ -z "$runner" ] || [ -z "$app_id" ]; then
+  echo "Usage: expire-public-session.sh PUBLIC_APP_ROOT RUNNER APP_ID" >&2
+  exit 1
+fi
+cd "$public_root"
+exec bundle exec rails runner "$runner" "$app_id"

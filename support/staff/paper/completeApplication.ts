@@ -1,6 +1,5 @@
 import { Page } from '@playwright/test';
 import { ConfirmationPage } from '@pages/staff/paper/ConfirmationPage';
-import { DeclarationPage } from '@pages/staff/paper/DeclarationPage';
 import { EvidenceCheckPage } from '@pages/staff/EvidenceCheckPage';
 import { SummaryPage } from '@pages/staff/paper/SummaryPage';
 import { reachDeclaration, reachSummary, signAsApplicant } from './steps';

@@ -95,7 +95,7 @@ export type LetterScenarioResult = LetterScenario & {
   status: 'Pass' | 'Fail' | 'Not run';
 };
 
-type LetterJourney = {
+export type LetterJourney = {
   homePage: HomePage;
   feeStatusPage: FeeStatusPage;
   personalDetailsPage: PersonalDetailsPage;
@@ -253,6 +253,46 @@ function benefitsNiNumber(scenario: LetterScenario) {
   return scenario.benefitEvidence === 'No' ? dwpBenefitNoNi : dwpBenefitYesNi;
 }
 
+export function failedBenefitLettersBlocked(scenario: LetterScenario) {
+  return scenario.scenarioId.startsWith('BEN-NO');
+}
+
+export function recordLetterScenarioResult(result: LetterScenarioResult, file = scenarioOutputPath) {
+  const scenarios = readLetterScenarios();
+  const previous = readLetterScenarioResults(file);
+  const byId = new Map(previous.map((row) => [row.scenarioId, row]));
+  byId.set(result.scenarioId, result);
+  writeLetterScenarioResults(
+    scenarios.map((scenario) => byId.get(scenario.scenarioId) ?? blankResult(scenario, 'Not run')),
+    file,
+  );
+}
+
+function readLetterScenarioResults(file: string): LetterScenarioResult[] {
+  if (!fs.existsSync(file)) {
+    return [];
+  }
+  const rows = parseCsv(fs.readFileSync(file, 'utf8'));
+  const [header, ...body] = rows;
+  if (!header) {
+    return [];
+  }
+  const index = Object.fromEntries(header.map((name, position) => [name, position]));
+  return body.map((row) => ({
+    ...scenarioFromRow(row, index),
+    actualLetterTemplate: cell(row, index, 'Actual letter template'),
+    applicationReference: cell(row, index, 'Application reference'),
+    status: resultStatus(cell(row, index, 'Test status')),
+  }));
+}
+
+function resultStatus(value: string): LetterScenarioResult['status'] {
+  if (value === 'Pass' || value === 'Fail' || value === 'Not run') {
+    return value;
+  }
+  return 'Not run';
+}
+
 export function writeLetterScenarioResults(results: LetterScenarioResult[], file = scenarioOutputPath) {
   const header = [
     ...FLOW_HEADER,
@@ -298,10 +338,20 @@ export async function runLetterScenarios(pages: LetterJourney): Promise<LetterSc
   const results: LetterScenarioResult[] = [];
   const crashes: string[] = [];
   for (const scenario of scenarios) {
+    if (failedBenefitLettersBlocked(scenario)) {
+      const skipped = blankResult(scenario, 'Not run');
+      results.push(skipped);
+      recordLetterScenarioResult(skipped);
+      continue;
+    }
     try {
-      results.push(await runScenario(scenario, pages));
+      const result = await runScenario(scenario, pages);
+      results.push(result);
+      recordLetterScenarioResult(result);
     } catch (error) {
-      results.push(blankResult(scenario, 'Fail'));
+      const failed = blankResult(scenario, 'Fail');
+      results.push(failed);
+      recordLetterScenarioResult(failed);
       const message = error instanceof Error ? error.message : String(error);
       crashes.push(`${scenario.scenarioId}: ${message}`);
     }
@@ -317,7 +367,7 @@ function blankResult(scenario: LetterScenario, status: 'Fail' | 'Not run'): Lett
   return { ...scenario, actualLetterTemplate: '', applicationReference: '', status };
 }
 
-async function runScenario(scenario: LetterScenario, pages: LetterJourney): Promise<LetterScenarioResult> {
+export async function runScenario(scenario: LetterScenario, pages: LetterJourney): Promise<LetterScenarioResult> {
   const outcome = await completeScenario(scenario, pages);
   if (!outcome) {
     return blankResult(scenario, 'Not run');

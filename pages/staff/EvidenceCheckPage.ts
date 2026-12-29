@@ -11,12 +11,7 @@ export class EvidenceCheckPage extends BasePage {
   // A part outcome is sent for an income check before the letter. The dump for
   // this journey used paper evidence, so an HMRC check is switched to paper.
   async confirmPaperIncome(income: string) {
-    await this.page.waitForURL(/\/evidence(?:_checks)?\/\d+/, { timeout: 30_000 });
-    if (this.page.url().includes('/hmrc/new')) {
-      await this.page.getByText('Do not select this application for HMRC income checking').click();
-      await this.page.locator('details').getByRole('button', { name: 'Next' }).click();
-      await this.page.waitForURL(/\/evidence_checks\/\d+(?:\/|$)/, { timeout: 30_000 });
-    }
+    await this.skipHmrcIfNeeded();
     const evidenceId = this.page.url().match(/\/evidence(?:_checks)?\/(\d+)/)?.[1];
     if (!evidenceId) {
       throw new Error(`No evidence check id in ${this.page.url()}`);
@@ -32,12 +27,7 @@ export class EvidenceCheckPage extends BasePage {
   }
 
   async openAccuracy() {
-    await this.page.waitForURL(/\/evidence(?:_checks)?\/\d+/, { timeout: 30_000 });
-    if (this.page.url().includes('/hmrc/new')) {
-      await this.page.getByText('Do not select this application for HMRC income checking').click();
-      await this.page.locator('details').getByRole('button', { name: 'Next' }).click();
-      await this.page.waitForURL(/\/evidence_checks\/\d+(?:\/|$)/, { timeout: 30_000 });
-    }
+    await this.skipHmrcIfNeeded();
     const evidenceId = this.page.url().match(/\/evidence(?:_checks)?\/(\d+)/)?.[1];
     if (!evidenceId) {
       throw new Error(`No evidence check id in ${this.page.url()}`);

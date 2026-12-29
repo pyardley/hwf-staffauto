@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Page } from '@playwright/test';
+import { publicAppRoot, suiteFile, toWslPath } from '../repoPaths';
 
 const execFileAsync = promisify(execFile);
 
@@ -15,7 +16,9 @@ export async function expirePublicSession(page: Page) {
     'Ubuntu',
     '--',
     'bash',
-    '/mnt/c/Users/PaulYardley/Projects/HMCTS_PET/HwF/hwf-staffauto/support/public/expire-public-session.sh',
+    suiteFile('support', 'public', 'expire-public-session.sh'),
+    toWslPath(publicAppRoot()),
+    suiteFile('support', 'public', 'expire-public-session.rb'),
     appId,
   ]);
 }
