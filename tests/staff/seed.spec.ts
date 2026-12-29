@@ -1,6 +1,15 @@
 import { test, expect } from '@fixtures/fixtures';
 
-test('unauthenticated visit redirects to sign in', { tag: ['@smoke'] }, async ({ browser }) => {
+/**
+ * ST-1.1 — Anonymous visit redirects to sign-in
+ * Plan: specs/staff/full-regression.md
+ * Status: Already automated (`tests/staff/seed.spec.ts`)
+ * Starting state: Browser not signed in.
+ * Steps
+ * 1. Navigate to `http://127.0.0.1:3001/`.
+ * Expected: Browser redirects to `/users/sign_in`. Heading is Sign in.
+ */
+test('ST-1.1 unauthenticated visit redirects to sign in', { tag: ['@smoke'] }, async ({ browser }) => {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
     baseURL: process.env.BASE_URL,

@@ -22,7 +22,30 @@ import { SummaryPage } from '@pages/staff/paper/SummaryPage';
 test.describe('Evidence checks', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
 
-  test('A full income remission opens HMRC, and skipping it opens waiting for evidence', async ({
+  /**
+   * ST-4.2 — Evidence show — Start now goes to accuracy page
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence show page.
+   * Steps
+   * 1. Click Start now.
+   * Expected: Page shows Is the evidence ready to process?.
+   *
+   * ST-4.16 — HMRC income checking page renders with reference in heading
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-application.spec.ts`)
+   * Starting state: A completed income-remission application has been created.
+   * Steps
+   * 1. After completing a full income remission application, observe the page.
+   * Expected: URL is `/evidence_checks/:id/hmrc/new`. Heading contains the staff reference (e.g. `PA26-000001 – For HMRC income checking`).
+   *
+   * ST-7.19 — Letter template CSV runner — evidence-request letter (waiting_for_evidence state)
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Application is in `waiting_for_evidence` state.
+   * Expected: Evidence show page renders the evidence-request letter using `new_letters.new_letters.processed_application` keys (header, income sections, footer).
+   */
+  test('ST-4.2 A full income remission opens HMRC, and skipping it opens waiting for evidence', async ({
     page,
     homePage,
     feeStatusPage,
@@ -62,7 +85,16 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByRole('link', { name: 'Start now' })).toBeVisible();
   });
 
-  test('Evidence accuracy blank submit stays on the page', async ({
+  /**
+   * ST-4.3 — Evidence accuracy — blank submit re-renders the page
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence accuracy page (`/evidence_checks/:id/accuracy`).
+   * Steps
+   * 1. Press Next without selecting Yes or No.
+   * Expected: Page re-renders with Is the evidence ready to process?.
+   */
+  test('ST-4.3 Evidence accuracy blank submit stays on the page', async ({
     page,
     homePage,
     feeStatusPage,
@@ -98,7 +130,34 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText('You need to say whether the evidence can be processed')).toBeVisible();
   });
 
-  test('Correct evidence and matching income completes processing', async ({
+  /**
+   * ST-4.7 — Evidence income entry continues to result page
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence income page.
+   * Steps
+   * 1. Enter `500` as total monthly income from evidence.
+   * 2. Press Next.
+   * Expected: URL is the evidence result page. A result block is shown with the outcome callout.
+   *
+   * ST-4.9 — Evidence result — Part outcome
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence result page, outcome is part with amount £45.40.
+   * Steps
+   * 1. Confirm the callout text.
+   * 2. Press Next.
+   * Expected: Callout says "The applicant must pay £45.40 towards the fee". Next goes to Check details.
+   *
+   * ST-4.11 — Evidence Check details — Complete processing opens confirmation
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence summary page (Check details), full or part outcome.
+   * Steps
+   * 1. Press Complete processing.
+   * Expected: URL is `/evidence_checks/:id/confirmation` (or the application confirmation page). Page shows the final outcome.
+   */
+  test('ST-4.7 Correct evidence and matching income completes processing', async ({
     page,
     homePage,
     feeStatusPage,
@@ -134,7 +193,26 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(confirmationPage.letter()).toBeVisible();
   });
 
-  test('Incorrect evidence returns the application', async ({
+  /**
+   * ST-4.5 — Evidence accuracy — No goes to rejection reason page
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence accuracy page.
+   * Steps
+   * 1. Choose No.
+   * 2. Press Next.
+   * Expected: Page asks for the reason for rejection. Checkboxes include "Requested sources not provided" and "Wrong type provided".
+   *
+   * ST-4.6 — Evidence rejection reason continues to Check details
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence rejection reason page.
+   * Steps
+   * 1. Check one or more reasons (e.g. "Requested sources not provided").
+   * 2. Press Next.
+   * Expected: URL is the evidence summary (Check details). Page shows the reasons selected and outcome Not eligible for help with fees. A Change link for each step is present.
+   */
+  test('ST-4.5 Incorrect evidence returns the application', async ({
     page,
     homePage,
     feeStatusPage,
@@ -169,7 +247,25 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(evidenceCheckPage.returnLetter()).toBeVisible();
   });
 
-  test('Evidence show page displays the required headings', async ({
+  /**
+   * ST-4.1 — Evidence show page displays all required headings
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: An application is in `waiting_for_evidence` state; navigate to its evidence record.
+   * Steps
+   * 1. Navigate to `/evidence_checks/:id` (via the Waiting for evidence queue or the Search result).
+   * Expected: Page shows headings: Waiting for evidence, Process evidence, Processing summary, Personal details, Application details, Result. A Start now link is present.
+   *
+   * ST-4.14 — Evidence banner shown when evidence check data present but state is still waiting
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence show page for a post-UCD application where the evidence check has outcome `part` but state is still `waiting_for_evidence`.
+   * Steps
+   * 1. Navigate to the evidence show page.
+   * Expected: "Evidence of income needs to be checked" banner is shown. Part payment banner is not shown.
+   *
+   */
+  test('ST-4.1 Evidence show page displays the required headings', async ({
     page,
     homePage,
     feeStatusPage,
@@ -209,7 +305,17 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText('Evidence of income needs to be checked')).toBeVisible();
   });
 
-  test('Evidence accuracy Yes opens the income page', async ({
+  /**
+   * ST-4.4 — Evidence accuracy — Yes goes to income page
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence accuracy page.
+   * Steps
+   * 1. Choose Yes (evidence is ready).
+   * 2. Press Next.
+   * Expected: URL is the evidence income page. Heading shows Total monthly income from evidence.
+   */
+  test('ST-4.4 Evidence accuracy Yes opens the income page', async ({
     page,
     homePage,
     feeStatusPage,
@@ -246,7 +352,26 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByLabel('Total monthly income from evidence')).toBeVisible();
   });
 
-  test('Evidence accuracy No opens the rejection reason page', async ({
+  /**
+   * ST-4.5 — Evidence accuracy — No goes to rejection reason page
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence accuracy page.
+   * Steps
+   * 1. Choose No.
+   * 2. Press Next.
+   * Expected: Page asks for the reason for rejection. Checkboxes include "Requested sources not provided" and "Wrong type provided".
+   *
+   * ST-4.6 — Evidence rejection reason continues to Check details
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence rejection reason page.
+   * Steps
+   * 1. Check one or more reasons (e.g. "Requested sources not provided").
+   * 2. Press Next.
+   * Expected: URL is the evidence summary (Check details). Page shows the reasons selected and outcome Not eligible for help with fees. A Change link for each step is present.
+   */
+  test('ST-4.5 Evidence accuracy No opens the rejection reason page', async ({
     page,
     homePage,
     feeStatusPage,
@@ -286,7 +411,35 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText(/Not eligible for help with fees/)).toBeVisible();
   });
 
-  test('Evidence income result pages show none, part, and full outcomes', async ({
+  /**
+   * ST-4.8 — Evidence result — None outcome
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence result page, outcome is none.
+   * Steps
+   * 1. Confirm the outcome callout is shown.
+   * 2. Press Next.
+   * Expected: Callout says ✗ Not eligible for help with fees. Next goes to Check details.
+   *
+   * ST-4.9 — Evidence result — Part outcome
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence result page, outcome is part with amount £45.40.
+   * Steps
+   * 1. Confirm the callout text.
+   * 2. Press Next.
+   * Expected: Callout says "The applicant must pay £45.40 towards the fee". Next goes to Check details.
+   *
+   * ST-4.10 — Evidence result — Full outcome
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence result page, outcome is full.
+   * Steps
+   * 1. Confirm the callout text.
+   * 2. Press Next.
+   * Expected: Callout says Eligible for help with fees. Next goes to Check details.
+   */
+  test('ST-4.8 Evidence income result pages show none, part, and full outcomes', async ({
     page,
     homePage,
     feeStatusPage,
@@ -328,7 +481,17 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Application complete');
   });
 
-  test('A high evidence income shows not eligible', async ({
+  /**
+   * ST-4.8 — Evidence result — None outcome
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence result page, outcome is none.
+   * Steps
+   * 1. Confirm the outcome callout is shown.
+   * 2. Press Next.
+   * Expected: Callout says ✗ Not eligible for help with fees. Next goes to Check details.
+   */
+  test('ST-4.8 A high evidence income shows not eligible', async ({
     page,
     homePage,
     feeStatusPage,
@@ -365,7 +528,17 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText(/Not eligible for help with fees/)).toBeVisible();
   });
 
-  test('A low evidence income shows eligible', async ({
+  /**
+   * ST-4.10 — Evidence result — Full outcome
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence result page, outcome is full.
+   * Steps
+   * 1. Confirm the callout text.
+   * 2. Press Next.
+   * Expected: Callout says Eligible for help with fees. Next goes to Check details.
+   */
+  test('ST-4.10 A low evidence income shows eligible', async ({
     page,
     homePage,
     feeStatusPage,
@@ -402,7 +575,17 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText(/Eligible for help with fees/)).toBeVisible();
   });
 
-  test('A refund that stays full after evidence shows the refund amount', async ({
+  /**
+   * ST-4.13 — Full refund that stays full after evidence shows full refund
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence income page for a refund application (fee £455) where lower income (£1,000) gives full remission.
+   * Steps
+   * 1. Enter income `1000`.
+   * 2. Press Next → Next → Complete processing.
+   * Expected: All pages show "The amount to be refunded should be £455". No "Eligible for help with fees" callout.
+   */
+  test('ST-4.13 A refund that stays full after evidence shows the refund amount', async ({
     page,
     homePage,
     feeStatusPage,
@@ -442,7 +625,17 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText(/The amount to be refunded should be £100/)).toBeVisible();
   });
 
-  test('A refund that becomes a part refund after evidence shows the refund amount', async ({
+  /**
+   * ST-4.12 — Full refund that becomes a part refund after evidence shows correct amount
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Evidence income page for a refund application (fee £455) where higher income (£1,500) gives a part remission.
+   * Steps
+   * 1. Enter income `1500`.
+   * 2. Press Next (result) → Next (Check details) → Complete processing.
+   * Expected: Income result page shows "The amount to be refunded should be £415". Check details and confirmation both show the refund amount, not "The applicant must pay".
+   */
+  test('ST-4.12 A refund that becomes a part refund after evidence shows the refund amount', async ({
     page,
     homePage,
     feeStatusPage,
@@ -480,7 +673,19 @@ test.describe('Evidence checks', { tag: '@e2e' }, () => {
     await expect(page.getByText('The applicant must pay')).toHaveCount(0);
   });
 
-  test('Return application from the evidence queue', async ({
+  /**
+   * ST-4.15 — Return application from evidence queue
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/evidence-checks.spec.ts`)
+   * Starting state: Waiting for evidence page, an application is listed.
+   * Steps
+   * 1. Click the application reference.
+   * 2. Click Return application.
+   * 3. Choose a reason (e.g. "Citizen not proceeding").
+   * 4. Press Next.
+   * Expected: Page shows Processing complete. Clicking Back to start returns to the home page. The application no longer appears in the evidence queue.
+   */
+  test('ST-4.15 Return application from the evidence queue', async ({
     page,
     homePage,
     feeStatusPage,

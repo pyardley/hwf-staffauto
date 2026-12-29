@@ -14,7 +14,35 @@ import { alexTaylor, litigationFriend, samPartner } from '@support/testData';
 test.describe('Public application journeys', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
 
-  test('A litigation friend for an under-16 applicant skips National Insurance', async ({
+  /**
+   * PUB-HP-08 — Litigation friend, under 16 — skips NI, savings next
+   * Plan: specs/public/full-regression.md
+   * Starting state: Home page.
+   *
+   * Steps:
+   * 1–4. Start now, checklist, fee (No), form_name (I don't have a form).
+   * 5. applying_on_behalf — Yes.
+   * 6. legal_representative — Litigation friend.
+   * 7. legal_representative_detail — Enter name and address.
+   * 8. over_16 — No, press Continue.
+   *
+   * Expected:
+   * - After selecting No to over 16, the URL contains `/questions/savings_and_investment`
+   *   (national_insurance and home_office questions are skipped).
+   *
+   * PUB-BR-08 — Applying on behalf, under 16 → skips NI, goes to savings
+   * Plan: specs/public/full-regression.md
+   * Steps:
+   * 1. fee (No), form_name, applying_on_behalf (Yes).
+   * 2. legal_representative — Select Litigation friend (or Legal representative).
+   * 3. legal_representative_detail — Fill in all mandatory fields.
+   * 4. over_16 — Select No, press Continue.
+   *
+   * Expected:
+   * - URL contains `/questions/savings_and_investment`
+   *   (national_insurance and home_office questions are skipped for under-16 applicants).
+   */
+  test('PUB-HP-08 A litigation friend for an under-16 applicant skips National Insurance', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -27,7 +55,37 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage).toHaveURL(/\/questions\/savings_and_investment/);
   });
 
-  test('A legal representative refund still asks paper or online', async ({
+  /**
+   * PUB-HP-09 — Legal representative refund — still shows apply type
+   * Plan: specs/public/full-regression.md
+   * Starting state: Home page.
+   *
+   * Steps:
+   * 1. fee — Yes (refund), enter a date within 3 months.
+   * 2. form_name — enter a valid form number.
+   * 3. applying_on_behalf — Yes.
+   * 4. legal_representative — Legal representative.
+   * 5. legal_representative_detail — fill in fields.
+   * 6. over_16 — Yes.
+   * 7–17. Continue national_insurance, marital_status (Single), savings, benefits (No), dependent (No),
+   *    income_kind, income, probate (No), claim (No), dob, personal_detail, address.
+   * 18. *(Apply type question IS shown for representatives.)*
+   *    Select Online service, press Continue.
+   * 19. On the summary, select I am the legal representative, press Submit application and continue.
+   *
+   * Expected:
+   * - After address, the URL contains `/questions/apply_type` (apply type is NOT skipped for representatives).
+   * - Confirmation heading contains a `HWF-` reference.
+   *
+   * PUB-BR-11 — Representative refund — apply_type is NOT skipped
+   * Plan: specs/public/full-regression.md
+   * > See PUB-HP-09 for full steps.
+   *
+   * Expected:
+   * - After address the URL contains `/questions/apply_type`
+   *   (the email and apply_type skip only applies to non-representative refund paths from the email step).
+   */
+  test('PUB-HP-09 A legal representative refund still asks paper or online', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -42,7 +100,36 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     expect(await referenceFromConfirmation(publicConfirmationPage)).toMatch(/^HWF(?:-[A-Z0-9]{3})+$/);
   });
 
-  test('Savings between the limits and over 66 skips the amount', async ({
+  /**
+   * PUB-HP-10 — Savings between £4,250 and £15,999, over 66 → skips amount → HWF reference
+   * Plan: specs/public/full-regression.md
+   * Starting state: Home page.
+   *
+   * Steps:
+   * 1–6. As PUB-HP-01 through marital_status (Single).
+   * 7. How much do you have in savings and investments? — Select Between £4,250 and £15,999,
+   *    press Continue.
+   * 8. Are you 66 years old or over? — Select Yes, press Continue.
+   * 9–19. Continue benefits (No), dependent (No), income_kind, income, probate (No), claim (No), dob
+   *    (using an age over 66), personal_detail, address, email, apply_type (Online service), summary
+   *    (I am the applicant).
+   *
+   * Expected:
+   * - After selecting Yes to over 66 on the savings-extra page, no amount field is shown.
+   * - Next URL contains `/questions/benefit`.
+   * - Confirmation heading contains a `HWF-` reference.
+   *
+   * PUB-BR-12 — Savings extra: over 66 selected → no amount input shown
+   * Plan: specs/public/full-regression.md
+   * Steps:
+   * 1. Reach savings_and_investment_extra (via savings → Between £4,250 and £15,999).
+   * 2. Select Yes (over 66), press Continue.
+   *
+   * Expected:
+   * - No amount text field is shown.
+   * - URL contains `/questions/benefit`.
+   */
+  test('PUB-HP-10 Savings between the limits and over 66 skips the amount', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -62,7 +149,22 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     expect(await referenceFromConfirmation(publicConfirmationPage)).toMatch(/^HWF(?:-[A-Z0-9]{3})+$/);
   });
 
-  test('A Home Office number continues to marital status and later skips benefits', async ({
+  /**
+   * PUB-BR-01 — No NI → Home Office → continues to marital status
+   * Plan: specs/public/full-regression.md
+   * Starting state: Home page.
+   *
+   * Steps:
+   * 1. fee (No), form_name (I don't have a form), applying_on_behalf (No).
+   * 2. national_insurance — Select No, press Continue.
+   * 3. home_office — Enter a valid home office number; press Continue.
+   *
+   * Expected:
+   * - URL contains `/questions/marital_status`.
+   * - After savings, a Home Office number skips the benefits question on the live app and continues
+   *   to `/questions/dependent`.
+   */
+  test('PUB-BR-01 A Home Office number continues to marital status and later skips benefits', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -78,7 +180,17 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage).toHaveURL(/\/questions\/dependent/);
   });
 
-  test('Single skips the partner National Insurance question', async ({
+  /**
+   * PUB-BR-04 — Single → partner NI question skipped
+   * Plan: specs/public/full-regression.md
+   * Steps:
+   * 1. fee (No), form_name, applying_on_behalf (No), national_insurance (Yes, `JL806367D`).
+   * 2. marital_status — Select Single, press Continue.
+   *
+   * Expected:
+   * - URL contains `/questions/savings_and_investment` (partner NI question skipped).
+   */
+  test('PUB-BR-04 Single skips the partner National Insurance question', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -89,7 +201,17 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage).toHaveURL(/\/questions\/savings_and_investment/);
   });
 
-  test('Savings under £4,250 skips the extra savings question', async ({
+  /**
+   * PUB-BR-06 — Savings less than £4,250 → savings extra skipped
+   * Plan: specs/public/full-regression.md
+   * Steps:
+   * 1. Reach savings_and_investment.
+   * 2. Select Less than £4,250, press Continue.
+   *
+   * Expected:
+   * - URL contains `/questions/benefit` (savings extra skipped).
+   */
+  test('PUB-BR-06 Savings under £4,250 skips the extra savings question', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -100,7 +222,18 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage).toHaveURL(/\/questions\/benefit/);
   });
 
-  test('Applying on behalf No skips the representative questions', async ({
+  /**
+   * PUB-BR-09 — Applying on behalf (No) → representative questions skipped
+   * Plan: specs/public/full-regression.md
+   * Steps:
+   * 1. fee (No), form_name.
+   * 2. applying_on_behalf — Select No, press Continue.
+   *
+   * Expected:
+   * - URL contains `/questions/national_insurance`
+   *   (legal_representative, legal_representative_detail, and over_16 are all skipped).
+   */
+  test('PUB-BR-09 Applying on behalf No skips the representative questions', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -111,7 +244,20 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage).toHaveURL(/\/questions\/national_insurance/);
   });
 
-  test('Apply type offers Paper and Online service', async ({
+  /**
+   * PUB-ET-01 — Apply type shows Employment tribunal as an option
+   * Plan: specs/public/full-regression.md
+   * Starting state: Apply type question (reached at the end of a standard non-refund non-representative journey).
+   *
+   * Steps:
+   * 1. Complete the journey as PUB-HP-01 through the email step (step 17).
+   * 2. Examine the apply_type page.
+   *
+   * Expected:
+   * - The live apply_type page offers Paper and Online service.
+   * - An `ET1` form still uses the default case-number question and issues a reference.
+   */
+  test('PUB-ET-01 Apply type offers Paper and Online service', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -126,7 +272,23 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByRole('radio', { name: /Employment tribunal/i })).toHaveCount(0);
   });
 
-  test('The summary lists the single-applicant answers and Change links', async ({
+  /**
+   * PUB-SUM-01 — Single-applicant summary shows all fields with Change links
+   * Plan: specs/public/full-regression.md
+   * Starting state: Complete the journey as PUB-HP-01 up to and including apply_type.
+   *
+   * Steps:
+   * 1. On the summary page, examine the table.
+   *
+   * Expected:
+   * - The summary table includes rows for: Form name or number, Fee paid, National Insurance number, Status,
+   *   Savings and investments, Benefits, Children, Total income, Income type, Probate case, Claim number,
+   *   Date of birth, Full name, Address, Email.
+   * - Each row has a Change link.
+   * - The income value is formatted as £5,000 and the period shown is Last calendar month.
+   * - Apply type (Online service) is shown.
+   */
+  test('PUB-SUM-01 The summary lists the single-applicant answers and Change links', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -155,7 +317,19 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByRole('link', { name: /Change/ })).not.toHaveCount(0);
   });
 
-  test('A married summary shows the partner details', async ({
+  /**
+   * PUB-SUM-02 — Married-applicant summary shows partner fields
+   * Plan: specs/public/full-regression.md
+   * Starting state: Complete PUB-HP-05 up to the summary page.
+   *
+   * Steps:
+   * 1. Examine the summary table.
+   *
+   * Expected:
+   * - Partner's date of birth and partner's full name rows are present.
+   * - Status shows Married or living with someone and sharing an income.
+   */
+  test('PUB-SUM-02 A married summary shows the partner details', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -167,7 +341,20 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByText(`${samPartner.firstName} ${samPartner.lastName}`)).toBeVisible();
   });
 
-  test('A representative summary shows the representative details', async ({
+  /**
+   * PUB-SUM-03 — Representative summary shows representative details
+   * Plan: specs/public/full-regression.md
+   * Starting state: Complete PUB-HP-06 up to the summary page.
+   *
+   * Steps:
+   * 1. Examine the summary table.
+   *
+   * Expected:
+   * - Rows for Applying on behalf of someone else (Yes), Legal representative or litigation friend,
+   *   representative's full name, and representative's address are present.
+   * - Applicant over 16 row is present.
+   */
+  test('PUB-SUM-03 A representative summary shows the representative details', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -180,7 +367,22 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByText(`${litigationFriend.firstName} ${litigationFriend.lastName}`)).toBeVisible();
   });
 
-  test('Changing National Insurance updates the summary', async ({
+  /**
+   * PUB-SUM-04 — Change link navigates to correct question and returns to summary
+   * Plan: specs/public/full-regression.md
+   * Starting state: Summary page as in PUB-SUM-01.
+   *
+   * Steps:
+   * 1. Click Change next to National Insurance number.
+   * 2. The national_insurance question page is shown.
+   * 3. Enter a different valid NI number; press Continue.
+   * 4. Continue through subsequent questions back to the summary.
+   *
+   * Expected:
+   * - After submitting the change, the summary reflects the new NI number.
+   * - All other summary fields are unchanged.
+   */
+  test('PUB-SUM-04 Changing National Insurance updates the summary', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -198,7 +400,20 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByText('JL806367D')).toBeVisible();
   });
 
-  test('Changing marital status to Married asks for the partner National Insurance number', async ({
+  /**
+   * PUB-CHG-02 — Change marital status to Married inserts partner NI question
+   * Plan: specs/public/full-regression.md
+   * Starting state: Summary (PUB-HP-01 completed, single applicant).
+   *
+   * Steps:
+   * 1. Click Change next to Status.
+   * 2. Select Married or living with someone and sharing an income; press Continue.
+   *
+   * Expected:
+   * - partner_national_insurance question is shown.
+   * - After completing partner NI and subsequent questions, the summary includes partner fields.
+   */
+  test('PUB-CHG-02 Changing marital status to Married asks for the partner National Insurance number', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -212,7 +427,21 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage).toHaveURL(/\/questions\/partner_national_insurance/);
   });
 
-  test('Changing benefits to Yes removes the income answers', async ({
+  /**
+   * PUB-CHG-03 — Change No to Yes on benefits removes income entries from summary
+   * Plan: specs/public/full-regression.md
+   * Starting state: Summary (PUB-HP-01 completed with No to benefits).
+   *
+   * Steps:
+   * 1. Click Change next to Benefits.
+   * 2. Select Yes; press Continue.
+   * 3. Navigate back to the summary.
+   *
+   * Expected:
+   * - Income section is removed from the summary (or replaced with benefit information).
+   * - The benefit answer shows Receiving eligible benefits.
+   */
+  test('PUB-CHG-03 Changing benefits to Yes removes the income answers', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -228,7 +457,23 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByText('£5,000')).toHaveCount(0);
   });
 
-  test('Online confirmation shows the next-step instructions', async ({
+  /**
+   * PUB-CON-01 — Online confirmation: instructions visible
+   * Plan: specs/public/full-regression.md
+   * Starting state: Confirmation page from PUB-HP-01.
+   *
+   * Steps:
+   * 1. Examine the confirmation page.
+   *
+   * Expected:
+   * - Heading contains Your Help with Fees reference number is (`h1`).
+   * - Reference matches `HWF-XXX-XXX`.
+   * - Instruction text tells the citizen to add the reference to their court/tribunal application.
+   * - Save or print this page link/text is visible.
+   * - Finish button is visible.
+   * - Checkbox to confirm the reference will be added is visible.
+   */
+  test('PUB-CON-01 Online confirmation shows the next-step instructions', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -247,7 +492,21 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.locator('.govuk-checkboxes__input')).toBeVisible();
   });
 
-  test('Paper confirmation shows the paper instructions', async ({
+  /**
+   * PUB-CON-02 — Paper confirmation: instructions visible
+   * Plan: specs/public/full-regression.md
+   * Starting state: Confirmation page from PUB-HP-03 (paper service).
+   *
+   * Steps:
+   * 1. Examine the confirmation page.
+   *
+   * Expected:
+   * - Heading contains a `HWF-` reference.
+   * - Instructions for paper submission are visible.
+   * - Finish button is visible.
+   * - Checkbox to confirm the reference is included is visible.
+   */
+  test('PUB-CON-02 Paper confirmation shows the paper instructions', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -265,7 +524,19 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByRole('button', { name: 'Finish application' })).toBeVisible();
   });
 
-  test('Refund confirmation shows the refund instructions', async ({
+  /**
+   * PUB-CON-03 — Refund confirmation: instructions visible
+   * Plan: specs/public/full-regression.md
+   * Starting state: Confirmation page from PUB-HP-04.
+   *
+   * Steps:
+   * 1. Examine the confirmation page.
+   *
+   * Expected:
+   * - Heading contains a `HWF-` reference.
+   * - Refund-specific instructions are visible.
+   */
+  test('PUB-CON-03 Refund confirmation shows the refund instructions', async ({
     publicHomePage,
     checklistPage,
     questionPage,
@@ -280,7 +551,19 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await expect(publicPage.getByText(/refund/i).first()).toBeVisible();
   });
 
-  test('Finish with the confirmation checkbox opens the survey', async ({
+  /**
+   * PUB-CON-04 — Online confirmation: Finish with checkbox ticked → survey redirect
+   * Plan: specs/public/full-regression.md
+   * Starting state: Confirmation page from PUB-HP-01.
+   *
+   * Steps:
+   * 1. Tick the confirmation checkbox.
+   * 2. Press Finish.
+   *
+   * Expected:
+   * - The citizen is redirected to the survey page (or the done-page URL configured in `settings.yml`).
+   */
+  test('PUB-CON-04 Finish with the confirmation checkbox opens the survey', async ({
     publicHomePage,
     checklistPage,
     questionPage,

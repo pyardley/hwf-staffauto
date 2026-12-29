@@ -27,7 +27,7 @@
 
 ## 1. Smoke and Authentication
 
-### 1.1 Anonymous visit redirects to sign-in
+### ST-1.1 Anonymous visit redirects to sign-in
 **Status**: Already automated (`tests/staff/seed.spec.ts`)  
 **Starting state**: Browser not signed in.  
 **Steps**
@@ -36,7 +36,7 @@
 
 ---
 
-### 1.2 Sign in with valid staff credentials lands on the home page
+### ST-1.2 Sign in with valid staff credentials lands on the home page
 **Status**: Already automated (`tests/staff/sign-in.spec.ts`)  
 **Starting state**: Sign-in page at `/users/sign_in`.  
 **Steps**
@@ -47,7 +47,7 @@
 
 ---
 
-### 1.3 Sign in with wrong password shows an error
+### ST-1.3 Sign in with wrong password shows an error
 **Status**: Already automated (`tests/staff/sign-in-regression.spec.ts`)  
 **Starting state**: Sign-in page at `/users/sign_in`.  
 **Steps**
@@ -58,7 +58,7 @@
 
 ---
 
-### 1.4 Sign in with blank fields shows an error
+### ST-1.4 Sign in with blank fields shows an error
 **Status**: Already automated (`tests/staff/sign-in-regression.spec.ts`)  
 **Starting state**: Sign-in page at `/users/sign_in`.  
 **Steps**
@@ -68,7 +68,7 @@
 
 ---
 
-### 1.5 Sign out returns to sign-in
+### ST-1.5 Sign out returns to sign-in
 **Status**: Already automated (`tests/staff/sign-in-regression.spec.ts`)  
 **Starting state**: Signed in as staff user, home page.  
 **Steps**
@@ -77,7 +77,7 @@
 
 ---
 
-### 1.6 Home page shows DWP and HMRC checker banners
+### ST-1.6 Home page shows DWP and HMRC checker banners
 **Status**: Already automated (`tests/staff/sign-in-regression.spec.ts`)  
 **Starting state**: Signed in as staff user, home page.  
 **Steps**
@@ -86,7 +86,7 @@
 
 ---
 
-### 1.7 Home page shows all three main sections
+### ST-1.7 Home page shows all three main sections
 **Status**: Already automated (`tests/staff/sign-in-regression.spec.ts`)  
 **Starting state**: Signed in as staff user, home page.  
 **Steps**
@@ -95,7 +95,7 @@
 
 ---
 
-### 1.8 Password reset request sends a reset link
+### ST-1.8 Password reset request sends a reset link
 **Status**: Already automated (`tests/staff/sign-in-regression.spec.ts`). The live button is **Get new password**.  
 **Starting state**: Sign-in page.  
 **Steps**
@@ -110,7 +110,7 @@
 
 > `band_calculation` is on. **Start now** opens **Date received and fee status** at `/applications/:id/fee_status`. A date received on or after 27 October 2023 uses the `q4_23` calculation scheme.
 
-### 2.1 Start now opens Date received and fee status
+### ST-2.1 Start now opens Date received and fee status
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Signed in as staff user, home page.  
 **Steps**
@@ -119,7 +119,7 @@
 
 ---
 
-### 2.2 Fee status rejects an empty form
+### ST-2.2 Fee status rejects an empty form
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Date received and fee status page.  
 **Steps**
@@ -128,7 +128,7 @@
 
 ---
 
-### 2.3 Fee status with No continues to Personal details
+### ST-2.3 Fee status with No continues to Personal details
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Date received and fee status page.  
 **Steps**
@@ -139,7 +139,7 @@
 
 ---
 
-### 2.4 Fee status with Yes shows the date paid field
+### ST-2.4 Fee status with Yes shows the date paid field
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Date received and fee status page.  
 **Steps**
@@ -149,7 +149,7 @@
 
 ---
 
-### 2.5 Refund paid within 3 months continues to Personal details
+### ST-2.5 Refund paid within 3 months continues to Personal details
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Date received and fee status page, **Yes** selected for fee already paid.  
 **Steps**
@@ -161,7 +161,7 @@
 
 ---
 
-### 2.6 Refund paid more than 3 months ago shows Delivery Manager discretion
+### ST-2.6 Refund paid more than 3 months ago shows Delivery Manager discretion
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Date received and fee status page.  
 **Steps**
@@ -173,7 +173,7 @@
 
 ---
 
-### 2.7 Discretion Yes requires a manager name and reason
+### ST-2.7 Discretion Yes requires a manager name and reason
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Fee status page with discretion question visible (fee paid more than 3 months ago).  
 **Steps**
@@ -184,7 +184,7 @@
 
 ---
 
-### 2.8 Personal details rejects an empty form
+### ST-2.8 Personal details rejects an empty form
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -193,7 +193,7 @@
 
 ---
 
-### 2.9 Last name must be at least two characters
+### ST-2.9 Last name must be at least two characters
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -204,7 +204,7 @@
 
 ---
 
-### 2.10 Applicant must be 16 or older
+### ST-2.10 Applicant must be 16 or older
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -215,7 +215,7 @@
 
 ---
 
-### 2.11 Home Office reference format is validated
+### ST-2.11 Home Office reference format is validated
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -227,7 +227,7 @@
 
 ---
 
-### 2.12 Blank Home Office reference is allowed
+### ST-2.12 Blank Home Office reference is allowed
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -239,7 +239,7 @@
 
 ---
 
-### 2.13 Single applicant goes directly to Application details
+### ST-2.13 Single applicant goes directly to Application details
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -250,7 +250,7 @@
 
 ---
 
-### 2.14 Married applicant goes to Partner details first
+### ST-2.14 Married applicant goes to Partner details first
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Personal details page.  
 **Steps**
@@ -261,7 +261,7 @@
 
 ---
 
-### 2.15 Partner details page collects partner National Insurance, date of birth, and name
+### ST-2.15 Partner details page collects partner National Insurance, date of birth, and name
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Partner details page (`/applications/:id/partner_informations`).  
 **Steps**
@@ -271,7 +271,7 @@
 
 ---
 
-### 2.16 Partner details page rejects blank submission
+### ST-2.16 Partner details page rejects blank submission
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`). Live partner fields are not required, so a blank submit continues to **Application details**.  
 **Starting state**: Partner details page.  
 **Steps**
@@ -280,7 +280,7 @@
 
 ---
 
-### 2.17 Application details rejects an empty form
+### ST-2.17 Application details rejects an empty form
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Application details page (arrived via single applicant).  
 **Steps**
@@ -289,7 +289,7 @@
 
 ---
 
-### 2.18 Probate section stays hidden until ticked
+### ST-2.18 Probate section stays hidden until ticked
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Application details page.  
 **Steps**
@@ -301,7 +301,7 @@
 
 ---
 
-### 2.19 Emergency case reveals reason field
+### ST-2.19 Emergency case reveals reason field
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Application details page.  
 **Steps**
@@ -310,7 +310,7 @@
 
 ---
 
-### 2.20 Fee under £10,000.01 continues to Savings and investments
+### ST-2.20 Fee under £10,000.01 continues to Savings and investments
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Application details page.  
 **Steps**
@@ -320,7 +320,7 @@
 
 ---
 
-### 2.21 Fee at or above £10,000.01 asks for manager approval before savings
+### ST-2.21 Fee at or above £10,000.01 asks for manager approval before savings
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Application details page.  
 **Steps**
@@ -330,7 +330,7 @@
 
 ---
 
-### 2.22 Fee search field is present on Application details
+### ST-2.22 Fee search field is present on Application details
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`). Fee search is hidden unless `freg_enabled` is on, so the live page is checked for the fee amount field.  
 **Starting state**: Application details page (after personal details with a valid NI number).  
 **Steps**
@@ -339,7 +339,7 @@
 
 ---
 
-### 2.23 Savings question is required
+### ST-2.23 Savings question is required
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Savings and investments page.  
 **Steps**
@@ -348,7 +348,7 @@
 
 ---
 
-### 2.24 Savings under £4,250 continues to Benefits
+### ST-2.24 Savings under £4,250 continues to Benefits
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Savings and investments page.  
 **Steps**
@@ -358,7 +358,7 @@
 
 ---
 
-### 2.25 Savings of £16,000 or more skips to Declaration
+### ST-2.25 Savings of £16,000 or more skips to Declaration
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Savings and investments page.  
 **Steps**
@@ -368,7 +368,7 @@
 
 ---
 
-### 2.26 Savings Between £4,250 and £15,999 (single, under 66) asks for exact amount
+### ST-2.26 Savings Between £4,250 and £15,999 (single, under 66) asks for exact amount
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Savings and investments page, single applicant under 66.  
 **Steps**
@@ -378,7 +378,7 @@
 
 ---
 
-### 2.27 Savings Between £4,250 and £15,999 (over 66) goes to max-threshold question
+### ST-2.27 Savings Between £4,250 and £15,999 (over 66) goes to max-threshold question
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Savings and investments page, applicant over 66.  
 **Steps**
@@ -388,7 +388,7 @@
 
 ---
 
-### 2.28 Benefits No continues to Children
+### ST-2.28 Benefits No continues to Children
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Benefits page.  
 **Steps**
@@ -398,7 +398,7 @@
 
 ---
 
-### 2.29 Children page — Yes reveals age-band fields
+### ST-2.29 Children page — Yes reveals age-band fields
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Children page.  
 **Steps**
@@ -407,7 +407,7 @@
 
 ---
 
-### 2.30 Children page rejects blank submission
+### ST-2.30 Children page rejects blank submission
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Children page.  
 **Steps**
@@ -416,7 +416,7 @@
 
 ---
 
-### 2.31 Benefits Yes runs DWP check and skips Children
+### ST-2.31 Benefits Yes runs DWP check and skips Children
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`, `tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Benefits page, applicant has a valid National Insurance number.  
 **Steps**
@@ -426,7 +426,7 @@
 
 ---
 
-### 2.32 Benefits Yes with DWP offline shows paper-evidence override
+### ST-2.32 Benefits Yes with DWP offline shows paper-evidence override
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Benefits page, DWP checker offline.  
 **Steps**
@@ -436,7 +436,7 @@
 
 ---
 
-### 2.33 Benefits Yes — paper evidence Yes gives full remission
+### ST-2.33 Benefits Yes — paper evidence Yes gives full remission
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Paper-evidence override page.  
 **Steps**
@@ -446,7 +446,7 @@
 
 ---
 
-### 2.34 Benefits Yes — paper evidence No gives not eligible
+### ST-2.34 Benefits Yes — paper evidence No gives not eligible
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`). While the DWP evidence check is disabled, paper evidence **No** redirects home.  
 **Starting state**: Paper-evidence override page.  
 **Steps**
@@ -456,7 +456,7 @@
 
 ---
 
-### 2.35 Income kind page — selecting wages continues to Income amount
+### ST-2.35 Income kind page — selecting wages continues to Income amount
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Type of income page (`/applications/:id/income_kind_applicants`), arrived after Children.  
 **Steps**
@@ -466,7 +466,7 @@
 
 ---
 
-### 2.36 Income page rejects blank submission
+### ST-2.36 Income page rejects blank submission
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Income page.  
 **Steps**
@@ -475,7 +475,7 @@
 
 ---
 
-### 2.37 Income amount continues to Declaration
+### ST-2.37 Income amount continues to Declaration
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Income page.  
 **Steps**
@@ -486,7 +486,7 @@
 
 ---
 
-### 2.38 Declaration requires who signed — blank stays on page
+### ST-2.38 Declaration requires who signed — blank stays on page
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Declaration page.  
 **Steps**
@@ -495,7 +495,7 @@
 
 ---
 
-### 2.39 Declaration signed by Applicant goes to Check details
+### ST-2.39 Declaration signed by Applicant goes to Check details
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Declaration page.  
 **Steps**
@@ -505,7 +505,7 @@
 
 ---
 
-### 2.40 Declaration signed by Litigation friend inserts Representative details
+### ST-2.40 Declaration signed by Litigation friend inserts Representative details
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Declaration page.  
 **Steps**
@@ -515,17 +515,17 @@
 
 ---
 
-### 2.41 Declaration signed by Legal representative inserts Representative details
+### ST-2.41 Declaration signed by Legal representative inserts Representative details
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Declaration page.  
 **Steps**
 1. Choose **Legal representative**.
 2. Press **Next**.  
-**Expected**: Same flow as 2.40 — representative details page appears before Check details.
+**Expected**: Same flow as ST-2.40 — representative details page appears before Check details.
 
 ---
 
-### 2.42 Check details — Change links return to earlier page
+### ST-2.42 Check details — Change links return to earlier page
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Check details page.  
 **Steps**
@@ -535,7 +535,7 @@
 
 ---
 
-### 2.43 Completing an income application opens HMRC evidence checking
+### ST-2.43 Completing an income application opens HMRC evidence checking
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Check details page, full income remission application.  
 **Steps**
@@ -544,7 +544,7 @@
 
 ---
 
-### 2.44 Completing a benefits full-remission application shows Eligible
+### ST-2.44 Completing a benefits full-remission application shows Eligible
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Check details page, benefits application with DWP passing.  
 **Steps**
@@ -553,7 +553,7 @@
 
 ---
 
-### 2.45 Completing a savings-failed application shows Not eligible (savings)
+### ST-2.45 Completing a savings-failed application shows Not eligible (savings)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `SAV-16000`)  
 **Starting state**: Check details page, savings of £16,000 or more.  
 **Steps**
@@ -562,7 +562,7 @@
 
 ---
 
-### 2.46 Completing an income-failed application shows Not eligible (income reject letter)
+### ST-2.46 Completing an income-failed application shows Not eligible (income reject letter)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `INC-5000`)  
 **Starting state**: Check details page, income above threshold (e.g. £5,000).  
 **Steps**
@@ -571,7 +571,7 @@
 
 ---
 
-### 2.47 Part-remission application shows amount to pay
+### ST-2.47 Part-remission application shows amount to pay
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `INC-1700`)  
 **Starting state**: Check details page, income giving a part remission (e.g. £1,700 with fee £628).  
 **Steps**
@@ -580,7 +580,7 @@
 
 ---
 
-### 2.48 Full-refund application shows refund amount
+### ST-2.48 Full-refund application shows refund amount
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `INC-1000-REF`)  
 **Starting state**: Check details page, refund with income under threshold (e.g. £1,000, fee £628).  
 **Steps**
@@ -589,7 +589,7 @@
 
 ---
 
-### 2.49 Confirmation page next-steps for full remission (no letter, no refund)
+### ST-2.49 Confirmation page next-steps for full remission (no letter, no refund)
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Check details page, full remission (not a refund, income well under threshold e.g. £100 — will go to HMRC).  
 **Steps**
@@ -598,7 +598,7 @@
 
 ---
 
-### 2.50 Married applicant partner income kinds are collected
+### ST-2.50 Married applicant partner income kinds are collected
 **Status**: Already automated (`tests/staff/paper/paper-regression.spec.ts`)  
 **Starting state**: Income kind page, married applicant.  
 **Steps**
@@ -612,7 +612,7 @@
 
 ## 3. Online Processing
 
-### 3.1 Blank Look up stays on home page
+### ST-3.1 Blank Look up stays on home page
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Home page, signed in.  
 **Steps**
@@ -622,7 +622,7 @@
 
 ---
 
-### 3.2 Unknown reference stays on home page
+### ST-3.2 Unknown reference stays on home page
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Home page, signed in.  
 **Steps**
@@ -632,7 +632,7 @@
 
 ---
 
-### 3.3 Look up rewrites reference format
+### ST-3.3 Look up rewrites reference format
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Home page, signed in. A valid submitted online application exists with reference `HWF-MPA-XQE`.  
 **Steps**
@@ -642,7 +642,7 @@
 
 ---
 
-### 3.4 Valid online reference opens Application details
+### ST-3.4 Valid online reference opens Application details
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Home page. A valid online application has been submitted from the public app.  
 **Steps**
@@ -652,7 +652,7 @@
 
 ---
 
-### 3.5 Application details rejects blank fee
+### ST-3.5 Application details rejects blank fee
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Online application details page.  
 **Steps**
@@ -662,7 +662,7 @@
 
 ---
 
-### 3.6 Complete processing opens digital confirmation
+### ST-3.6 Complete processing opens digital confirmation
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Online application details page.  
 **Steps**
@@ -673,7 +673,7 @@
 
 ---
 
-### 3.7 Completed reference cannot be processed again
+### ST-3.7 Completed reference cannot be processed again
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Home page, with a reference that has already been processed.  
 **Steps**
@@ -683,7 +683,7 @@
 
 ---
 
-### 3.8 Online application with fee at approval threshold asks for manager
+### ST-3.8 Online application with fee at approval threshold asks for manager
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Online application details page.  
 **Steps**
@@ -695,7 +695,7 @@
 
 ---
 
-### 3.9 Incomplete online application cannot be processed
+### ST-3.9 Incomplete online application cannot be processed
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Home page. A reference exists for an incomplete online application (benefits No but no income figure).  
 **Steps**
@@ -705,7 +705,7 @@
 
 ---
 
-### 3.10 Online refund adds case number and date fee paid to Application details
+### ST-3.10 Online refund adds case number and date fee paid to Application details
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Online application details page for a refund application.  
 **Steps**
@@ -717,7 +717,7 @@
 
 ---
 
-### 3.11 Online income full remission goes to HMRC
+### ST-3.11 Online income full remission goes to HMRC
 **Status**: Already automated (`tests/staff/online/process-online-application.spec.ts`)  
 **Starting state**: Online application details page for an application with income at or below the threshold (e.g. £100/month).  
 **Steps**
@@ -731,7 +731,7 @@
 
 ## 4. Evidence Checks
 
-### 4.1 Evidence show page displays all required headings
+### ST-4.1 Evidence show page displays all required headings
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: An application is in `waiting_for_evidence` state; navigate to its evidence record.  
 **Steps**
@@ -740,7 +740,7 @@
 
 ---
 
-### 4.2 Evidence show — Start now goes to accuracy page
+### ST-4.2 Evidence show — Start now goes to accuracy page
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence show page.  
 **Steps**
@@ -749,7 +749,7 @@
 
 ---
 
-### 4.3 Evidence accuracy — blank submit re-renders the page
+### ST-4.3 Evidence accuracy — blank submit re-renders the page
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence accuracy page (`/evidence_checks/:id/accuracy`).  
 **Steps**
@@ -758,7 +758,7 @@
 
 ---
 
-### 4.4 Evidence accuracy — Yes goes to income page
+### ST-4.4 Evidence accuracy — Yes goes to income page
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence accuracy page.  
 **Steps**
@@ -768,7 +768,7 @@
 
 ---
 
-### 4.5 Evidence accuracy — No goes to rejection reason page
+### ST-4.5 Evidence accuracy — No goes to rejection reason page
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence accuracy page.  
 **Steps**
@@ -778,7 +778,7 @@
 
 ---
 
-### 4.6 Evidence rejection reason continues to Check details
+### ST-4.6 Evidence rejection reason continues to Check details
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence rejection reason page.  
 **Steps**
@@ -788,7 +788,7 @@
 
 ---
 
-### 4.7 Evidence income entry continues to result page
+### ST-4.7 Evidence income entry continues to result page
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence income page.  
 **Steps**
@@ -798,7 +798,7 @@
 
 ---
 
-### 4.8 Evidence result — None outcome
+### ST-4.8 Evidence result — None outcome
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence result page, outcome is **none**.  
 **Steps**
@@ -808,7 +808,7 @@
 
 ---
 
-### 4.9 Evidence result — Part outcome
+### ST-4.9 Evidence result — Part outcome
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence result page, outcome is **part** with amount £45.40.  
 **Steps**
@@ -818,7 +818,7 @@
 
 ---
 
-### 4.10 Evidence result — Full outcome
+### ST-4.10 Evidence result — Full outcome
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence result page, outcome is **full**.  
 **Steps**
@@ -828,7 +828,7 @@
 
 ---
 
-### 4.11 Evidence Check details — Complete processing opens confirmation
+### ST-4.11 Evidence Check details — Complete processing opens confirmation
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence summary page (Check details), full or part outcome.  
 **Steps**
@@ -837,7 +837,7 @@
 
 ---
 
-### 4.12 Full refund that becomes a part refund after evidence shows correct amount
+### ST-4.12 Full refund that becomes a part refund after evidence shows correct amount
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence income page for a refund application (fee £455) where higher income (£1,500) gives a part remission.  
 **Steps**
@@ -847,7 +847,7 @@
 
 ---
 
-### 4.13 Full refund that stays full after evidence shows full refund
+### ST-4.13 Full refund that stays full after evidence shows full refund
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence income page for a refund application (fee £455) where lower income (£1,000) gives full remission.  
 **Steps**
@@ -857,7 +857,7 @@
 
 ---
 
-### 4.14 Evidence banner shown when evidence check data present but state is still waiting
+### ST-4.14 Evidence banner shown when evidence check data present but state is still waiting
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Evidence show page for a post-UCD application where the evidence check has outcome `part` but state is still `waiting_for_evidence`.  
 **Steps**
@@ -866,7 +866,7 @@
 
 ---
 
-### 4.15 Return application from evidence queue
+### ST-4.15 Return application from evidence queue
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Waiting for evidence page, an application is listed.  
 **Steps**
@@ -878,7 +878,7 @@
 
 ---
 
-### 4.16 HMRC income checking page renders with reference in heading
+### ST-4.16 HMRC income checking page renders with reference in heading
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: A completed income-remission application has been created.  
 **Steps**
@@ -891,7 +891,7 @@
 
 ## 5. Part Payments
 
-### 5.1 Waiting for part-payment page lists applications
+### ST-5.1 Waiting for part-payment page lists applications
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Signed in. At least one application is in `waiting_for_part_payment` state with a part payment record.  
 **Steps**
@@ -900,7 +900,7 @@
 
 ---
 
-### 5.2 Part payment show page displays all required headings
+### ST-5.2 Part payment show page displays all required headings
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Waiting for part-payment page.  
 **Steps**
@@ -909,7 +909,7 @@
 
 ---
 
-### 5.3 Part payment accuracy — blank submit stays on page
+### ST-5.3 Part payment accuracy — blank submit stays on page
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Part payment accuracy page (`/part_payments/:id/accuracy`), accessed via **Start now** on the show page.  
 **Steps**
@@ -918,7 +918,7 @@
 
 ---
 
-### 5.4 Part payment accuracy — Yes goes to Check details with Passed
+### ST-5.4 Part payment accuracy — Yes goes to Check details with Passed
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Part payment accuracy page.  
 **Steps**
@@ -928,7 +928,7 @@
 
 ---
 
-### 5.5 Part payment Check details — Complete processing shows Processing complete
+### ST-5.5 Part payment Check details — Complete processing shows Processing complete
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Part payment Check details page, outcome is Passed.  
 **Steps**
@@ -937,7 +937,7 @@
 
 ---
 
-### 5.6 Part payment accuracy — No requires a reason
+### ST-5.6 Part payment accuracy — No requires a reason
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Part payment accuracy page.  
 **Steps**
@@ -948,7 +948,7 @@
 
 ---
 
-### 5.7 Part payment accuracy — No with reason shows Failed on Check details
+### ST-5.7 Part payment accuracy — No with reason shows Failed on Check details
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`). Live Check details shows **Ready to process** `no` and **Reasons**, not **Failed**.  
 **Starting state**: Part payment accuracy page.  
 **Steps**
@@ -959,7 +959,7 @@
 
 ---
 
-### 5.8 Part payment Check details — Complete processing for Failed shows rejection message
+### ST-5.8 Part payment Check details — Complete processing for Failed shows rejection message
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Part payment Check details page, outcome is Failed.  
 **Steps**
@@ -968,7 +968,7 @@
 
 ---
 
-### 5.9 Return application from part-payment queue
+### ST-5.9 Return application from part-payment queue
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Waiting for part-payment page.  
 **Steps**
@@ -978,7 +978,7 @@
 
 ---
 
-### 5.10 Waiting for part-payment dashboard lists applications
+### ST-5.10 Waiting for part-payment dashboard lists applications
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Signed in. Applications are in `waiting_for_part_payment` state.  
 **Steps**
@@ -988,7 +988,7 @@
 
 ---
 
-### 5.11 Part payment banner shown when part-payment data present but still waiting
+### ST-5.11 Part payment banner shown when part-payment data present but still waiting
 **Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
 **Starting state**: Evidence show page for a post-UCD application where state is `waiting_for_part_payment` and a part payment has been created.  
 **Steps**
@@ -1001,7 +1001,7 @@
 
 ## 6. Search and Application Lists
 
-### 6.1 Search — blank query shows error
+### ST-6.1 Search — blank query shows error
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page, signed in.  
 **Steps**
@@ -1011,7 +1011,7 @@
 
 ---
 
-### 6.2 Search — unknown reference shows no results
+### ST-6.2 Search — unknown reference shows no results
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page, signed in.  
 **Steps**
@@ -1021,7 +1021,7 @@
 
 ---
 
-### 6.3 Search — processed application reference returns result
+### ST-6.3 Search — processed application reference returns result
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page. A processed application exists with a known reference.  
 **Steps**
@@ -1031,7 +1031,7 @@
 
 ---
 
-### 6.4 Search — deleted application reference returns result
+### ST-6.4 Search — deleted application reference returns result
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page. A deleted application exists with a known reference.  
 **Steps**
@@ -1041,7 +1041,7 @@
 
 ---
 
-### 6.5 Search — waiting-for-evidence application returns result
+### ST-6.5 Search — waiting-for-evidence application returns result
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page. An application is in `waiting_for_evidence` state.  
 **Steps**
@@ -1051,7 +1051,7 @@
 
 ---
 
-### 6.6 Search — waiting-for-part-payment application returns result
+### ST-6.6 Search — waiting-for-part-payment application returns result
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page. An application is in `waiting_for_part_payment` state.  
 **Steps**
@@ -1061,7 +1061,7 @@
 
 ---
 
-### 6.7 Processed applications list — pagination and ordering
+### ST-6.7 Processed applications list — pagination and ordering
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Signed in. Multiple processed applications exist for the user's office.  
 **Steps**
@@ -1076,7 +1076,7 @@
 
 ---
 
-### 6.8 Processed application detail shows full name and outcome
+### ST-6.8 Processed application detail shows full name and outcome
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Processed applications list.  
 **Steps**
@@ -1085,7 +1085,7 @@
 
 ---
 
-### 6.9 Processed application detail shows part-payment amount
+### ST-6.9 Processed application detail shows part-payment amount
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Processed applications list, a part-remission application with a completed part payment.  
 **Steps**
@@ -1094,7 +1094,7 @@
 
 ---
 
-### 6.10 Processed application detail — income from evidence check is shown
+### ST-6.10 Processed application detail — income from evidence check is shown
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Processed application detail page, application had an evidence check.  
 **Steps**
@@ -1103,7 +1103,7 @@
 
 ---
 
-### 6.11 Delete processed application — with reason removes from list
+### ST-6.11 Delete processed application — with reason removes from list
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Processed application detail page.  
 **Steps**
@@ -1113,7 +1113,7 @@
 
 ---
 
-### 6.12 Delete processed application — reason required
+### ST-6.12 Delete processed application — reason required
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Processed application detail page.  
 **Steps**
@@ -1123,7 +1123,7 @@
 
 ---
 
-### 6.13 Deleted applications list — pagination and ordering
+### ST-6.13 Deleted applications list — pagination and ordering
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page sidebar. Multiple deleted applications exist.  
 **Steps**
@@ -1134,7 +1134,7 @@
 
 ---
 
-### 6.14 Deleted application detail shows deletion metadata
+### ST-6.14 Deleted application detail shows deletion metadata
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Deleted applications list.  
 **Steps**
@@ -1143,7 +1143,7 @@
 
 ---
 
-### 6.15 Waiting for evidence queue lists correct applications
+### ST-6.15 Waiting for evidence queue lists correct applications
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`)  
 **Starting state**: Home page. At least two applications are `waiting_for_evidence`.  
 **Steps**
@@ -1152,7 +1152,7 @@
 
 ---
 
-### 6.16 Reprocess failed-benefit application from processed view
+### ST-6.16 Reprocess failed-benefit application from processed view
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`). While the DWP evidence check is disabled, the test asserts the blocked home message.  
 **Starting state**: Processed application detail page for a failed-benefit application.  
 **Steps**
@@ -1164,7 +1164,7 @@
 
 ---
 
-### 6.17 Reprocess failed-benefit application — No keeps not eligible
+### ST-6.17 Reprocess failed-benefit application — No keeps not eligible
 **Status**: Not yet automated. The failed-benefit reprocess test covers a blank answer and **Yes**.  
 **Starting state**: Processed application detail page for a failed-benefit application.  
 **Steps**
@@ -1174,7 +1174,7 @@
 
 ---
 
-### 6.18 Reprocess — answer required
+### ST-6.18 Reprocess — answer required
 **Status**: Already automated (`tests/staff/search-and-lists.spec.ts`). While the DWP evidence check is disabled, the test asserts the blocked home message.  
 **Starting state**: Processed application detail page for a failed-benefit application.  
 **Steps**
@@ -1187,7 +1187,7 @@
 
 ## 7. Letter Templates and Reports
 
-### 7.1 Navigation includes all letter template links
+### ST-7.1 Navigation includes all letter template links
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as any role, home page.  
 **Steps**
@@ -1196,7 +1196,7 @@
 
 ---
 
-### 7.2 New scheme letter templates page renders all benefit-not-received letters
+### ST-7.2 New scheme letter templates page renders all benefit-not-received letters
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in. Navigate to `/new_letter_templates`.  
 **Steps**
@@ -1211,7 +1211,7 @@ No "(while DWP checker down)" suffix appears.
 
 ---
 
-### 7.3 New scheme — applicant letter says "we cannot find a DWP record of you receiving"
+### ST-7.3 New scheme — applicant letter says "we cannot find a DWP record of you receiving"
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: New scheme letter templates page.  
 **Steps**
@@ -1220,7 +1220,7 @@ No "(while DWP checker down)" suffix appears.
 
 ---
 
-### 7.4 New scheme — representative letter says "we cannot find a DWP record of the applicant receiving"
+### ST-7.4 New scheme — representative letter says "we cannot find a DWP record of the applicant receiving"
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: New scheme letter templates page.  
 **Steps**
@@ -1229,7 +1229,7 @@ No "(while DWP checker down)" suffix appears.
 
 ---
 
-### 7.5 New scheme — full refund representative letter uses "applicant's refund"
+### ST-7.5 New scheme — full refund representative letter uses "applicant's refund"
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: New scheme letter templates page.  
 **Steps**
@@ -1238,7 +1238,7 @@ No "(while DWP checker down)" suffix appears.
 
 ---
 
-### 7.6 Appeals letter templates page renders all eight headings
+### ST-7.6 Appeals letter templates page renders all eight headings
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in. Navigate to `/appeals_letter_templates`.  
 **Steps**
@@ -1256,7 +1256,7 @@ Page also shows "You must review the letter templates carefully".
 
 ---
 
-### 7.7 LCEP letter templates page renders all five headings
+### ST-7.7 LCEP letter templates page renders all five headings
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in. Navigate to `/lcep_letter_templates`.  
 **Steps**
@@ -1271,7 +1271,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.8 Letter template CSV runner — savings reject (applicant)
+### ST-7.8 Letter template CSV runner — savings reject (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — scenario `SAV-16000`)  
 **Starting state**: Letter runner test, paper channel.  
 **Steps** *(executed by the letter runner)*  
@@ -1280,75 +1280,75 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.9 Letter template CSV runner — savings reject (representative)
+### ST-7.9 Letter template CSV runner — savings reject (representative)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — scenario `SAV-16000-REP`)  
 **Starting state**: Letter runner test, paper channel.  
 **Expected**: Template `new_letters.reject.reject_over_savings_html`. Result **Pass**.
 
 ---
 
-### 7.10 Letter template CSV runner — income reject (applicant)
+### ST-7.10 Letter template CSV runner — income reject (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — scenario `INC-5000`)  
 **Expected**: Template `new_letters.reject.reject_over_income_no_rep_html`.
 
 ---
 
-### 7.11 Letter template CSV runner — income reject refund (applicant)
+### ST-7.11 Letter template CSV runner — income reject refund (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts`)  
 **Expected**: Template `new_letters.refund.not_eligible_non_rep_html`.
 
 ---
 
-### 7.12 Letter template CSV runner — part payment (applicant)
+### ST-7.12 Letter template CSV runner — part payment (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts`)  
 **Expected**: Template `new_letters.part-payment.send_part_payment_non_rep_html`.
 
 ---
 
-### 7.13 Letter template CSV runner — full refund (applicant)
+### ST-7.13 Letter template CSV runner — full refund (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts`)  
 **Expected**: Template `new_letters.refund.full_html`.
 
 ---
 
-### 7.14 Letter template CSV runner — evidence incorrect (applicant)
+### ST-7.14 Letter template CSV runner — evidence incorrect (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts`)  
 **Expected**: Template `new_letters.evidence.evidence_incorrect_non_rep_html`.
 
 ---
 
-### 7.15 Letter template CSV runner — failed benefit check, not a refund (applicant)
+### ST-7.15 Letter template CSV runner — failed benefit check, not a refund (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `BEN-NO`). While the DWP evidence check is disabled, this row fails.  
 **Expected**: Template `new_letters.reject.dwp_reject_no_benefits_html`.
 
 ---
 
-### 7.16 Letter template CSV runner — failed benefit check, refund (applicant)
+### ST-7.16 Letter template CSV runner — failed benefit check, refund (applicant)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `BEN-NO-REF`). While the DWP evidence check is disabled, this row fails.  
 **Expected**: Template `new_letters.reject.dwp_reject_no_benefits_refund_html`.
 
 ---
 
-### 7.17 Letter template CSV runner — failed benefit check, not a refund (representative)
+### ST-7.17 Letter template CSV runner — failed benefit check, not a refund (representative)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `BEN-NO-REP`). While the DWP evidence check is disabled, this row fails.  
 **Expected**: Template `new_letters.reject.dwp_reject_no_benefits_representation_html`.
 
 ---
 
-### 7.18 Letter template CSV runner — failed benefit check, refund (representative)
+### ST-7.18 Letter template CSV runner — failed benefit check, refund (representative)
 **Status**: Already automated (`tests/staff/paper/letter-templates.spec.ts` — `BEN-NO-REF-REP`). While the DWP evidence check is disabled, this row fails.  
 **Expected**: Template `new_letters.reject.dwp_reject_no_benefits_refund_representation_html`.
 
 ---
 
-### 7.19 Letter template CSV runner — evidence-request letter (waiting_for_evidence state)
+### ST-7.19 Letter template CSV runner — evidence-request letter (waiting_for_evidence state)
 **Status**: Already automated (`tests/staff/evidence-checks.spec.ts`)  
 **Starting state**: Application is in `waiting_for_evidence` state.  
 **Expected**: Evidence show page renders the evidence-request letter using `new_letters.new_letters.processed_application` keys (header, income sections, footer).
 
 ---
 
-### 7.20 Management Information page lists the reports the signed-in role can open
+### ST-7.20 Management Information page lists the reports the signed-in role can open
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in.  
 **Steps**
@@ -1357,7 +1357,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.21 Finance aggregated report accepts a date range
+### ST-7.21 Finance aggregated report accepts a date range
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in. Open `/reports/finance_report`.  
 **Steps**
@@ -1367,7 +1367,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.22 Finance transactional report accepts a date range
+### ST-7.22 Finance transactional report accepts a date range
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in. Open `/reports/finance_transactional_report`.  
 **Steps**
@@ -1377,7 +1377,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.23 Graphs page renders for a role that can see graphs
+### ST-7.23 Graphs page renders for a role that can see graphs
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as a user whose role can open graphs.  
 **Steps**
@@ -1386,7 +1386,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.24 Public submissions report renders
+### ST-7.24 Public submissions report renders
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as a role that can open public submissions.  
 **Steps**
@@ -1395,7 +1395,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 7.25 Raw data, Power BI, applications by court, and purge history pages open
+### ST-7.25 Raw data, Power BI, applications by court, and purge history pages open
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as a role that can open these reports.  
 **Steps**
@@ -1412,7 +1412,7 @@ Page shows "You must review the letter templates carefully".
 
 ## 8. Admin Pages
 
-### 8.1 Admin navigation — View staff link appears only for manager and admin roles
+### ST-8.1 Admin navigation — View staff link appears only for manager and admin roles
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`, `tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as a user (non-manager, non-admin).  
 **Steps**
@@ -1422,7 +1422,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.2 Manager navigation — View office and View staff links
+### ST-8.2 Manager navigation — View office and View staff links
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as a manager.  
 **Steps**
@@ -1431,7 +1431,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.3 View staff list — manager sees active users
+### ST-8.3 View staff list — manager sees active users
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as manager. Navigate to `/users`.  
 **Steps**
@@ -1440,7 +1440,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.4 Staff profile — user views their own profile
+### ST-8.4 Staff profile — user views their own profile
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as staff user, home page.  
 **Steps**
@@ -1449,7 +1449,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.5 Staff profile — user cannot view another user's profile
+### ST-8.5 Staff profile — user cannot view another user's profile
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as staff user.  
 **Steps**
@@ -1458,7 +1458,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.6 Staff profile — edit name and email
+### ST-8.6 Staff profile — edit name and email
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`). The test changes the name, restores it, and does not complete an email change.  
 **Starting state**: Staff profile edit page (`/users/:id/edit`).  
 **Steps**
@@ -1470,7 +1470,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.7 Staff profile — email with invalid domain is rejected
+### ST-8.7 Staff profile — email with invalid domain is rejected
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Staff profile edit page.  
 **Steps**
@@ -1480,7 +1480,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.8 Staff profile — user role is not editable by the user
+### ST-8.8 Staff profile — user role is not editable by the user
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Staff profile edit page (as a standard user).  
 **Steps**
@@ -1489,7 +1489,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.9 Staff profile — change password
+### ST-8.9 Staff profile — change password
 **Status**: Not yet automated. A successful password change would replace the seeded staff password.  
 **Starting state**: Password edit page (`/users/:id/password/edit` or similar).  
 **Steps**
@@ -1499,7 +1499,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.10 Staff profile — change password requires new password
+### ST-8.10 Staff profile — change password requires new password
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Password edit page.  
 **Steps**
@@ -1509,7 +1509,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.11 Staff profile — user cannot edit another user's password
+### ST-8.11 Staff profile — user cannot edit another user's password
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as a standard user.  
 **Steps**
@@ -1518,7 +1518,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.12 Manager can view own office
+### ST-8.12 Manager can view own office
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as manager.  
 **Steps**
@@ -1527,7 +1527,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.13 Manager cannot view another office
+### ST-8.13 Manager cannot view another office
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as manager.  
 **Steps**
@@ -1536,7 +1536,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.14 Manager cannot prevent themselves from being downgraded to user role
+### ST-8.14 Manager cannot prevent themselves from being downgraded to user role
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as manager. Navigate to their own user edit page.  
 **Steps**
@@ -1545,7 +1545,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.15 Admin — invite a user
+### ST-8.15 Admin — invite a user
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`). Local development has no Notify invitation template, so a complete invite raises a missing template id.  
 **Starting state**: Signed in as admin. Navigate to `/users/invitation/new`.  
 **Steps**
@@ -1555,7 +1555,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.16 Admin — invite a previously deleted user shows warning
+### ST-8.16 Admin — invite a previously deleted user shows warning
 **Status**: Not yet automated. Local invitation cannot complete because Notify has no template.  
 **Starting state**: Admin on invitation page. A user with this email was previously deleted.  
 **Steps**
@@ -1565,7 +1565,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.17 Admin — manager can remove a staff member
+### ST-8.17 Admin — manager can remove a staff member
 **Status**: Not yet automated. Removing a seeded staff member would change the office list.  
 **Starting state**: Signed in as manager. Staff detail page for a user in the same office.  
 **Steps**
@@ -1575,7 +1575,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.18 Admin — manager can transfer a user to another office
+### ST-8.18 Admin — manager can transfer a user to another office
 **Status**: Not yet automated. Transferring a seeded staff member would change the office list.  
 **Starting state**: Signed in as manager.  
 **Steps**
@@ -1585,7 +1585,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.19 Admin — admin can view business entity management
+### ST-8.19 Admin — admin can view business entity management
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as admin. Navigate to an office page.  
 **Steps**
@@ -1594,7 +1594,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.20 Admin — manager cannot see business entity edit link
+### ST-8.20 Admin — manager cannot see business entity edit link
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as manager. Navigate to their office edit page.  
 **Steps**
@@ -1603,7 +1603,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.21 Business entities — index shows Update, Deactivate, and Add links
+### ST-8.21 Business entities — index shows Update, Deactivate, and Add links
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as admin. Navigate to `/offices/:id/business_entities`.  
 **Steps**
@@ -1612,7 +1612,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.22 Business entities — update changes description and SOP code
+### ST-8.22 Business entities — update changes description and SOP code
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Business entities page.  
 **Steps**
@@ -1623,7 +1623,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.23 Business entities — add creates a new entity
+### ST-8.23 Business entities — add creates a new entity
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Business entities page.  
 **Steps**
@@ -1634,7 +1634,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.24 Business entities — deactivate removes the entity
+### ST-8.24 Business entities — deactivate removes the entity
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Business entities page.  
 **Steps**
@@ -1644,7 +1644,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 8.25 Admin — manage message info banner
+### ST-8.25 Admin — manage message info banner
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`, `tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as admin.  
 **Steps**
@@ -1658,7 +1658,7 @@ Page shows "You must review the letter templates carefully".
 
 ## 9. Guides and Support Pages
 
-### 9.1 Staff Guides page renders
+### ST-9.1 Staff Guides page renders
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as any role.  
 **Steps**
@@ -1667,7 +1667,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 9.2 Feedback — user submits feedback
+### ST-9.2 Feedback — user submits feedback
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as staff user, home page.  
 **Steps**
@@ -1681,7 +1681,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 9.3 Feedback — admin can read feedback submissions
+### ST-9.3 Feedback — admin can read feedback submissions
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as admin.  
 **Steps**
@@ -1690,7 +1690,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 9.4 Feedback — regular user does not see Feedback received list
+### ST-9.4 Feedback — regular user does not see Feedback received list
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as staff user.  
 **Steps**
@@ -1703,7 +1703,7 @@ Page shows "You must review the letter templates carefully".
 
 ## 10. Role Differences
 
-### 10.1 Staff user (role: user) navigation
+### ST-10.1 Staff user (role: user) navigation
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as a standard user.  
 **Steps**
@@ -1713,7 +1713,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 10.2 Manager navigation includes office and staff links
+### ST-10.2 Manager navigation includes office and staff links
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as manager.  
 **Steps**
@@ -1723,7 +1723,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 10.3 Admin can reach business entity management
+### ST-10.3 Admin can reach business entity management
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as admin.  
 **Steps**
@@ -1732,7 +1732,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 10.4 Admin can manage the system message
+### ST-10.4 Admin can manage the system message
 **Status**: Already automated (`tests/staff/admin-and-reports.spec.ts`)  
 **Starting state**: Signed in as admin.  
 **Steps**
@@ -1741,7 +1741,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 10.5 Admin can set a user's role
+### ST-10.5 Admin can set a user's role
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Signed in as admin. Navigate to a user's edit page.  
 **Steps**
@@ -1751,7 +1751,7 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
-### 10.6 Staff user role change via admin: sign-back-in reflects new role
+### ST-10.6 Staff user role change via admin: sign-back-in reflects new role
 **Status**: Already automated (`tests/staff/admin-regression.spec.ts`)  
 **Starting state**: Admin has changed STAFF_EMAIL from User to Manager (via the existing `setStaffRole` helper path).  
 **Steps**

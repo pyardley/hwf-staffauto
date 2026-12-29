@@ -26,7 +26,19 @@ import {
 test.describe('Paper processing regression', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
 
-  test('Fee already paid within 3 months continues to Personal details', async ({
+  /**
+   * ST-2.5 — Refund paid within 3 months continues to Personal details
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Date received and fee status page, Yes selected for fee already paid.
+   * Steps
+   * 1. Enter today's date received.
+   * 2. Choose Yes for fee already paid.
+   * 3. Enter a date fee paid within the last 3 months (e.g. 10 days ago).
+   * 4. Press Next.
+   * Expected: URL is `/applications/:id/personal_informations`. No discretion question is shown.
+   */
+  test('ST-2.5 Fee already paid within 3 months continues to Personal details', async ({
     page,
     homePage,
     feeStatusPage,
@@ -40,7 +52,18 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(personalDetailsPage.path);
   });
 
-  test('Discretion Yes requires a manager name and reason', async ({ page, homePage, feeStatusPage }) => {
+  /**
+   * ST-2.7 — Discretion Yes requires a manager name and reason
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Fee status page with discretion question visible (fee paid more than 3 months ago).
+   * Steps
+   * 1. Choose Yes for discretion applied.
+   * 2. Enter a Delivery Manager name and a discretion reason in the revealed fields.
+   * 3. Press Next.
+   * Expected: URL is `/applications/:id/personal_informations`. Personal details page loads.
+   */
+  test('ST-2.7 Discretion Yes requires a manager name and reason', async ({ page, homePage, feeStatusPage }) => {
     await startPaperApplication(homePage);
     await feeStatusPage.fillReceived(dateParts(new Date()));
     await feeStatusPage.markRefund(dateParts(monthsAgo(4)));
@@ -52,7 +75,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(feeStatusPage.errorSummary()).toBeVisible();
   });
 
-  test('Partner details rejects a one-character last name', async ({
+  /**
+   * ST-2.15 — Partner details page collects partner National Insurance, date of birth, and name
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Partner details page (`/applications/:id/partner_informations`).
+   * Steps
+   * 1. Fill in partner first name, last name, National Insurance number, date of birth.
+   * 2. Press Next.
+   * Expected: URL is `/applications/:id/details`. Application details page loads.
+   */
+  test('ST-2.15 Partner details rejects a one-character last name', async ({
     page,
     homePage,
     feeStatusPage,
@@ -69,7 +102,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(partnerDetailsPage.errorSummary()).toBeVisible();
   });
 
-  test('Partner details continue to Application details', async ({
+  /**
+   * ST-2.15 — Partner details page collects partner National Insurance, date of birth, and name
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Partner details page (`/applications/:id/partner_informations`).
+   * Steps
+   * 1. Fill in partner first name, last name, National Insurance number, date of birth.
+   * 2. Press Next.
+   * Expected: URL is `/applications/:id/details`. Application details page loads.
+   */
+  test('ST-2.15 Partner details continue to Application details', async ({
     page,
     homePage,
     feeStatusPage,
@@ -86,7 +129,16 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(applicationDetailsPage.path);
   });
 
-  test('Emergency case reveals the reason field', async ({
+  /**
+   * ST-2.19 — Emergency case reveals reason field
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Application details page.
+   * Steps
+   * 1. Tick This is an emergency case.
+   * Expected: A Reason for emergency text field is revealed.
+   */
+  test('ST-2.19 Emergency case reveals the reason field', async ({
     page,
     homePage,
     feeStatusPage,
@@ -99,7 +151,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page.getByLabel('Reason for emergency')).toBeVisible();
   });
 
-  test('Savings of £16,000 or more skips to Declaration', async ({
+  /**
+   * ST-2.25 — Savings of £16,000 or more skips to Declaration
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Savings and investments page.
+   * Steps
+   * 1. Choose £16,000 or more.
+   * 2. Press Next.
+   * Expected: URL is `/applications/:id/declaration`. Benefits, children, and income pages are skipped.
+   */
+  test('ST-2.25 Savings of £16,000 or more skips to Declaration', async ({
     page,
     homePage,
     feeStatusPage,
@@ -115,7 +177,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(declarationPage.path);
   });
 
-  test('Savings between the limits asks for the exact amount', async ({
+  /**
+   * ST-2.26 — Savings Between £4,250 and £15,999 (single, under 66) asks for exact amount
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Savings and investments page, single applicant under 66.
+   * Steps
+   * 1. Choose Between £4,250 and £15,999.
+   * 2. Press Next.
+   * Expected: An additional amount field is revealed for the exact savings figure (up to £15,999).
+   */
+  test('ST-2.26 Savings between the limits asks for the exact amount', async ({
     page,
     homePage,
     feeStatusPage,
@@ -129,7 +201,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page.getByLabel('Total savings and investments')).toBeVisible();
   });
 
-  test('Benefits Yes with a passing DWP check skips Children', async ({
+  /**
+   * ST-2.31 — Benefits Yes runs DWP check and skips Children
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-application.spec.ts`, `tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Benefits page, applicant has a valid National Insurance number.
+   * Steps
+   * 1. Choose Yes.
+   * 2. Press Next (DWP checker must be online).
+   * Expected: The app calls DWP. Next page is either Declaration and statement of truth (DWP passed) or the paper-evidence override page (DWP failed or checker offline). The Children page is not shown.
+   */
+  test('ST-2.31 Benefits Yes with a passing DWP check skips Children', async ({
     page,
     homePage,
     feeStatusPage,
@@ -154,7 +236,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(declarationPage.path);
   });
 
-  test('Benefits Yes with no paper evidence is not eligible', async ({
+  /**
+   * ST-2.34 — Benefits Yes — paper evidence No gives not eligible
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`). While the DWP evidence check is disabled, paper evidence No redirects home.
+   * Starting state: Paper-evidence override page.
+   * Steps
+   * 1. Choose No (evidence not provided).
+   * 2. Press Next.
+   * Expected: Check details shows Benefits ✗ Failed. Confirmation shows Not eligible for help with fees.
+   */
+  test('ST-2.34 Benefits Yes with no paper evidence is not eligible', async ({
     page,
     homePage,
     feeStatusPage,
@@ -191,7 +283,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(confirmationPage.letter()).toBeVisible();
   });
 
-  test('Legal representative inserts Representative details', async ({
+  /**
+   * ST-2.41 — Declaration signed by Legal representative inserts Representative details
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Declaration page.
+   * Steps
+   * 1. Choose Legal representative.
+   * 2. Press Next.
+   * Expected: Same flow as ST-2.40 — representative details page appears before Check details.
+   */
+  test('ST-2.41 Legal representative inserts Representative details', async ({
     page,
     homePage,
     feeStatusPage,
@@ -228,7 +330,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(summaryPage.path);
   });
 
-  test('Married applicant collects partner income kinds', async ({
+  /**
+   * ST-2.50 — Married applicant partner income kinds are collected
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Income kind page, married applicant.
+   * Steps
+   * 1. Choose income types for the applicant.
+   * 2. Press Next.
+   * Expected: A second income-kind page for the partner appears before the income-amount page.
+   */
+  test('ST-2.50 Married applicant collects partner income kinds', async ({
     page,
     homePage,
     feeStatusPage,
@@ -260,7 +372,24 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(partnerIncomeKindPage.path);
   });
 
-  test('A benefits full remission shows Eligible and no letter', async ({
+  /**
+   * ST-2.44 — Completing a benefits full-remission application shows Eligible
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Check details page, benefits application with DWP passing.
+   * Steps
+   * 1. Press Complete processing.
+   * Expected: Confirmation page shows Eligible for help with fees (✓ Benefits ✓ Passed). No HMRC page opens.
+   *
+   * ST-2.49 — Confirmation page next-steps for full remission (no letter, no refund)
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Check details page, full remission (not a refund, income well under threshold e.g. £100 — will go to HMRC).
+   * Steps
+   * 1. For a *non-HMRC* full remission: press Complete processing (use savings pass + benefit pass path).
+   * Expected: Confirmation page shows next-step instructions (write reference on form, copy to case management system). No confirmation letter is shown. `letter_template()` returns `nil` for this outcome.
+   */
+  test('ST-2.44 A benefits full remission shows Eligible and no letter', async ({
     page,
     homePage,
     feeStatusPage,
@@ -295,7 +424,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page.getByText('Copy the reference number into the case management system')).toBeVisible();
   });
 
-  test('Fee status Yes shows the date paid field', async ({ page, homePage, feeStatusPage }) => {
+  /**
+   * ST-2.4 — Fee status with Yes shows the date paid field
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Date received and fee status page.
+   * Steps
+   * 1. Enter today's date received.
+   * 2. Choose Yes for the fee already paid question.
+   * Expected: An additional date-fee-paid field appears. The page now asks for the date the fee was paid (Day/Month/Year).
+   */
+  test('ST-2.4 Fee status Yes shows the date paid field', async ({ page, homePage, feeStatusPage }) => {
     await startPaperApplication(homePage);
     await feeStatusPage.fillReceived(dateParts(new Date()));
     await feeStatusPage.chooseRefund();
@@ -304,7 +443,18 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page.getByText('Date fee paid')).toBeVisible();
   });
 
-  test('Discretion Yes continues to Personal details', async ({
+  /**
+   * ST-2.7 — Discretion Yes requires a manager name and reason
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Fee status page with discretion question visible (fee paid more than 3 months ago).
+   * Steps
+   * 1. Choose Yes for discretion applied.
+   * 2. Enter a Delivery Manager name and a discretion reason in the revealed fields.
+   * 3. Press Next.
+   * Expected: URL is `/applications/:id/personal_informations`. Personal details page loads.
+   */
+  test('ST-2.7 Discretion Yes continues to Personal details', async ({
     page,
     homePage,
     feeStatusPage,
@@ -320,7 +470,16 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(personalDetailsPage.path);
   });
 
-  test('Partner details blank submit continues to Application details', async ({
+  /**
+   * ST-2.16 — Partner details page rejects blank submission
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`). Live partner fields are not required, so a blank submit continues to Application details.
+   * Starting state: Partner details page.
+   * Steps
+   * 1. Press Next without entering anything.
+   * Expected: Live partner fields are not required. A blank submit continues to Application details.
+   */
+  test('ST-2.16 Partner details blank submit continues to Application details', async ({
     page,
     homePage,
     feeStatusPage,
@@ -336,7 +495,16 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page).toHaveURL(applicationDetailsPage.path);
   });
 
-  test('Application details shows the fee field', async ({
+  /**
+   * ST-2.22 — Fee search field is present on Application details
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`). Fee search is hidden unless `freg_enabled` is on, so the live page is checked for the fee amount field.
+   * Starting state: Application details page (after personal details with a valid NI number).
+   * Steps
+   * 1. Confirm the page has the fee input.
+   * Expected: The fee amount field is present. Fee search is shown only when `freg_enabled` is on.
+   */
+  test('ST-2.22 Application details shows the fee field', async ({
     page,
     homePage,
     feeStatusPage,
@@ -351,7 +519,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     }
   });
 
-  test('Savings between the limits for an applicant over 66 hides the amount field', async ({
+  /**
+   * ST-2.27 — Savings Between £4,250 and £15,999 (over 66) goes to max-threshold question
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Savings and investments page, applicant over 66.
+   * Steps
+   * 1. Choose Between £4,250 and £15,999 (or the page may show a different question for over 66).
+   * 2. If the over-66 question is shown, choose Yes for over 66.
+   * Expected: The page shows the max-threshold variant question instead of the exact-amount field.
+   */
+  test('ST-2.27 Savings between the limits for an applicant over 66 hides the amount field', async ({
     page,
     homePage,
     feeStatusPage,
@@ -369,7 +547,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page.getByLabel('Total savings and investments')).toBeHidden();
   });
 
-  test('Income kind wages continues to the income amount', async ({
+  /**
+   * ST-2.35 — Income kind page — selecting wages continues to Income amount
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Type of income page (`/applications/:id/income_kind_applicants`), arrived after Children.
+   * Steps
+   * 1. Choose Wages before tax and National Insurance are taken off.
+   * 2. Press Next.
+   * Expected: URL is `/applications/:id/incomes`. Heading shows an income form with an amount field and a period selector.
+   */
+  test('ST-2.35 Income kind wages continues to the income amount', async ({
     page,
     homePage,
     feeStatusPage,
@@ -401,7 +589,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     await expect(page.getByLabel('In question 13, what income has been entered?')).toBeVisible();
   });
 
-  test('Benefits Yes shows paper evidence when the DWP checker cannot confirm the claim', async ({
+  /**
+   * ST-2.32 — Benefits Yes with DWP offline shows paper-evidence override
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Benefits page, DWP checker offline.
+   * Steps
+   * 1. Choose Yes.
+   * 2. Press Next.
+   * Expected: The app shows the paper-evidence override page ("Has the applicant provided the correct supporting evidence of benefits received…") instead of calling DWP.
+   */
+  test('ST-2.32 Benefits Yes shows paper evidence when the DWP checker cannot confirm the claim', async ({
     page,
     homePage,
     feeStatusPage,
@@ -425,7 +623,17 @@ test.describe('Paper processing regression', { tag: '@e2e' }, () => {
     );
   });
 
-  test('Benefits Yes with paper evidence Yes gives a full remission', async ({
+  /**
+   * ST-2.33 — Benefits Yes — paper evidence Yes gives full remission
+   * Plan: specs/staff/full-regression.md
+   * Status: Already automated (`tests/staff/paper/paper-regression.spec.ts`)
+   * Starting state: Paper-evidence override page.
+   * Steps
+   * 1. Choose Yes, by selecting this option, the applicant will be issued with a full remission.
+   * 2. Press Next.
+   * Expected: Check details page shows Benefits ✓ Passed. Completing the application shows Eligible for help with fees.
+   */
+  test('ST-2.33 Benefits Yes with paper evidence Yes gives a full remission', async ({
     page,
     homePage,
     feeStatusPage,

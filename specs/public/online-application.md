@@ -56,7 +56,7 @@ Branches from that spine:
 - Each scenario starts from **Start now**, which creates a new `/applications/:app_id`. Do not reuse an earlier application.
 - These tests use a browser with no staff sign-in cookie. `BASE_URL` stays the staff app. The public origin is a separate `PUBLIC_BASE_URL`.
 
-## 1. Start now opens the checklist, and Continue opens Refund
+## PUBJ-01. Start now opens the checklist, and Continue opens Refund
 
 **Steps**
 
@@ -69,11 +69,11 @@ Branches from that spine:
 - The checklist heading is visible before **Continue**.
 - After **Continue** the page is **Refund**, question `fee`, and asks **Have you already paid the court or tribunal fee?**
 
-## 2. Refund rejects an empty submit
+## PUBJ-02. Refund rejects an empty submit
 
 **Steps**
 
-1. Open Refund, as in scenario 1.
+1. Open Refund, as in PUBJ-01.
 2. Press **Continue** without choosing Yes or No.
 
 **Expected**
@@ -81,7 +81,7 @@ Branches from that spine:
 - The page stays on Refund.
 - An error summary is visible.
 
-## 3. An applicant using an online service receives a reference
+## PUBJ-03. An applicant using an online service receives a reference
 
 **Steps**
 
@@ -95,16 +95,16 @@ Branches from that spine:
 - The page says the reference must be added to the online court or tribunal application.
 - The reference is the value the staff plan looks up. Keep it for that plan.
 
-## 4. A litigation friend receives a reference
+## PUBJ-04. A litigation friend receives a reference
 
 **Steps**
 
-1. Follow scenario 3, with these answers instead of "not applying on behalf":
+1. Follow PUBJ-03, with these answers instead of "not applying on behalf":
    - **Are you applying on behalf of someone else?** — **Yes**
    - **Are you a legal representative or litigation friend?** — **Litigation friend**
    - Representative first name and last name from the seeded Faker litigation friend, with a Faker address
    - Over 16 — **Yes**
-2. Continue from National Insurance as in scenario 3. The address step is followed by the paper-or-online question, not by the applicant email question. Choose **Online service**.
+2. Continue from National Insurance as in PUBJ-03. The address step is followed by the paper-or-online question, not by the applicant email question. Choose **Online service**.
 3. Accept the declaration as the representative and submit.
 
 **Expected**
@@ -112,11 +112,11 @@ Branches from that spine:
 - The summary names the representative.
 - The confirmation heading contains a `HWF-` reference.
 
-## 5. Savings of £16,000 or more still reaches confirmation
+## PUBJ-05. Savings of £16,000 or more still reaches confirmation
 
 **Steps**
 
-1. Follow scenario 3, and on savings choose **£16,000 or more**.
+1. Follow PUBJ-03, and on savings choose **£16,000 or more**.
 
 **Expected**
 
@@ -125,11 +125,11 @@ Branches from that spine:
 - Submit still ends on a confirmation heading with a `HWF-` reference.
 - Staff decide the savings outcome later. This scenario only proves the citizen can submit.
 
-## 6. A refund skips the paper-or-online question
+## PUBJ-06. A refund skips the paper-or-online question
 
 **Steps**
 
-1. Follow scenario 3, and on Refund choose **Yes**.
+1. Follow PUBJ-03, and on Refund choose **Yes**.
 2. Enter a date the fee was paid that is today, or otherwise inside the last 3 months.
 3. Continue as the applicant through email.
 
@@ -138,11 +138,11 @@ Branches from that spine:
 - **Continue** on the email question opens the summary. The paper-or-online question is not shown.
 - The confirmation page is the refund confirmation and contains a `HWF-` reference.
 
-## 7. Finish without the confirmation checkbox
+## PUBJ-07. Finish without the confirmation checkbox
 
 **Steps**
 
-1. Reach the confirmation page as in scenario 3.
+1. Reach the confirmation page as in PUBJ-03.
 2. Press **Finish** without ticking the confirmation checkbox.
 
 **Expected**
@@ -150,11 +150,11 @@ Branches from that spine:
 - The page stays on the confirmation.
 - The error tells the citizen they must confirm they will add the reference to the court or tribunal application.
 
-## 8. Summary without the declaration
+## PUBJ-08. Summary without the declaration
 
 **Steps**
 
-1. Reach the summary as in scenario 3.
+1. Reach the summary as in PUBJ-03.
 2. Press **Submit application and continue** without choosing who is signing.
 
 **Expected**
@@ -168,4 +168,4 @@ Branches from that spine:
 - Welsh, cookies, the technical-help form, and the employment tribunal branch.
 - A married applicant, a partner, children, a Home Office number, probate details, and the savings amount page. The Cucumber features already cover those questions. Add a Playwright scenario only when a staff letter depends on it.
 - A married applicant, partner income, or the extra savings-amount page for **Between £4,250 and £15,999**.
-- Field-by-field validation of every question. Scenario 2 is the pattern; copy it onto a question only when a staff journey is blocked by that validation.
+- Field-by-field validation of every question. PUBJ-02 is the pattern; copy it onto a question only when a staff journey is blocked by that validation.

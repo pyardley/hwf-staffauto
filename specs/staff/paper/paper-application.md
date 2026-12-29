@@ -38,7 +38,7 @@ Branches from that spine:
 - `band_calculation` is on.
 - Pages take about 25 seconds to respond on this WSL dev server. A navigation that also redirects needs two of those waits.
 
-## 1. Start now opens Date received and fee status
+## PAPER-01. Start now opens Date received and fee status
 
 **Steps**
 
@@ -58,7 +58,7 @@ Branches from that spine:
 - The URL is `/applications/{id}/personal_informations`. That means `band_calculation` is off and the rest of this plan's happy path does not apply.
 - **Start now** is missing.
 
-## 2. Fee status rejects an empty form
+## PAPER-02. Fee status rejects an empty form
 
 **Steps**
 
@@ -71,7 +71,7 @@ Branches from that spine:
 - An error summary is shown.
 - Messages include "Enter the date in this format DD/MM/YYYY" and "Enter if the fee has already been paid".
 
-## 3. Fee status continues to Personal details
+## PAPER-03. Fee status continues to Personal details
 
 **Steps**
 
@@ -88,11 +88,11 @@ Branches from that spine:
 - There is no postcode field.
 - The aside **Before you start** is visible, including the checks that the applicant is not on legal aid, not a vexatious litigant, and not a company or charity.
 
-## 4. Personal details rejects an empty form
+## PAPER-04. Personal details rejects an empty form
 
 **Steps**
 
-1. Reach **Personal details** as in scenario 3.
+1. Reach **Personal details** as in PAPER-03.
 2. Press **Next** without entering anything.
 
 **Expected**
@@ -101,7 +101,7 @@ Branches from that spine:
 - An error summary is shown.
 - Messages include "Enter the applicant's last name", "Enter the applicant's first name", "Enter a valid date of birth", and a prompt to select marital status.
 
-## 5. Last name must be at least two characters
+## PAPER-05. Last name must be at least two characters
 
 **Steps**
 
@@ -114,7 +114,7 @@ Branches from that spine:
 - The page stays on Personal details.
 - The error is "Last name is too short (minimum is 2 characters)".
 
-## 6. Applicant cannot be under 16
+## PAPER-06. Applicant cannot be under 16
 
 **Steps**
 
@@ -127,7 +127,7 @@ Branches from that spine:
 - The page stays on Personal details.
 - The date of birth error says the applicant's date of birth cannot be in the future.
 
-## 7. Home Office reference format
+## PAPER-07. Home Office reference format
 
 **Steps**
 
@@ -141,7 +141,7 @@ Branches from that spine:
 - The Home Office reference error asks for the number in the correct format.
 - Leaving the Home Office reference blank is allowed and continues to Application details.
 
-## 8. Single applicant continues to Application details
+## PAPER-08. Single applicant continues to Application details
 
 **Steps**
 
@@ -158,11 +158,11 @@ Branches from that spine:
 - **Case detail** offers **This is a probate case**, collapsed until ticked. **This is a refund case** is not on this page.
 - There is no partner page in between.
 
-## 9. Married applicant continues to partner details
+## PAPER-09. Married applicant continues to partner details
 
 **Steps**
 
-1. Repeat scenario 8, choosing **Married or living with someone** instead of **Single**.
+1. Repeat PAPER-08, choosing **Married or living with someone** instead of **Single**.
 
 **Expected**
 
@@ -170,11 +170,11 @@ Branches from that spine:
 - The heading is **Personal details**, and the form shows **Partner's details**.
 - Application details is not the next page.
 
-## 10. Application details rejects an empty form
+## PAPER-10. Application details rejects an empty form
 
 **Steps**
 
-1. Reach **Application details** as in scenario 8.
+1. Reach **Application details** as in PAPER-08.
 2. Press **Next** without entering anything.
 
 **Expected**
@@ -184,7 +184,7 @@ Branches from that spine:
 - There is no date-received error, because that date was entered on fee status.
 - A blank case number is allowed.
 
-## 11. Probate section stays hidden until selected
+## PAPER-11. Probate section stays hidden until selected
 
 **Steps**
 
@@ -197,7 +197,7 @@ Branches from that spine:
 - Ticking probate reveals deceased name and date of death.
 - Unticking hides those fields again.
 
-## 12. Fee under the approval threshold continues to Savings and investments
+## PAPER-12. Fee under the approval threshold continues to Savings and investments
 
 **Steps**
 
@@ -213,11 +213,11 @@ Branches from that spine:
 - The question is "In question 8, how much do they have in savings and investments?" with **Less than £4,250**, **Between £4,250 and £15,999**, and **£16,000 or more**.
 - There is no manager-approval page. The threshold is £10,000.01.
 
-## 13. Fee at the approval threshold asks for a manager
+## PAPER-13. Fee at the approval threshold asks for a manager
 
 **Steps**
 
-1. Reach **Application details** and enter the same values as scenario 12, with fee `10000.01`.
+1. Reach **Application details** and enter the same values as PAPER-12, with fee `10000.01`.
 2. Press **Next**.
 
 **Expected**
@@ -225,7 +225,7 @@ Branches from that spine:
 - The next page asks for fee manager approval (manager name) before savings.
 - A fee of `10000.00` does not open that page.
 
-## 14. Refund paid more than 3 months ago needs discretion
+## PAPER-14. Refund paid more than 3 months ago needs discretion
 
 **Steps**
 
@@ -240,11 +240,11 @@ Branches from that spine:
 - The error is "This application cannot be processed unless Delivery Manager discretion is applied".
 - Discretion **Yes**, with a manager name and reason, is what lets that refund continue.
 
-## 15. Savings under £4,250 continues to Benefits
+## PAPER-15. Savings under £4,250 continues to Benefits
 
 **Steps**
 
-1. Reach **Savings and investments** via scenario 12.
+1. Reach **Savings and investments** via PAPER-12.
 2. Choose **Less than £4,250**.
 3. Press **Next**.
 
@@ -255,7 +255,7 @@ Branches from that spine:
 - The question is "Is the applicant receiving one of these benefits?" with **Yes** and **No**.
 - The guidance lists income-based JSA, income-related ESA, and Income Support.
 
-## 16. Savings question is required
+## PAPER-16. Savings question is required
 
 **Steps**
 
@@ -266,11 +266,11 @@ Branches from that spine:
 
 - The page stays on Savings and investments and shows an error for the savings question.
 
-## 17. No benefits continues to Children
+## PAPER-17. No benefits continues to Children
 
 **Steps**
 
-1. Reach **Benefits** via scenario 15.
+1. Reach **Benefits** via PAPER-15.
 2. Choose **No**.
 3. Press **Next**.
 
@@ -281,7 +281,7 @@ Branches from that spine:
 - The question is "In question 11, does the applicant financially support any children?" with **No** and **Yes**.
 - Choosing **Yes** reveals **Children aged 0 to 13 years** and **Children aged 14+ years**.
 
-## 18. Yes to benefits does not open the children page
+## PAPER-18. Yes to benefits does not open the children page
 
 **Steps**
 
@@ -296,11 +296,11 @@ Branches from that spine:
 - It is not the Children page.
 - With the DWP checker offline, **Yes** goes to the paper-evidence override page instead of calling DWP.
 
-## 19. Income with no children continues to the declaration
+## PAPER-19. Income with no children continues to the declaration
 
 **Steps**
 
-1. Reach **Children** via scenario 17.
+1. Reach **Children** via PAPER-17.
 2. Choose **No** and press **Next**.
 3. Choose **Wages before tax and National Insurance are taken off** and press **Next**.
 4. Enter income `800`, choose **Last calendar month**, and press **Next**.
@@ -310,11 +310,11 @@ Branches from that spine:
 - The URL is `/applications/{id}/declaration`.
 - The heading is **Declaration and statement of truth**.
 
-## 20. Declaration signed by the applicant continues to Check details
+## PAPER-20. Declaration signed by the applicant continues to Check details
 
 **Steps**
 
-1. Reach the declaration via scenario 19.
+1. Reach the declaration via PAPER-19.
 2. Choose **Applicant**.
 3. Press **Next**.
 
@@ -324,7 +324,7 @@ Branches from that spine:
 - The heading is **Check details**.
 - The summary includes the personal details, application details, savings answer, benefits answer, and income just entered.
 
-## 21. Children page rejects a blank submit
+## PAPER-21. Children page rejects a blank submit
 
 **Steps**
 
@@ -335,7 +335,7 @@ Branches from that spine:
 
 - The page stays on Children and shows "You must answer the dependent children question".
 
-## 22. Income page rejects a blank submit
+## PAPER-22. Income page rejects a blank submit
 
 **Steps**
 
@@ -347,7 +347,7 @@ Branches from that spine:
 - The page stays on Income.
 - Errors include "Enter the total monthly income" and "Select last calendar month or average for the last three months".
 
-## 23. Statement of truth signed by the applicant
+## PAPER-23. Statement of truth signed by the applicant
 
 **Steps**
 
@@ -361,11 +361,11 @@ Branches from that spine:
 - Choosing a litigation friend or a legal representative instead opens **Representative details** (`/applications/{id}/representative`) and only then **Check details**.
 - Pressing **Next** with nobody selected stays on the declaration page.
 
-## 24. Check details completes the application
+## PAPER-24. Check details completes the application
 
 **Steps**
 
-1. Reach **Check details** via scenario 20.
+1. Reach **Check details** via PAPER-20.
 2. Submit the page (the complete action, not a **Change** link).
 
 **Expected**
@@ -374,7 +374,7 @@ Branches from that spine:
 - The heading is `{reference} - For HMRC income checking`.
 - The home page **Find an application** search can find that reference afterwards.
 
-## 25. Change links return to the earlier page
+## PAPER-25. Change links return to the earlier page
 
 **Steps**
 
@@ -385,7 +385,7 @@ Branches from that spine:
 
 - The change link opens Personal details for the same application id.
 - The summary shows the new last name.
-- The application is not given a reference until scenario 24 is completed.
+- The application is not given a reference until PAPER-24 is completed.
 
 ## Out of scope for this plan
 

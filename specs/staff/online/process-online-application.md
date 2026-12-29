@@ -16,7 +16,7 @@ The confirmation page uses the same letter templates as a paper application. The
 
 ## Journey for a submitted applicant
 
-Use the reference from public scenario 3 (applicant, savings under £4,250, no benefits, income £5,000, not a refund, **Online service**).
+Use the reference from PUBJ-03 (applicant, savings under £4,250, no benefits, income £5,000, not a refund, **Online service**).
 
 1. Staff home — **Process an online application** — paste the reference — **Look up**
 2. Application details — fee `100.00`, the office jurisdiction, date received today, form name `C100` when the citizen had no form number — **Next**
@@ -34,7 +34,7 @@ Branches from that spine:
 - Benefits **Yes** can open `/online_applications/:id/benefits` for a DWP check before **Check details**. Leave that until the savings and income letters are in place.
 - Income at or below the £1,170 threshold is a full remission. **Complete processing** then opens HMRC evidence checking, as the paper income of £100 already does, rather than a confirmation letter.
 - **Look up** of a reference that has already been completed stays on the home page and links to the processed application. It does not open **Application details** again.
-- A refund from public scenario 6 needs a case number and the date the fee was paid on **Application details**. Use the same date the citizen entered, which must be within 3 months of the date received.
+- A refund from PUBJ-06 needs a case number and the date the fee was paid on **Application details**. Use the same date the citizen entered, which must be within 3 months of the date received.
 
 ## Assumptions
 
@@ -46,7 +46,7 @@ Branches from that spine:
 - Letter pass or fail uses the template regex match against the staff letter YAML.
 - A failed letter row must not stop the later rows. That runner behaviour is already in place for paper.
 
-## 1. A blank Look up stays on the home page
+## ONLINE-01. A blank Look up stays on the home page
 
 **Steps**
 
@@ -59,7 +59,7 @@ Branches from that spine:
 - The URL stays on the home page.
 - The reference field shows an error.
 
-## 2. An unknown reference stays on the home page
+## ONLINE-02. An unknown reference stays on the home page
 
 **Steps**
 
@@ -72,11 +72,11 @@ Branches from that spine:
 - The URL stays on the home page.
 - The error includes "Reference number is not recognised".
 
-## 3. A public reference opens Application details
+## ONLINE-03. A public reference opens Application details
 
 **Steps**
 
-1. Create a reference with public scenario 3.
+1. Create a reference with PUBJ-03.
 2. On the staff home page, paste that reference into **Process an online application**.
 3. Press **Look up**.
 
@@ -86,11 +86,11 @@ Branches from that spine:
 - The citizen's name from the public application is shown.
 - Fee, jurisdiction, and date received are editable.
 
-## 4. Application details rejects an empty fee
+## ONLINE-04. Application details rejects an empty fee
 
 **Steps**
 
-1. Open **Application details** as in scenario 3.
+1. Open **Application details** as in ONLINE-03.
 2. Clear the fee if one is shown.
 3. Press **Next**.
 
@@ -99,11 +99,11 @@ Branches from that spine:
 - The page stays on **Application details**.
 - An error summary is visible.
 
-## 5. Complete processing opens the digital confirmation
+## ONLINE-05. Complete processing opens the digital confirmation
 
 **Steps**
 
-1. Open **Application details** as in scenario 3.
+1. Open **Application details** as in ONLINE-03.
 2. Enter fee `100.00`, choose the office jurisdiction, set date received to today, and enter form name `C100` if it is empty.
 3. Press **Next**.
 4. On **Check details**, press **Complete processing**.
@@ -117,11 +117,11 @@ Branches from that spine:
 - `.confirmation-letter` is present.
 - For this income of £5,000, no benefits, and savings under £4,250, the template regex match returns `new_letters.reject.reject_over_income_no_rep_html`.
 
-## 6. A completed reference is not opened for processing again
+## ONLINE-06. A completed reference is not opened for processing again
 
 **Steps**
 
-1. Complete scenario 5.
+1. Complete ONLINE-05.
 2. Return to `/`.
 3. **Look up** the same `HWF-` reference.
 
@@ -130,11 +130,11 @@ Branches from that spine:
 - **Application details** does not open.
 - The home page reports that the application has been processed and offers a link to it.
 
-## 7. A fee at the approval threshold asks for a manager
+## ONLINE-07. A fee at the approval threshold asks for a manager
 
 **Steps**
 
-1. Open **Application details** for a fresh public scenario 3 reference.
+1. Open **Application details** for a fresh PUBJ-03 reference.
 2. Enter fee `10000.01`, the office jurisdiction, today's date received, and form name `C100`.
 3. Press **Next**.
 4. Enter a manager's first and last name and save.
@@ -149,16 +149,16 @@ Branches from that spine:
 
 Add these rows to `data/letter-scenarios.csv`. Channel is `Online`. The overview, representative, and expected template match the paper rows. The runner must take the public journey for `Online` and the existing **Start now** journey for `Paper`. Until that branch exists, do not add the rows: the current runner would start a paper application for them.
 
-Each row is one public submission plus staff scenario 5. The fee on **Application details** is `100.00` and the date received is today. Representative rows use public scenario 4 (the seeded Faker litigation friend) and expect the representative template. Applicant rows use public scenario 3 and expect the non-representative template.
+Each row is one public submission plus ONLINE-05. The fee on **Application details** is `100.00` and the date received is today. Representative rows use PUBJ-04 (the seeded Faker litigation friend) and expect the representative template. Applicant rows use PUBJ-03 and expect the non-representative template.
 
-| Scenario ID | Channel | Overview | Representative | Public answers that differ from scenario 3 | Expected letter template |
+| Scenario ID | Channel | Overview | Representative | Public answers that differ from PUBJ-03 | Expected letter template |
 | --- | --- | --- | --- | --- | --- |
 | SAV-16000-ONL | Online | Savings £16,000 or more, not refund | Applicant | Savings **£16,000 or more** | `new_letters.reject.reject_over_savings_non_rep_html` |
-| SAV-16000-REP-ONL | Online | Savings £16,000 or more, not refund | Representative | Scenario 4, and savings **£16,000 or more** | `new_letters.reject.reject_over_savings_html` |
+| SAV-16000-REP-ONL | Online | Savings £16,000 or more, not refund | Representative | PUBJ-04, and savings **£16,000 or more** | `new_letters.reject.reject_over_savings_html` |
 | INC-5000-ONL | Online | Income, none outcome (e.g. £5,000), not refund | Applicant | None | `new_letters.reject.reject_over_income_no_rep_html` |
-| INC-5000-REP-ONL | Online | Income, none outcome (e.g. £5,000), not refund | Representative | Scenario 4 | `new_letters.reject.reject_over_income_html` |
-| INC-5000-REF-ONL | Online | Income, none outcome, refund | Applicant | Public scenario 6, and on **Application details** the case number `CASE123` and the date the fee was paid | `new_letters.refund.not_eligible_non_rep_html` |
-| INC-5000-REF-REP-ONL | Online | Income, none outcome, refund | Representative | Scenario 4, fee already paid, case number `CASE123`, date the fee was paid | `new_letters.refund.not_eligible_html` |
+| INC-5000-REP-ONL | Online | Income, none outcome (e.g. £5,000), not refund | Representative | PUBJ-04 | `new_letters.reject.reject_over_income_html` |
+| INC-5000-REF-ONL | Online | Income, none outcome, refund | Applicant | PUBJ-06, and on **Application details** the case number `CASE123` and the date the fee was paid | `new_letters.refund.not_eligible_non_rep_html` |
+| INC-5000-REF-REP-ONL | Online | Income, none outcome, refund | Representative | PUBJ-04, fee already paid, case number `CASE123`, date the fee was paid | `new_letters.refund.not_eligible_html` |
 
 Record the citizen `HWF-` reference somewhere the result row can show it, as well as the staff application reference from the confirmation page. The existing **Application reference** column is the staff reference.
 
@@ -166,10 +166,10 @@ Income of £100 a month is a full remission and opens HMRC. It is not one of the
 
 ## Order of work
 
-1. Public page objects and one helper that runs public scenario 3 and returns the `HWF-` reference.
+1. Public page objects and one helper that runs PUBJ-03 and returns the `HWF-` reference.
 2. Staff online page objects: **Look up** on the home page, **Application details**, **Check details**, and the digital confirmation.
-3. Scenarios 3 and 5, as one test, to prove the hand-off.
-4. Scenarios 1, 2, 4, 6, and 7.
+3. ONLINE-03 and ONLINE-05, as one test, to prove the hand-off.
+4. ONLINE-01, ONLINE-02, ONLINE-04, ONLINE-06, and ONLINE-07.
 5. Teach the letter runner to branch on Channel, then add the six Online rows.
 
 ## Out of scope for this plan

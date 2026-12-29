@@ -46,7 +46,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ## Section 1 — Smoke Tests
 
-### S-01 — Home page loads [AUTO]
+### PUB-S-01 — Home page loads [AUTO]
 
 **Starting state:** Fresh browser, no prior navigation.
 
@@ -64,7 +64,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### S-02 — Start now opens checklist, Continue opens Refund [AUTO]
+### PUB-S-02 — Start now opens checklist, Continue opens Refund [AUTO]
 
 **Starting state:** Home page.
 
@@ -80,7 +80,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### S-03 — Cookies page renders [AUTO]
+### PUB-S-03 — Cookies page renders [AUTO]
 
 **Starting state:** Any page.
 
@@ -95,7 +95,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### S-04 — Technical help page renders [AUTO]
+### PUB-S-04 — Technical help page renders [AUTO]
 
 **Starting state:** Any page.
 
@@ -112,7 +112,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ## Section 2 — Happy-Path Journeys
 
-### HP-01 — Single applicant, wages, online service → HWF reference [AUTO]
+### PUB-HP-01 — Single applicant, wages, online service → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -149,15 +149,15 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-02 — Single applicant, benefits path → HWF reference [AUTO]
+### PUB-HP-02 — Single applicant, benefits path → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–7. As HP-01 through savings.
+1–7. As PUB-HP-01 through savings.
 8. **Are you receiving any of the benefits listed?** — Select **Yes**, press **Continue**.
 9. *(Income questions are skipped.)* **Are you paying a fee for a probate case?** — Select **No**, press **Continue**.
-10–19. Continue from claim through confirmation as in HP-01.
+10–19. Continue from claim through confirmation as in PUB-HP-01.
 
 **Expected:**
 - After selecting **Yes** to benefits, the next page URL contains `/questions/probate` (income questions skipped).
@@ -165,12 +165,12 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-03 — Single applicant, paper service → paper confirmation [AUTO]
+### PUB-HP-03 — Single applicant, paper service → paper confirmation [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–17. As HP-01 through email address.
+1–17. As PUB-HP-01 through email address.
 18. **Will you be making your court or tribunal application on paper or using an online service?** —
     Select **Paper application**, press **Continue**.
 19. On the summary, select **I am the applicant**, press **Submit application and continue**.
@@ -182,7 +182,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-04 — Refund — single applicant, skips apply type → refund confirmation [AUTO]
+### PUB-HP-04 — Refund — single applicant, skips apply type → refund confirmation [AUTO]
 
 **Starting state:** Home page.
 
@@ -192,7 +192,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
    3 months (e.g. 10 days ago), press **Continue**.
 3. Continue form_name, applying_on_behalf (No), national_insurance (Yes, `JL806367D`), marital_status
    (Single), savings (Less than £4,250), benefits (No), dependent (No), income_kind (Wages), income
-   (5000, last calendar month), probate (No), claim (No), dob, personal_detail, address as in HP-01.
+   (5000, last calendar month), probate (No), claim (No), dob, personal_detail, address as in PUB-HP-01.
 4. **What is your email address?** — Enter a valid email, press **Continue**.
 5. *(Apply type question is NOT shown.)*
 6. On the summary, select **I am the applicant**, press **Submit application and continue**.
@@ -203,19 +203,19 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-05 — Married applicant, partner NI, online service → HWF reference [AUTO]
+### PUB-HP-05 — Married applicant, partner NI, online service → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–5. As HP-01 through national insurance (enter own NI number).
+1–5. As PUB-HP-01 through national insurance (enter own NI number).
 6. **What is your marital status?** — Select **Married or living with someone and sharing an income**,
    press **Continue**.
 7. **Do you have a partner National Insurance number?** — Select **Yes**, enter a valid NI number
    (e.g. `AB123456C`), press **Continue**.
 8–17. Continue savings (Less than £4,250), benefits (No), dependent (No), income_kind (Wages),
    income (5000, last month), probate (No), claim (No), dob (enter applicant and partner DOB),
-   personal_detail (applicant first/last name, then partner first/last name), address, email as in HP-01.
+   personal_detail (applicant first/last name, then partner first/last name), address, email as in PUB-HP-01.
 18. Select **Online service**, press **Continue**.
 19. On the summary, select **I am the applicant**, press **Submit application and continue**.
 
@@ -227,7 +227,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-06 — Litigation friend, over 16, online service → HWF reference [AUTO]
+### PUB-HP-06 — Litigation friend, over 16, online service → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -251,7 +251,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-07 — Legal representative, over 16, online service → HWF reference [AUTO]
+### PUB-HP-07 — Legal representative, over 16, online service → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -262,7 +262,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 7. **Legal representative details** — Enter first name, last name, email, firm name/address,
    press **Continue**.
 8. **Is the person you are applying for over 16?** — Select **Yes**, press **Continue**.
-9–19. Continue as HP-06 from national_insurance, then apply_type (Online service).
+9–19. Continue as PUB-HP-06 from national_insurance, then apply_type (Online service).
 10. On the summary, select **I am the legal representative**, press **Submit application and continue**.
 
 **Expected:**
@@ -271,7 +271,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-08 — Litigation friend, under 16 — skips NI, savings next [AUTO]
+### PUB-HP-08 — Litigation friend, under 16 — skips NI, savings next [AUTO]
 
 **Starting state:** Home page.
 
@@ -288,7 +288,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-09 — Legal representative refund — still shows apply type [AUTO]
+### PUB-HP-09 — Legal representative refund — still shows apply type [AUTO]
 
 **Starting state:** Home page.
 
@@ -311,12 +311,12 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-10 — Savings between £4,250 and £15,999, over 66 → skips amount → HWF reference [AUTO]
+### PUB-HP-10 — Savings between £4,250 and £15,999, over 66 → skips amount → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–6. As HP-01 through marital_status (Single).
+1–6. As PUB-HP-01 through marital_status (Single).
 7. **How much do you have in savings and investments?** — Select **Between £4,250 and £15,999**,
    press **Continue**.
 8. **Are you 66 years old or over?** — Select **Yes**, press **Continue**.
@@ -331,15 +331,15 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-11 — Savings between £4,250 and £15,999, under 66, enter amount → HWF reference [AUTO]
+### PUB-HP-11 — Savings between £4,250 and £15,999, under 66, enter amount → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–6. As HP-01 through marital_status (Single).
+1–6. As PUB-HP-01 through marital_status (Single).
 7. savings — **Between £4,250 and £15,999**, press **Continue**.
 8. savings_extra — Select **No** (not over 66); enter `5000` in the amount field, press **Continue**.
-9–19. Continue benefits through confirmation as HP-01.
+9–19. Continue benefits through confirmation as PUB-HP-01.
 
 **Expected:**
 - savings_extra URL contains `/questions/savings_and_investment_extra`.
@@ -349,21 +349,21 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-12 — Savings £16,000 or more, no extra savings page → HWF reference [AUTO]
+### PUB-HP-12 — Savings £16,000 or more, no extra savings page → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–6. As HP-01 through marital_status (Single).
+1–6. As PUB-HP-01 through marital_status (Single).
 7. savings — **£16,000 or more**, press **Continue**.
 
 **Expected:**
 - Next URL contains `/questions/benefit` (savings-extra page is skipped).
-- HP-01 confirmation behaviour applies.
+- PUB-HP-01 confirmation behaviour applies.
 
 ---
 
-### HP-13 — No NI number, Home Office number, single → HWF reference [AUTO]
+### PUB-HP-13 — No NI number, Home Office number, single → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
@@ -385,12 +385,12 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### HP-14 — Probate details → HWF reference [AUTO]
+### PUB-HP-14 — Probate details → HWF reference [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–12. As HP-01 through income_period.
+1–12. As PUB-HP-01 through income_period.
 13. **Are you paying a fee for a probate case?** — Select **Yes**; enter a name of deceased and a valid
     date of death (not in the future), press **Continue**.
 14–19. Continue claim (No), dob, personal_detail, address, email, apply_type (Online service).
@@ -411,7 +411,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-01 — Fee: empty submit rejects [AUTO]
+### PUB-VAL-01 — Fee: empty submit rejects [AUTO]
 
 **Steps:**
 1. Open fee question (checklist → Continue).
@@ -424,7 +424,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-02 — Fee: Yes selected, no date supplied [AUTO]
+### PUB-VAL-02 — Fee: Yes selected, no date supplied [AUTO]
 
 **Steps:**
 1. Open fee question.
@@ -437,7 +437,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-03 — Fee: date in the future rejected [AUTO]
+### PUB-VAL-03 — Fee: date in the future rejected [AUTO]
 
 **Steps:**
 1. Select **Yes** on fee; enter a date in the future; press **Continue**.
@@ -447,7 +447,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-04 — Fee: date exceeds 3 months rejected [AUTO]
+### PUB-VAL-04 — Fee: date exceeds 3 months rejected [AUTO]
 
 **Steps:**
 1. Select **Yes** on fee; enter a date more than 3 months ago; press **Continue**.
@@ -457,7 +457,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-05 — Form name: empty submit rejects [AUTO]
+### PUB-VAL-05 — Form name: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach form_name question.
@@ -468,7 +468,7 @@ income_period → probate → claim → dob → personal_detail → applicant_ad
 
 ---
 
-### VAL-06 — Form name: HwF form numbers rejected (COP44A, EX160) [AUTO]
+### PUB-VAL-06 — Form name: HwF form numbers rejected (COP44A, EX160) [AUTO]
 
 **Steps:**
 1. Reach form_name.
@@ -484,7 +484,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-07 — Apply on behalf: empty submit rejects [AUTO]
+### PUB-VAL-07 — Apply on behalf: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach applying_on_behalf.
@@ -495,7 +495,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-08 — Legal representative detail: missing first name [AUTO]
+### PUB-VAL-08 — Legal representative detail: missing first name [AUTO]
 
 **Steps:**
 1. Reach legal_representative_detail (via applying_on_behalf Yes → legal_representative).
@@ -506,7 +506,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-09 — Over 16: empty submit rejects [AUTO]
+### PUB-VAL-09 — Over 16: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach over_16 question (via applying_on_behalf Yes → representative → detail filled).
@@ -517,7 +517,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-10 — National Insurance: empty submit rejects [AUTO]
+### PUB-VAL-10 — National Insurance: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach national_insurance.
@@ -528,7 +528,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-11 — National Insurance: invalid format rejected [AUTO]
+### PUB-VAL-11 — National Insurance: invalid format rejected [AUTO]
 
 **Steps:**
 1. Reach national_insurance; enter `AB123` (too short/invalid format); press **Continue**.
@@ -538,7 +538,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-12 — Home Office: empty submit rejects [AUTO]
+### PUB-VAL-12 — Home Office: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach home_office (via national_insurance → No).
@@ -549,7 +549,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-13 — Home Office: invalid format rejected [AUTO]
+### PUB-VAL-13 — Home Office: invalid format rejected [AUTO]
 
 **Steps:**
 1. Reach home_office; enter `INVALID`; press **Continue**.
@@ -559,7 +559,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-14 — Marital status: empty submit rejects [AUTO]
+### PUB-VAL-14 — Marital status: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach marital_status.
@@ -570,7 +570,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-15 — Savings: empty submit rejects [AUTO]
+### PUB-VAL-15 — Savings: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -581,7 +581,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-16 — Savings extra: blank amount (not over 66) rejected [AUTO]
+### PUB-VAL-16 — Savings extra: blank amount (not over 66) rejected [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment_extra (via savings → Between £4,250 and £15,999).
@@ -592,7 +592,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-17 — Savings extra: amount out of range rejected [AUTO]
+### PUB-VAL-17 — Savings extra: amount out of range rejected [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment_extra; select **No** (not over 66);
@@ -603,7 +603,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-18 — Benefits: empty submit rejects [AUTO]
+### PUB-VAL-18 — Benefits: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach benefit question.
@@ -614,7 +614,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-19 — Dependent: empty submit rejects (no option selected) [AUTO]
+### PUB-VAL-19 — Dependent: empty submit rejects (no option selected) [AUTO]
 
 **Steps:**
 1. Reach dependent question.
@@ -625,7 +625,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-20 — Dependent: Yes but no age range (child count without age bands) [AUTO]
+### PUB-VAL-20 — Dependent: Yes but no age range (child count without age bands) [AUTO]
 
 **Steps:**
 1. Reach dependent question; select **Yes** with 1 child; press **Continue**.
@@ -635,7 +635,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-21 — Income kind: empty submit rejects [AUTO]
+### PUB-VAL-21 — Income kind: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach income_kind.
@@ -646,7 +646,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-22 — Income kind: child benefit selected with no children [AUTO]
+### PUB-VAL-22 — Income kind: child benefit selected with no children [AUTO]
 
 **Steps:**
 1. Reach income_kind (after answering dependent with **No** children).
@@ -658,7 +658,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-23 — Probate: empty submit rejects [AUTO]
+### PUB-VAL-23 — Probate: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach probate question.
@@ -669,7 +669,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-24 — Probate: Yes, missing name of deceased [AUTO]
+### PUB-VAL-24 — Probate: Yes, missing name of deceased [AUTO]
 
 **Steps:**
 1. Reach probate; select **Yes**; press **Continue** without entering a name.
@@ -679,7 +679,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-25 — Probate: future date of death rejected [AUTO]
+### PUB-VAL-25 — Probate: future date of death rejected [AUTO]
 
 **Steps:**
 1. Reach probate; select **Yes**; enter a name; enter a date of death in the future; press **Continue**.
@@ -689,7 +689,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-26 — Probate: invalid date of death format rejected [AUTO]
+### PUB-VAL-26 — Probate: invalid date of death format rejected [AUTO]
 
 **Steps:**
 1. Reach probate; select **Yes**; enter a name; enter `99/99/9999`; press **Continue**.
@@ -699,7 +699,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-27 — Claim: empty submit rejects [AUTO]
+### PUB-VAL-27 — Claim: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach claim question.
@@ -710,7 +710,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-28 — Claim: Yes, missing number [AUTO]
+### PUB-VAL-28 — Claim: Yes, missing number [AUTO]
 
 **Steps:**
 1. Reach claim; select **Yes**; press **Continue** without entering a number.
@@ -720,7 +720,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-29 — Claim: number exceeds 25 characters [AUTO]
+### PUB-VAL-29 — Claim: number exceeds 25 characters [AUTO]
 
 **Steps:**
 1. Reach claim; select **Yes**; enter a string of 26 characters; press **Continue**.
@@ -730,7 +730,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-30 — Date of birth: empty submit rejects [AUTO]
+### PUB-VAL-30 — Date of birth: empty submit rejects [AUTO]
 
 **Steps:**
 1. Reach dob question.
@@ -741,7 +741,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-31 — Date of birth: under 15 rejected [AUTO]
+### PUB-VAL-31 — Date of birth: under 15 rejected [AUTO]
 
 **Steps:**
 1. Reach dob; enter a date less than 15 years ago; press **Continue**.
@@ -751,7 +751,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-32 — Date of birth: invalid format rejected [AUTO]
+### PUB-VAL-32 — Date of birth: invalid format rejected [AUTO]
 
 **Steps:**
 1. Reach dob; enter `99/99/9999`; press **Continue**.
@@ -761,7 +761,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-33 — Married: partner date of birth missing [AUTO]
+### PUB-VAL-33 — Married: partner date of birth missing [AUTO]
 
 **Steps:**
 1. Reach dob as a married applicant; enter own DOB; leave partner DOB blank; press **Continue**.
@@ -771,7 +771,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-34 — Personal details: missing first name [AUTO]
+### PUB-VAL-34 — Personal details: missing first name [AUTO]
 
 **Steps:**
 1. Reach personal_detail; enter last name only; press **Continue**.
@@ -781,7 +781,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-35 — Personal details: missing last name [AUTO]
+### PUB-VAL-35 — Personal details: missing last name [AUTO]
 
 **Steps:**
 1. Reach personal_detail; enter first name only; press **Continue**.
@@ -791,7 +791,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-36 — Personal details: special characters in name rejected [AUTO]
+### PUB-VAL-36 — Personal details: special characters in name rejected [AUTO]
 
 **Steps:**
 1. Reach personal_detail; enter first name `Test<>`; enter a last name; press **Continue**.
@@ -801,7 +801,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-37 — Address: missing house number and street [AUTO]
+### PUB-VAL-37 — Address: missing house number and street [AUTO]
 
 **Steps:**
 1. Reach applicant_address; enter postcode only; press **Continue**.
@@ -811,7 +811,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-38 — Address: missing postcode [AUTO]
+### PUB-VAL-38 — Address: missing postcode [AUTO]
 
 **Steps:**
 1. Reach applicant_address; enter house/street and town only; press **Continue**.
@@ -821,7 +821,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-39 — Address: invalid postcode format [AUTO]
+### PUB-VAL-39 — Address: invalid postcode format [AUTO]
 
 **Steps:**
 1. Reach applicant_address; enter address; enter postcode with special characters (e.g. `SW1H@`);
@@ -832,7 +832,7 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-40 — Contact: invalid email rejected [AUTO]
+### PUB-VAL-40 — Contact: invalid email rejected [AUTO]
 
 **Steps:**
 1. Reach contact; enter `notanemail`; press **Continue**.
@@ -843,10 +843,10 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-41 — Summary: submit without declaration [AUTO]
+### PUB-VAL-41 — Summary: submit without declaration [AUTO]
 
 **Steps:**
-1. Reach summary (via HP-01 steps 1–18).
+1. Reach summary (via PUB-HP-01 steps 1–18).
 2. Press **Submit application and continue** without selecting who is completing the application.
 
 **Expected:**
@@ -856,10 +856,10 @@ Repeat with `EX160`.
 
 ---
 
-### VAL-42 — Confirmation: finish without checkbox [AUTO]
+### PUB-VAL-42 — Confirmation: finish without checkbox [AUTO]
 
 **Steps:**
-1. Reach confirmation (via HP-01 steps 1–19).
+1. Reach confirmation (via PUB-HP-01 steps 1–19).
 2. Press **Finish** without ticking the confirmation checkbox.
 
 **Expected:**
@@ -870,7 +870,7 @@ Repeat with `EX160`.
 
 ## Section 4 — Branch Scenarios
 
-### BR-01 — No NI → Home Office → continues to marital status [AUTO]
+### PUB-BR-01 — No NI → Home Office → continues to marital status [AUTO]
 
 **Starting state:** Home page.
 
@@ -886,12 +886,12 @@ Repeat with `EX160`.
 
 ---
 
-### BR-02 — Yes to benefits → income questions skipped → probate next [AUTO]
+### PUB-BR-02 — Yes to benefits → income questions skipped → probate next [AUTO]
 
 **Starting state:** Home page.
 
 **Steps:**
-1–7. As HP-01 through savings.
+1–7. As PUB-HP-01 through savings.
 8. benefit — Select **Yes**, press **Continue**.
 
 **Expected:**
@@ -899,7 +899,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-03 — Married → partner national insurance question shown [AUTO]
+### PUB-BR-03 — Married → partner national insurance question shown [AUTO]
 
 **Steps:**
 1. fee (No), form_name, applying_on_behalf (No), national_insurance (Yes, `JL806367D`).
@@ -910,7 +910,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-04 — Single → partner NI question skipped [AUTO]
+### PUB-BR-04 — Single → partner NI question skipped [AUTO]
 
 **Steps:**
 1. fee (No), form_name, applying_on_behalf (No), national_insurance (Yes, `JL806367D`).
@@ -921,7 +921,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-05 — Savings between £4,250 and £15,999 → savings extra shown [AUTO]
+### PUB-BR-05 — Savings between £4,250 and £15,999 → savings extra shown [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -932,7 +932,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-06 — Savings less than £4,250 → savings extra skipped [AUTO]
+### PUB-BR-06 — Savings less than £4,250 → savings extra skipped [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -943,7 +943,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-07 — Savings £16,000 or more → savings extra skipped [AUTO]
+### PUB-BR-07 — Savings £16,000 or more → savings extra skipped [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment.
@@ -954,7 +954,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-08 — Applying on behalf, under 16 → skips NI, goes to savings [AUTO]
+### PUB-BR-08 — Applying on behalf, under 16 → skips NI, goes to savings [AUTO]
 
 **Steps:**
 1. fee (No), form_name, applying_on_behalf (Yes).
@@ -968,7 +968,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-09 — Applying on behalf (No) → representative questions skipped [AUTO]
+### PUB-BR-09 — Applying on behalf (No) → representative questions skipped [AUTO]
 
 **Steps:**
 1. fee (No), form_name.
@@ -980,7 +980,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-10 — Refund skips apply_type (non-representative) [AUTO]
+### PUB-BR-10 — Refund skips apply_type (non-representative) [AUTO]
 
 **Steps:**
 1. fee — Yes (refund), enter valid date within 3 months.
@@ -994,9 +994,9 @@ Repeat with `EX160`.
 
 ---
 
-### BR-11 — Representative refund — apply_type is NOT skipped [AUTO]
+### PUB-BR-11 — Representative refund — apply_type is NOT skipped [AUTO]
 
-> See HP-09 for full steps.
+> See PUB-HP-09 for full steps.
 
 **Expected:**
 - After address the URL contains `/questions/apply_type`
@@ -1004,7 +1004,7 @@ Repeat with `EX160`.
 
 ---
 
-### BR-12 — Savings extra: over 66 selected → no amount input shown [AUTO]
+### PUB-BR-12 — Savings extra: over 66 selected → no amount input shown [AUTO]
 
 **Steps:**
 1. Reach savings_and_investment_extra (via savings → Between £4,250 and £15,999).
@@ -1018,9 +1018,9 @@ Repeat with `EX160`.
 
 ## Section 5 — Summary (Check Your Answers)
 
-### SUM-01 — Single-applicant summary shows all fields with Change links [AUTO]
+### PUB-SUM-01 — Single-applicant summary shows all fields with Change links [AUTO]
 
-**Starting state:** Complete the journey as HP-01 up to and including apply_type.
+**Starting state:** Complete the journey as PUB-HP-01 up to and including apply_type.
 
 **Steps:**
 1. On the summary page, examine the table.
@@ -1035,9 +1035,9 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-02 — Married-applicant summary shows partner fields [AUTO]
+### PUB-SUM-02 — Married-applicant summary shows partner fields [AUTO]
 
-**Starting state:** Complete HP-05 up to the summary page.
+**Starting state:** Complete PUB-HP-05 up to the summary page.
 
 **Steps:**
 1. Examine the summary table.
@@ -1048,9 +1048,9 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-03 — Representative summary shows representative details [AUTO]
+### PUB-SUM-03 — Representative summary shows representative details [AUTO]
 
-**Starting state:** Complete HP-06 up to the summary page.
+**Starting state:** Complete PUB-HP-06 up to the summary page.
 
 **Steps:**
 1. Examine the summary table.
@@ -1062,9 +1062,9 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-04 — Change link navigates to correct question and returns to summary [AUTO]
+### PUB-SUM-04 — Change link navigates to correct question and returns to summary [AUTO]
 
-**Starting state:** Summary page as in SUM-01.
+**Starting state:** Summary page as in PUB-SUM-01.
 
 **Steps:**
 1. Click **Change** next to **National Insurance number**.
@@ -1078,9 +1078,9 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-05 — Submission service down → error on summary [AUTO]
+### PUB-SUM-05 — Submission service down → error on summary [AUTO]
 
-**Starting state:** Summary page as in SUM-01, but with the staff app stopped.
+**Starting state:** Summary page as in PUB-SUM-01, but with the staff app stopped.
 
 **Steps:**
 1. Select **I am the applicant**; press **Submit application and continue**.
@@ -1092,9 +1092,9 @@ Repeat with `EX160`.
 
 ---
 
-### SUM-06 — Post-submit session cleared (data not persisted) [AUTO]
+### PUB-SUM-06 — Post-submit session cleared (data not persisted) [AUTO]
 
-**Starting state:** Confirmation page from HP-01.
+**Starting state:** Confirmation page from PUB-HP-01.
 
 **Steps:**
 1. Open `/session/start` (or navigate to `http://127.0.0.1:3000/session/start`).
@@ -1108,9 +1108,9 @@ Repeat with `EX160`.
 
 ## Section 6 — Confirmation Pages
 
-### CON-01 — Online confirmation: instructions visible [AUTO]
+### PUB-CON-01 — Online confirmation: instructions visible [AUTO]
 
-**Starting state:** Confirmation page from HP-01.
+**Starting state:** Confirmation page from PUB-HP-01.
 
 **Steps:**
 1. Examine the confirmation page.
@@ -1125,9 +1125,9 @@ Repeat with `EX160`.
 
 ---
 
-### CON-02 — Paper confirmation: instructions visible [AUTO]
+### PUB-CON-02 — Paper confirmation: instructions visible [AUTO]
 
-**Starting state:** Confirmation page from HP-03 (paper service).
+**Starting state:** Confirmation page from PUB-HP-03 (paper service).
 
 **Steps:**
 1. Examine the confirmation page.
@@ -1140,9 +1140,9 @@ Repeat with `EX160`.
 
 ---
 
-### CON-03 — Refund confirmation: instructions visible [AUTO]
+### PUB-CON-03 — Refund confirmation: instructions visible [AUTO]
 
-**Starting state:** Confirmation page from HP-04.
+**Starting state:** Confirmation page from PUB-HP-04.
 
 **Steps:**
 1. Examine the confirmation page.
@@ -1153,9 +1153,9 @@ Repeat with `EX160`.
 
 ---
 
-### CON-04 — Online confirmation: Finish with checkbox ticked → survey redirect [AUTO]
+### PUB-CON-04 — Online confirmation: Finish with checkbox ticked → survey redirect [AUTO]
 
-**Starting state:** Confirmation page from HP-01.
+**Starting state:** Confirmation page from PUB-HP-01.
 
 **Steps:**
 1. Tick the confirmation checkbox.
@@ -1168,7 +1168,7 @@ Repeat with `EX160`.
 
 ## Section 7 — Session Management
 
-### SES-01 — Checklist Continue creates a new session [AUTO]
+### PUB-SES-01 — Checklist Continue creates a new session [AUTO]
 
 **Starting state:** Home page.
 
@@ -1182,7 +1182,7 @@ Repeat with `EX160`.
 
 ---
 
-### SES-02 — Session start creates a new session [AUTO]
+### PUB-SES-02 — Session start creates a new session [AUTO]
 
 **Starting state:** Partway through an application.
 
@@ -1196,7 +1196,7 @@ Repeat with `EX160`.
 
 ---
 
-### SES-03 — Session destroy — clears session and returns to home [AUTO]
+### PUB-SES-03 — Session destroy — clears session and returns to home [AUTO]
 
 **Starting state:** Partway through an application.
 
@@ -1209,7 +1209,7 @@ Repeat with `EX160`.
 
 ---
 
-### SES-04 — Session expired after 60 minutes of inactivity → timeout page [AUTO]
+### PUB-SES-04 — Session expired after 60 minutes of inactivity → timeout page [AUTO]
 
 **Starting state:** Any question page.
 
@@ -1226,7 +1226,7 @@ Repeat with `EX160`.
 
 ## Section 8 — Cookies
 
-### COO-01 — Cookie banner visible on checklist [AUTO]
+### PUB-COO-01 — Cookie banner visible on checklist [AUTO]
 
 **Starting state:** Fresh browser (cookies cleared).
 
@@ -1239,7 +1239,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-02 — Accept analytics cookies dismisses the banner [AUTO]
+### PUB-COO-02 — Accept analytics cookies dismisses the banner [AUTO]
 
 **Steps:**
 1. Open `/checklist` with fresh cookies.
@@ -1251,7 +1251,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-03 — Reject analytics cookies dismisses the banner [AUTO]
+### PUB-COO-03 — Reject analytics cookies dismisses the banner [AUTO]
 
 **Steps:**
 1. Open `/checklist` with fresh cookies.
@@ -1262,7 +1262,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-04 — Cookies page: Save settings with No selected [AUTO]
+### PUB-COO-04 — Cookies page: Save settings with No selected [AUTO]
 
 **Steps:**
 1. Open `/cookies`.
@@ -1275,7 +1275,7 @@ Repeat with `EX160`.
 
 ---
 
-### COO-05 — Cookies page: Save settings with Yes selected [AUTO]
+### PUB-COO-05 — Cookies page: Save settings with Yes selected [AUTO]
 
 **Steps:**
 1. Open `/cookies`.
@@ -1290,7 +1290,7 @@ Repeat with `EX160`.
 
 ## Section 9 — Welsh Language
 
-### WEL-01 — Home page renders in Welsh via Cymraeg link [AUTO]
+### PUB-WEL-01 — Home page renders in Welsh via Cymraeg link [AUTO]
 
 **Starting state:** Home page in English.
 
@@ -1307,7 +1307,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-02 — Checklist renders in Welsh [AUTO]
+### PUB-WEL-02 — Checklist renders in Welsh [AUTO]
 
 **Steps:**
 1. Open `http://127.0.0.1:3000/checklist?locale=cy`.
@@ -1318,7 +1318,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-03 — Question pages render in Welsh [AUTO]
+### PUB-WEL-03 — Question pages render in Welsh [AUTO]
 
 **Steps:**
 1. Navigate through checklist in Welsh and reach the fee question.
@@ -1330,7 +1330,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-04 — Language choice persists through the journey [AUTO]
+### PUB-WEL-04 — Language choice persists through the journey [AUTO]
 
 **Steps:**
 1. Switch to Welsh on the home page.
@@ -1342,7 +1342,7 @@ Repeat with `EX160`.
 
 ---
 
-### WEL-05 — Switch back to English mid-journey [AUTO]
+### PUB-WEL-05 — Switch back to English mid-journey [AUTO]
 
 **Steps:**
 1. Begin a journey in Welsh.
@@ -1356,7 +1356,7 @@ Repeat with `EX160`.
 
 ## Section 10 — Static / Support Pages
 
-### STA-01 — Home page content [AUTO]
+### PUB-STA-01 — Home page content [AUTO]
 
 **Starting state:** Home page.
 
@@ -1379,7 +1379,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-02 — Checklist page content and accordions [AUTO]
+### PUB-STA-02 — Checklist page content and accordions [AUTO]
 
 **Starting state:** `/checklist`.
 
@@ -1399,7 +1399,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-03 — Terms and conditions page [AUTO]
+### PUB-STA-03 — Terms and conditions page [AUTO]
 
 **Starting state:** Any page.
 
@@ -1414,7 +1414,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-04 — Privacy policy page [AUTO]
+### PUB-STA-04 — Privacy policy page [AUTO]
 
 **Steps:**
 1. Open `/privacy-policy`.
@@ -1425,7 +1425,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-05 — Accessibility statement page [AUTO]
+### PUB-STA-05 — Accessibility statement page [AUTO]
 
 **Steps:**
 1. Open `/accessibility-statement`.
@@ -1436,7 +1436,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-06 — Technical help form: validation [AUTO]
+### PUB-STA-06 — Technical help form: validation [AUTO]
 
 **Starting state:** `/ask-for-help`.
 
@@ -1448,7 +1448,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-07 — Technical help form: invalid email rejected [AUTO]
+### PUB-STA-07 — Technical help form: invalid email rejected [AUTO]
 
 **Steps:**
 1. Enter a name and description; enter `notanemail` as the email; press **Continue**.
@@ -1458,7 +1458,7 @@ Repeat with `EX160`.
 
 ---
 
-### STA-08 — Technical help form: valid submit [AUTO]
+### PUB-STA-08 — Technical help form: valid submit [AUTO]
 
 **Starting state:** `/ask-for-help`.
 
@@ -1478,12 +1478,12 @@ Repeat with `EX160`.
 
 ## Section 11 — Employment Tribunal Branch
 
-### ET-01 — Apply type shows Employment tribunal as an option [AUTO]
+### PUB-ET-01 — Apply type shows Employment tribunal as an option [AUTO]
 
 **Starting state:** Apply type question (reached at the end of a standard non-refund non-representative journey).
 
 **Steps:**
-1. Complete the journey as HP-01 through the email step (step 17).
+1. Complete the journey as PUB-HP-01 through the email step (step 17).
 2. Examine the apply_type page.
 
 **Expected:**
@@ -1492,12 +1492,12 @@ Repeat with `EX160`.
 
 ---
 
-### ET-02 — Employment tribunal path: apply type selected → confirmation [AUTO]
+### PUB-ET-02 — Employment tribunal path: apply type selected → confirmation [AUTO]
 
 **Starting state:** Apply type question.
 
 **Steps:**
-1. Reach apply_type (via HP-01 through email).
+1. Reach apply_type (via PUB-HP-01 through email).
 2. Select the Employment tribunal option (exact label to be confirmed from live UI).
 3. Press **Continue**.
 4. On the summary, select **I am the applicant**; press **Submit application and continue**.
@@ -1510,9 +1510,9 @@ Repeat with `EX160`.
 
 ## Section 12 — Summary Change Links (Regression)
 
-### CHG-01 — Change savings navigates to savings question [AUTO]
+### PUB-CHG-01 — Change savings navigates to savings question [AUTO]
 
-**Starting state:** Summary (HP-01 completed through apply_type).
+**Starting state:** Summary (PUB-HP-01 completed through apply_type).
 
 **Steps:**
 1. Click **Change** next to **Savings and investments**.
@@ -1523,9 +1523,9 @@ Repeat with `EX160`.
 
 ---
 
-### CHG-02 — Change marital status to Married inserts partner NI question [AUTO]
+### PUB-CHG-02 — Change marital status to Married inserts partner NI question [AUTO]
 
-**Starting state:** Summary (HP-01 completed, single applicant).
+**Starting state:** Summary (PUB-HP-01 completed, single applicant).
 
 **Steps:**
 1. Click **Change** next to **Status**.
@@ -1537,9 +1537,9 @@ Repeat with `EX160`.
 
 ---
 
-### CHG-03 — Change No to Yes on benefits removes income entries from summary [AUTO]
+### PUB-CHG-03 — Change No to Yes on benefits removes income entries from summary [AUTO]
 
-**Starting state:** Summary (HP-01 completed with No to benefits).
+**Starting state:** Summary (PUB-HP-01 completed with No to benefits).
 
 **Steps:**
 1. Click **Change** next to **Benefits**.
