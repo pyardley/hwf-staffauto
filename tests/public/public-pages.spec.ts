@@ -105,7 +105,7 @@ test.describe('Public application pages', { tag: '@e2e' }, () => {
 
   // PUB-STA-07
 
-  test('PUB-STA-06 Technical help shows the form, rejects blanks, and accepts a complete request', async ({
+  test('PUB-STA-06 Technical help shows the form and rejects blanks', async ({
     helpRequestPage,
     publicPage,
   }) => {
@@ -117,10 +117,20 @@ test.describe('Public application pages', { tag: '@e2e' }, () => {
     await expect(publicPage.getByText('we cannot offer legal advice')).toBeVisible();
     await helpRequestPage.continue();
     await expect(publicPage.getByRole('alert')).toBeVisible();
+  });
+
+  // PUB-STA-07
+
+  test('PUB-STA-07 Technical help rejects an invalid email', async ({
+    helpRequestPage,
+    publicPage,
+  }) => {
+    await helpRequestPage.goto();
     await helpRequestPage.fill('Test User', 'notanemail', 'I need help completing my application');
     await helpRequestPage.continue();
-    await expect(publicPage.getByRole('heading', { name: 'Ask for technical help' })).toHaveCount(0);
-    await expect(publicPage.getByText(/valid email/i)).toHaveCount(0);
+    await expect(publicPage.getByRole('heading', { level: 1 })).toHaveText('Ask for technical help');
+    await expect(publicPage.getByRole('alert')).toBeVisible();
+    await expect(publicPage.getByText(/valid email/i)).toBeVisible();
   });
 
   // PUB-STA-08

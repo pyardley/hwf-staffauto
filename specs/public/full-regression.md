@@ -1454,7 +1454,8 @@ Repeat with `EX160`.
 1. Enter a name and description; enter `notanemail` as the email; press **Continue**.
 
 **Expected:**
-- The live form only requires an email to be present, so `notanemail` is accepted.
+- Page stays on **Ask for technical help**.
+- An error asks for a valid email address.
 
 ---
 

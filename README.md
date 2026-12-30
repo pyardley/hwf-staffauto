@@ -297,10 +297,10 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 248 | about 48 minutes |
-| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 415 | about 1 hour |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 249 | about 48 minutes |
+| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 418 | about 1 hour |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 4 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 246 | about 48 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 247 | about 48 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 4 | under 1 minute |
 | Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 7 | under 1 minute |
 | Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 26 | about 2 minutes |
@@ -315,12 +315,12 @@ Counts are the tests Playwright lists for that command, including the setup sign
 | Public application | `npx playwright test tests/public/online-application.spec.ts --project=chromium` | Checklist, refund validation, applicant, litigation friend, savings reject, refund skip, and confirmation or summary validation | 9 | about 1 minute |
 | Public regression | `npx playwright test tests/public/public-regression.spec.ts --project=chromium` | Home, cookies, help, question validation, married, savings extra, benefits, Home Office, legal representative, paper, probate, Welsh, static pages, and ET1 | 22 | about 2 minutes |
 | Public journeys | `npx playwright test tests/public/public-journeys.spec.ts --project=chromium` | Under-16, legal representative refund, over 66 savings, Home Office skip, summary, Change links, and confirmation | 19 | about 2 minutes |
-| Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, and session | 16 | about 2 minutes |
+| Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, and session | 18 | about 2 minutes |
 | Staff app down | `npx playwright test --project=staff-down --no-deps` | PUB-SUM-05, with the staff app stopped. The full suite runs this project last | 1 | about 2 minutes |
 | Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, and address | 17 | about 1 minute |
 | Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, and terms | 5 | about 1 minute |
 | Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, admin, and roles | 165 | about 40 minutes |
-| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 85 | about 8 minutes |
+| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 86 | about 8 minutes |
 
 ## What the suite covers
 
@@ -593,7 +593,7 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - The home page, checklist accordions, cookies page, cookie banner, technical-help form, and the terms, privacy, and accessibility pages render.
 - Cymraeg opens the Welsh home page. The Welsh checklist and fee question stay in Welsh, and **English** switches back.
 - Checklist **Continue** and `/session/start` create a fresh application. Session finish opens the exit survey. An expired session returns home with the timeout message. A new application after confirmation does not keep the previous form number.
-- The technical-help form rejects blanks. The live form only requires an email to be present. Local development has no `NOTIFY_TECHNICAL_FORM`, so a complete request leaves the form and then raises a missing template id.
+- The technical-help form rejects blanks and an invalid email address. Local development has no `NOTIFY_TECHNICAL_FORM`, so a complete request leaves the form and then raises a missing template id.
 - Stopping the staff app leaves the citizen without a reference. Local development shows the connection error.
 
 ### Public validation (`tests/public/public-validation.spec.ts`)

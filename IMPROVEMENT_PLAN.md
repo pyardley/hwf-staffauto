@@ -24,7 +24,7 @@ Estimates are for the coding agent doing the work. Most of the time is test runs
 
 **Done when:** `npm run lint` has no errors, `npm run typecheck` passes, every test has a tag, and the workflow passes on GitHub.
 
-Local checks on 29 December 2026: lint 0 errors, typecheck passed, `--list --grep-invert "@smoke|@e2e"` found no tests. The GitHub workflow has not run: that needs a commit and a push.
+Local checks on 29 December 2026: lint 0 errors, typecheck passed, `--list --grep-invert "@smoke|@e2e"` found no tests. The GitHub workflow passed on `main` after commit `3840ebf`.
 
 ## Phase 2: Make results honest
 
@@ -95,4 +95,6 @@ Chromium on 29 December 2026: ST-8.9, ST-8.16, ST-8.17, ST-8.18, the decision ov
 ## Decisions needed
 
 - [ ] **D1** Should CI eventually run the browser tests? Suggested: decide after phase 3. It means building both Rails apps, PostgreSQL, and Redis in the workflow. The repo is public, so uploaded traces could expose test credentials.
-- [ ] **D2** Is it a defect that the technical help form accepts `notanemail`? PUB-STA-07 is titled "invalid email rejected", but its test asserts that the address is accepted. If it is a defect, the test should fail or be marked as a known issue.
+- [x] **D2** Is it a defect that the technical help form accepts `notanemail`? PUB-STA-07 is titled "invalid email rejected", but its test asserts that the address is accepted. If it is a defect, the test should fail or be marked as a known issue.
+
+Decided 30 December 2026: an invalid email on the technical help form is a defect. PUB-STA-07 now expects an error, and the test fails when no error message is shown.
