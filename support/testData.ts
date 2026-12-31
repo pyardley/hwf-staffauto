@@ -54,6 +54,33 @@ export function dateParts(date: Date): DateParts {
   };
 }
 
+const GOV_UK_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+export function govUkLong(parts: DateParts) {
+  return `${Number(parts.day)} ${GOV_UK_MONTHS[Number(parts.month) - 1]} ${parts.year}`;
+}
+
+export function slashDate(parts: DateParts) {
+  return `${parts.day.padStart(2, '0')}/${parts.month.padStart(2, '0')}/${parts.year}`;
+}
+
+export function spacedNi(niNumber: string) {
+  return niNumber.replace(/(.{2})/g, '$1 ').trim();
+}
+
 export function monthsAgo(months: number) {
   const date = new Date();
   date.setMonth(date.getMonth() - months);

@@ -1026,12 +1026,14 @@ Repeat with `EX160`.
 1. On the summary page, examine the table.
 
 **Expected:**
-- The summary table includes rows for: Form name or number, Fee paid, National Insurance number, Status,
+- The summary table includes rows for: Fee paid, National Insurance number, Status,
   Savings and investments, Benefits, Children, Total income, Income type, Probate case, Claim number,
   Date of birth, Full name, Address, Email.
 - Each row has a **Change** link.
+- Fee paid is **No**, status is **Single**, savings are **Less than £4,250**, benefits are **Not receiving eligible benefits**, and children and probate are **No**.
+- The National Insurance number, date of birth, full name, address, and email match the answers just entered.
 - The income value is formatted as **£5,000** and the period shown is **Last calendar month**.
-- **Apply type** (Online service) is shown.
+- **Court or tribunal application** is **Online service**.
 
 ---
 
@@ -1552,6 +1554,30 @@ Repeat with `EX160`.
 - The benefit answer shows **Receiving eligible benefits**.
 
 ---
+
+### PUB-CHG-04 — Each summary Change link opens the matching question [AUTO]
+
+**Starting state:** Summary (PUB-HP-01 completed through apply_type).
+
+**Steps:**
+1. Click each **Change** link on the summary and return to the summary.
+
+**Expected:**
+- **Fee paid** opens `/questions/fee`.
+- **National Insurance number** opens `/questions/national_insurance`.
+- **Status** opens `/questions/marital_status`.
+- **Savings and investments** opens `/questions/savings_and_investment`.
+- **Benefits** opens `/questions/benefit`.
+- **Children** opens `/questions/dependent`.
+- **Change income** beside **Total income** opens `/questions/income_period`.
+- **Income type** opens `/questions/income_kind`.
+- **Probate case** opens `/questions/probate`.
+- **Claim number** opens `/questions/claim`.
+- **Date of birth** opens `/questions/dob`.
+- **Full name** opens `/questions/personal_detail`.
+- **Address** opens `/questions/applicant_address`.
+- **Email** opens `/questions/contact`.
+- **Court or tribunal application** opens `/questions/apply_type`.
 
 ---
 

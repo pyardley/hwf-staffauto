@@ -529,9 +529,10 @@
 **Status**: Already automated (`tests/staff/paper/paper-application.spec.ts`)  
 **Starting state**: Check details page.  
 **Steps**
-1. Click the **Change** link beside **Last name**.
-2. Edit the last name and press **Next** until Check details is shown again.  
-**Expected**: The change link opens Personal details for the same application. The updated last name appears on Check details. No reference is issued until the application is completed.
+1. Open each **Change** link on Check details and return to Check details.
+2. Click the **Change** link beside **Full name**.
+3. Edit the last name and press **Next** until Check details is shown again.  
+**Expected**: Each change link opens the page that collected that answer. The Full name change link opens Personal details for the same application. The updated last name appears on Check details. No reference is issued until the application is completed.
 
 ---
 

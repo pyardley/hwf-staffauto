@@ -8,13 +8,23 @@ import {
   reachDeclaration,
   reachIncome,
   reachSavings,
+  reachRefundSummary,
   reachSummary,
   startPaperApplication,
   submitFeeStatus,
   submitPersonalDetails,
   applicationId,
 } from '@support/staff/paper/steps';
-import { alexTaylor, dateParts, litigationFriend, monthsAgo, standardFee } from '@support/testData';
+import { applicantIncomeKindLabel } from '@support/incomeKinds';
+import {
+  alexTaylor,
+  dateParts,
+  govUkLong,
+  litigationFriend,
+  monthsAgo,
+  spacedNi,
+  standardFee,
+} from '@support/testData';
 
 const applicantName = `${alexTaylor.firstName} ${alexTaylor.lastName}`;
 
@@ -539,15 +549,34 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
 
     await expect(page).toHaveURL(summaryPage.path);
     await expect(summaryPage.heading()).toHaveText('Check details');
+    await expect(page.getByRole('heading', { name: 'Date received and fee status', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Personal details', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Application details', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Savings and investments', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Benefits', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Children', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Income', level: 2 })).toBeVisible();
-    await expect(page.getByText(applicantName)).toBeVisible();
-    await expect(page.getByText('N1')).toBeVisible();
-    await expect(page.getByText('CASE123')).toBeVisible();
-    await expect(page.getByText('800')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Declaration and statement of truth', level: 2 })).toBeVisible();
+    await expect(summaryPage.valueFor('Date received')).toHaveText(govUkLong(dateParts(new Date())));
+    await expect(summaryPage.valueFor('Refund request')).toHaveText('No');
+    await expect(summaryPage.valueFor('Full name')).toHaveText(applicantName);
+    await expect(summaryPage.valueFor('Date of birth')).toHaveText(govUkLong(alexTaylor));
+    await expect(summaryPage.valueFor('Applicant over 16')).toHaveText('Yes');
+    await expect(summaryPage.valueFor('National Insurance number')).toHaveText(spacedNi(alexTaylor.niNumber ?? ''));
+    await expect(summaryPage.valueFor('Status')).toHaveText('Single');
+    await expect(summaryPage.valueFor('Fee')).toHaveText('£100.00');
+    await expect(summaryPage.valueFor('Jurisdiction')).toHaveText(applicationDetailsPage.lastJurisdiction);
+    await expect(summaryPage.valueFor('Form number')).toHaveText('N1');
+    await expect(summaryPage.valueFor('Case number')).toHaveText('CASE123');
+    await expect(summaryPage.valueFor('Less than £4,250')).toHaveText('Yes');
+    await expect(summaryPage.valueFor('Benefits declared in application')).toHaveText('No');
+    await expect(
+      summaryPage.valueFor('Applicant has children living with them or that they are financially supporting'),
+    ).toHaveText('No');
+    await expect(summaryPage.valueFor('Total income')).toHaveText('£800');
+    await expect(summaryPage.valueFor('Income period')).toHaveText('Last calendar month');
+    await expect(summaryPage.valueFor("Applicant's income type")).toHaveText(applicantIncomeKindLabel('wage'));
+    await expect(summaryPage.valueFor('Declaration and statement of truth signed by')).toHaveText('Applicant');
   });
 
   // PAPER-21
@@ -734,6 +763,47 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     };
     await reachSummary(journey);
     const id = applicationId(page);
+    const changes = [
+      { field: 'Date received', path: feeStatusPage.path, heading: 'Date received and fee status' },
+      { field: 'Refund request', path: feeStatusPage.path, heading: 'Date received and fee status' },
+      { field: 'Full name', path: personalDetailsPage.path, heading: 'Personal details' },
+      { field: 'Date of birth', path: personalDetailsPage.path, heading: 'Personal details' },
+      { field: 'Applicant over 16', path: personalDetailsPage.path, heading: 'Personal details' },
+      { field: 'National Insurance number', path: personalDetailsPage.path, heading: 'Personal details' },
+      { field: 'Status', path: personalDetailsPage.path, heading: 'Personal details' },
+      { field: 'Fee', path: applicationDetailsPage.path, heading: 'Application details' },
+      { field: 'Jurisdiction', path: applicationDetailsPage.path, heading: 'Application details' },
+      { field: 'Form number', path: applicationDetailsPage.path, heading: 'Application details' },
+      { field: 'Case number', path: applicationDetailsPage.path, heading: 'Application details' },
+      { field: 'Less than £4,250', path: savingsInvestmentsPage.path, heading: 'Savings and investments' },
+      { field: 'Benefits declared in application', path: benefitsPage.path, heading: 'Benefits the applicant is receiving' },
+      {
+        field: 'Applicant has children living with them or that they are financially supporting',
+        path: childrenPage.path,
+        heading: 'Children',
+      },
+      { field: 'Total income', path: incomePage.path, heading: 'Income' },
+      { field: 'Income period', path: incomePage.path, heading: 'Income' },
+      {
+        field: "Applicant's income type",
+        path: incomeKindPage.path,
+        heading: 'Type of income the applicant is receiving',
+      },
+      {
+        field: 'Declaration and statement of truth signed by',
+        path: declarationPage.path,
+        heading: 'Declaration and statement of truth',
+      },
+    ];
+
+    for (const change of changes) {
+      await expect(summaryPage.changeLink(change.field)).toBeVisible();
+      await summaryPage.change(change.field);
+      await expect(page).toHaveURL(change.path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(change.heading);
+      await page.goto(`/applications/${id}/summary`);
+      await expect(summaryPage.heading()).toHaveText('Check details');
+    }
 
     await summaryPage.changeFullName();
     await expect(page).toHaveURL(personalDetailsPage.path);
@@ -744,5 +814,55 @@ test.describe('Paper application after Start now', { tag: ['@e2e'] }, () => {
     await expect(page).toHaveURL(new RegExp(`/applications/${id}/summary$`));
     await expect(page.getByText(`${alexTaylor.firstName} Jordan`)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Application complete' })).toHaveCount(0);
+  });
+
+  // PAPER-26
+
+  // PAPER-20
+
+  test('PAPER-26 Refund Check details shows the fee paid date and Change links', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+  }) => {
+    await reachRefundSummary({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+    });
+    const id = applicationId(page);
+    const today = govUkLong(dateParts(new Date()));
+
+    await expect(page).toHaveURL(summaryPage.path);
+    await expect(summaryPage.heading()).toHaveText('Check details');
+    await expect(summaryPage.valueFor('Date received')).toHaveText(today);
+    await expect(summaryPage.valueFor('Refund request')).toHaveText('Yes');
+    await expect(summaryPage.valueFor('Date fee paid')).toHaveText(today);
+    await expect(summaryPage.valueFor('Full name')).toHaveText(applicantName);
+    await expect(summaryPage.valueFor('Fee')).toHaveText('£100.00');
+
+    for (const field of ['Date received', 'Refund request', 'Date fee paid']) {
+      await summaryPage.change(field);
+      await expect(page).toHaveURL(feeStatusPage.path);
+      await expect(feeStatusPage.heading()).toHaveText('Date received and fee status');
+      await page.goto(`/applications/${id}/summary`);
+      await expect(summaryPage.heading()).toHaveText('Check details');
+    }
   });
 });

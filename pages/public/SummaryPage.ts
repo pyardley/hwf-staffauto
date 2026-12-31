@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { PublicPage } from './PublicPage';
+import { changeLinkName, summaryListValue } from '@support/summaryList';
 
 export class SummaryPage extends PublicPage {
   readonly path = /\/applications\/[^/]+\/summary(?:\?|$)/;
@@ -27,7 +28,15 @@ export class SummaryPage extends PublicPage {
     await this.page.getByRole('button', { name: 'Get a reference number and continue' }).click();
   }
 
+  valueFor(label: string) {
+    return summaryListValue(this.page, label);
+  }
+
+  changeLink(question: string) {
+    return this.page.getByRole('link', { name: changeLinkName(question) });
+  }
+
   async change(question: string) {
-    await this.page.getByRole('link', { name: new RegExp(`Change\\s*${question}`, 'i') }).click();
+    await this.changeLink(question).click();
   }
 }

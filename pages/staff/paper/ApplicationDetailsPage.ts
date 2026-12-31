@@ -3,14 +3,24 @@ import { FormPage } from './FormPage';
 
 export class ApplicationDetailsPage extends FormPage {
   readonly path = /\/applications\/\d+\/details$/;
+  lastJurisdiction = '';
 
   constructor(page: Page) {
     super(page);
   }
 
+  async firstJurisdictionName() {
+    const radio = this.page.getByRole('group', { name: 'Select jurisdiction' }).getByRole('radio').first();
+    return radio.evaluate((element) => {
+      const input = element as HTMLInputElement;
+      return input.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    });
+  }
+
   async selectFirstJurisdiction() {
     const group = this.page.getByRole('group', { name: 'Select jurisdiction' });
     await group.getByRole('radio').first().check();
+    this.lastJurisdiction = await this.firstJurisdictionName();
   }
 
   async fillStandard(fee: string) {

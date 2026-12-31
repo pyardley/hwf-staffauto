@@ -4,7 +4,8 @@ import { matchLetterTemplate } from '@support/letterTemplates';
 import { createIncompleteOnlineApplication } from '@support/staff/createIncompleteOnlineApplication';
 import { completeOnlineApplication } from '@support/staff/online/completeOnlineApplication';
 import { submitPublicReference } from '@support/staff/online/submitPublicReference';
-import { alexTaylor, dateParts, feeManager } from '@support/testData';
+import { applicantIncomeKindLabel } from '@support/incomeKinds';
+import { alexTaylor, dateParts, feeManager, govUkLong, spacedNi } from '@support/testData';
 
 test.describe('Process an online application', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
@@ -322,5 +323,71 @@ test.describe('Process an online application', { tag: '@e2e' }, () => {
 
     await expect(page).toHaveURL(/\/evidence_checks\/\d+\/hmrc\/new$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('For HMRC income checking');
+  });
+
+  // ONLINE-08
+
+  // ONLINE-05
+
+  test('ONLINE-08 Check details shows the entered answers and Change links', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference({
+      publicHomePage,
+      checklistPage,
+      questionPage,
+      publicSummaryPage,
+      publicConfirmationPage,
+    });
+    const received = dateParts(new Date());
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', received, 'C100');
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.heading()).toHaveText('Check details');
+    await expect(onlineCheckDetailsPage.valueFor('Date received')).toHaveText(govUkLong(received));
+    await expect(onlineCheckDetailsPage.valueFor('Refund request')).toHaveText('No');
+    await expect(onlineCheckDetailsPage.valueFor('Full name')).toHaveText(
+      `${alexTaylor.firstName} ${alexTaylor.lastName}`,
+    );
+    await expect(onlineCheckDetailsPage.valueFor('Date of birth')).toHaveText(govUkLong(alexTaylor));
+    await expect(onlineCheckDetailsPage.valueFor('National Insurance number')).toHaveText(
+      spacedNi(alexTaylor.niNumber ?? ''),
+    );
+    await expect(onlineCheckDetailsPage.valueFor('Status')).toHaveText('Single');
+    await expect(onlineCheckDetailsPage.valueFor('Fee')).toHaveText('£100.00');
+    await expect(onlineCheckDetailsPage.valueFor('Jurisdiction')).toHaveText(
+      onlineApplicationDetailsPage.lastJurisdiction,
+    );
+    await expect(onlineCheckDetailsPage.valueFor('Form number')).toHaveText('C100');
+    await expect(onlineCheckDetailsPage.valueFor('Less than £4,250')).toHaveText('Yes');
+    await expect(onlineCheckDetailsPage.valueFor('Benefits declared in application')).toHaveText('No');
+    await expect(
+      onlineCheckDetailsPage.valueFor('Applicant has children living with them or that they are financially supporting'),
+    ).toHaveText('No');
+    await expect(onlineCheckDetailsPage.valueFor('Total income')).toHaveText('£5,000.00');
+    await expect(onlineCheckDetailsPage.valueFor('Income period')).toHaveText('last calendar month');
+    await expect(onlineCheckDetailsPage.valueFor("Applicant's income type")).toHaveText(
+      applicantIncomeKindLabel('wage'),
+    );
+
+    const summaryUrl = page.url();
+    for (const field of ['Date received', 'Fee', 'Jurisdiction', 'Form number']) {
+      await onlineCheckDetailsPage.change(field);
+      await expect(page).toHaveURL(onlineApplicationDetailsPage.path);
+      await expect(onlineApplicationDetailsPage.heading()).toHaveText('Application details');
+      await page.goto(summaryUrl);
+      await expect(onlineCheckDetailsPage.heading()).toHaveText('Check details');
+    }
   });
 });

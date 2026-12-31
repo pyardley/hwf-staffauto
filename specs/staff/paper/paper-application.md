@@ -322,7 +322,7 @@ Branches from that spine:
 
 - The URL is `/applications/{id}/summary`.
 - The heading is **Check details**.
-- The summary includes the personal details, application details, savings answer, benefits answer, and income just entered.
+- The summary shows the values just entered: date received, refund **No**, full name, date of birth, applicant over 16 **Yes**, National Insurance number, status **Single**, fee `£100.00`, the chosen jurisdiction, form `N1`, case `CASE123`, savings **Less than £4,250** `Yes`, benefits **No**, children **No**, total income `£800`, income period **Last calendar month**, wages as the income type, and declaration signed by **Applicant**.
 
 ## PAPER-21. Children page rejects a blank submit
 
@@ -378,14 +378,29 @@ Branches from that spine:
 
 **Steps**
 
-1. On **Check details**, use the change link for the applicant's last name.
-2. Change the last name and press **Next** until **Check details** is shown again.
+1. On **Check details**, open each **Change** link in turn and return to **Check details**.
+2. Use the **Change** link for **Full name**.
+3. Change the last name and press **Next** until **Check details** is shown again.
 
 **Expected**
 
-- The change link opens Personal details for the same application id.
+- Each **Change** link opens the page that collected that answer: fee status, personal details, application details, savings, benefits, children, income, income type, or the declaration.
+- The **Full name** change link opens Personal details for the same application id.
 - The summary shows the new last name.
 - The application is not given a reference until PAPER-24 is completed.
+
+## PAPER-26. Refund Check details shows the fee paid date and Change links
+
+**Steps**
+
+1. Start a paper application, enter today's date received, answer **Yes** that the fee has already been paid, and enter today as the date the fee was paid.
+2. Complete the rest of the standard journey through to **Check details**.
+3. Open the **Change** links for **Date received**, **Refund request**, and **Date fee paid**.
+
+**Expected**
+
+- **Check details** shows refund **Yes** and today's date as **Date fee paid**.
+- Each of those **Change** links opens **Date received and fee status**.
 
 ## Out of scope for this plan
 

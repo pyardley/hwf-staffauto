@@ -4,9 +4,18 @@ import { DateParts } from '@support/testData';
 
 export class ApplicationDetailsPage extends BasePage {
   readonly path = /\/online_applications\/\d+\/edit(?:\?|$)/;
+  lastJurisdiction = '';
 
   constructor(page: Page) {
     super(page);
+  }
+
+  async firstJurisdictionName() {
+    const radio = this.page.getByRole('group', { name: 'Select jurisdiction' }).getByRole('radio').first();
+    return radio.evaluate((element) => {
+      const input = element as HTMLInputElement;
+      return input.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    });
   }
 
   private async fillDate(prefix: string, parts: DateParts) {
@@ -27,6 +36,7 @@ export class ApplicationDetailsPage extends BasePage {
     await this.fillDate('date_received', received);
     await this.feeField().fill(fee);
     await this.page.getByRole('group', { name: 'Select jurisdiction' }).getByRole('radio').first().check();
+    this.lastJurisdiction = await this.firstJurisdictionName();
     await this.page.getByLabel('Form number').fill(formName);
   }
 

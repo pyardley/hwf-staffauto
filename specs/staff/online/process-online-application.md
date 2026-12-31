@@ -145,6 +145,20 @@ Branches from that spine:
 - Saving the manager opens **Check details**.
 - Do not press **Complete processing** unless the letter for a £10,000.01 fee is the subject of the scenario. The letter rows below use `100.00`.
 
+## ONLINE-08. Check details shows the entered answers and Change links
+
+**Steps**
+
+1. Open **Application details** as in ONLINE-03.
+2. Enter fee `100.00`, choose the office jurisdiction, set date received to today, and enter form name `C100`.
+3. Press **Next**.
+4. On **Check details**, open each staff **Change** link and return to **Check details**.
+
+**Expected**
+
+- **Check details** shows the citizen's name, date of birth, National Insurance number, status, savings, benefits, children, and income, plus the fee, jurisdiction, date received, and form number just entered.
+- **Change** beside **Date received**, **Fee**, **Jurisdiction**, and **Form number** opens **Application details**.
+
 ## Letter rows
 
 Add these rows to `data/letter-scenarios.csv`. Channel is `Online`. The overview, representative, and expected template match the paper rows. The runner must take the public journey for `Online` and the existing **Start now** journey for `Paper`. Until that branch exists, do not add the rows: the current runner would start a paper application for them.

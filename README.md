@@ -297,16 +297,16 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 249 | about 48 minutes |
-| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 418 | about 1 hour |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 252 | about 48 minutes |
+| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 423 | about 1 hour |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 4 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 247 | about 48 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 250 | about 48 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 4 | under 1 minute |
 | Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 7 | under 1 minute |
-| Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 26 | about 2 minutes |
+| Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 27 | about 2 minutes |
 | Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, a benefits full remission, and a decision override | 23 | about 2 minutes |
 | Letter templates | `npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium` | Paper and Online confirmation letters for the CSV scenarios, including refunds, part payment, incorrect evidence, and failed benefit checks | 46 | about 8 minutes |
-| Online processing | `npx playwright test tests/staff/online/process-online-application.spec.ts --project=chromium` | **Look up**, empty fee, completion, processed and incomplete references, fee approval, refund details, and HMRC | 12 | about 2 minutes |
+| Online processing | `npx playwright test tests/staff/online/process-online-application.spec.ts --project=chromium` | **Look up**, empty fee, completion, processed and incomplete references, fee approval, refund details, Check details, and HMRC | 13 | about 2 minutes |
 | Evidence checks | `npx playwright test tests/staff/evidence-checks.spec.ts --project=chromium` | HMRC skip, evidence-request letter, accuracy, income results, refunds after evidence, and return from the queue | 14 | about 2 minutes |
 | Part payments | `npx playwright test tests/staff/part-payments.spec.ts --project=chromium` | Ready payment, payment not ready, show headings, accuracy Yes and No, and return from the queue | 8 | about 2 minutes |
 | Search and lists | `npx playwright test tests/staff/search-and-lists.spec.ts --project=chromium` | Search, processed and deleted details, delete, waiting lists, pagination, completed part payment, and failed-benefit reprocess | 15 | about 2 minutes |
@@ -314,13 +314,13 @@ Counts are the tests Playwright lists for that command, including the setup sign
 | Admin regression | `npx playwright test tests/staff/admin-regression.spec.ts --project=chromium` | Profile restrictions, password change, feedback, invitation form, deleted-user warning, remove, transfer, business entities, manager limits, and a role change | 14 | about 7 minutes |
 | Public application | `npx playwright test tests/public/online-application.spec.ts --project=chromium` | Checklist, refund validation, applicant, litigation friend, savings reject, refund skip, and confirmation or summary validation | 9 | about 1 minute |
 | Public regression | `npx playwright test tests/public/public-regression.spec.ts --project=chromium` | Home, cookies, help, question validation, married, savings extra, benefits, Home Office, legal representative, paper, probate, Welsh, static pages, and ET1 | 22 | about 2 minutes |
-| Public journeys | `npx playwright test tests/public/public-journeys.spec.ts --project=chromium` | Under-16, legal representative refund, over 66 savings, Home Office skip, summary, Change links, and confirmation | 19 | about 2 minutes |
+| Public journeys | `npx playwright test tests/public/public-journeys.spec.ts --project=chromium` | Under-16, legal representative refund, over 66 savings, Home Office skip, summary, Change links, and confirmation | 20 | about 2 minutes |
 | Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, and session | 18 | about 2 minutes |
 | Staff app down | `npx playwright test --project=staff-down --no-deps` | PUB-SUM-05, with the staff app stopped. The full suite runs this project last | 1 | about 2 minutes |
 | Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, and address | 17 | about 1 minute |
 | Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, and terms | 5 | about 1 minute |
-| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, admin, and roles | 165 | about 40 minutes |
-| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 86 | about 8 minutes |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, admin, and roles | 167 | about 40 minutes |
+| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 87 | about 8 minutes |
 
 ## What the suite covers
 
@@ -351,7 +351,8 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - No children, wages, and a last-calendar-month income continue to the declaration. A blank children submit and a blank income submit stay on those pages.
 - The statement of truth must say who signed. **Applicant** goes to **Check details**. **Litigation friend** collects representative names first.
 - Completing an income application opens **For HMRC income checking**, and **Search** on the home page finds that reference.
-- **Change** links on **Check details** return to the earlier page.
+- **Check details** shows the values just entered. Each **Change** link returns to the page that collected that answer.
+- A refund **Check details** page shows the date the fee was paid, and those **Change** links open fee status.
 
 ### Paper regression (`tests/staff/paper/paper-regression.spec.ts`)
 
@@ -376,6 +377,7 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - A public `HWF-` reference opens **Application details**. Look up accepts the reference in lower case.
 - An empty fee stays on **Application details** and asks for the court or tribunal fee.
 - Completing processing opens the digital confirmation, and the confirmation reference is the citizen `HWF-` reference.
+- **Check details** shows the citizen answers and the court details just entered. **Change** links for the staff-entered fields open **Application details**.
 - A completed reference is not opened for processing again.
 - A fee at the approval threshold asks for a manager.
 - An incomplete online application cannot be processed.
@@ -585,7 +587,7 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - An under-16 litigation friend skips National Insurance. A legal representative refund still asks paper or online. Savings between the limits for an applicant over 66 skip the amount. A Home Office number continues to marital status and later skips benefits.
 - Single skips partner National Insurance. Savings under £4,250 skip the extra savings question. Applying on behalf **No** skips the representative questions. Apply type offers **Paper** and **Online service**.
 - The summary lists the single-applicant answers and **Change** links. Married and representative summaries show the extra details.
-- Changing National Insurance updates the summary. Changing status to Married asks for the partner National Insurance number. Changing benefits to **Yes** removes the income answers.
+- Changing National Insurance updates the summary. Changing status to Married asks for the partner National Insurance number. Changing benefits to **Yes** removes the income answers. Each summary **Change** link opens the matching question.
 - Online, paper, and refund confirmation pages show the next-step instructions. Finish with the confirmation checkbox opens the survey.
 
 ### Public pages (`tests/public/public-pages.spec.ts`)
@@ -610,7 +612,7 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 
 ## Not covered
 
-- Every summary **Change** link. The public journeys check National Insurance, savings, status, and benefits.
+- Married, representative, and refund variants of every summary **Change** link. The single-applicant journey opens each **Change** link on the standard summary.
 - Completing a waiting part payment as a letter CSV row. The dedicated part-payment specs cover ready and not-ready processing.
 - The older part-payment letter used when UCD is off.
 - Failed-benefit letters while the DWP evidence check is disabled and paper evidence **No** cannot be processed.

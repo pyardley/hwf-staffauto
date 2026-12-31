@@ -8,7 +8,14 @@ import {
   submitPublicSummary,
 } from '@support/public/onlineApplication';
 import { reachPublicQuestion } from '@support/public/reachQuestion';
-import { alexTaylor, litigationFriend, samPartner } from '@support/testData';
+import {
+  alexTaylor,
+  applicantAddress,
+  applicantEmail,
+  litigationFriend,
+  samPartner,
+  slashDate,
+} from '@support/testData';
 
 test.describe('Public application journeys', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
@@ -159,28 +166,28 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     publicHomePage,
     checklistPage,
     questionPage,
+    publicSummaryPage,
     publicPage,
   }) => {
     await openPublicApplication(publicHomePage, checklistPage);
     await answerPublicApplication(questionPage);
     await expect(publicPage).toHaveURL(/\/summary/);
-    for (const label of [
-      'Fee paid',
-      'National Insurance number',
-      'Status',
-      'Savings and investments',
-      'Benefits',
-      'Children',
-      'Date of birth',
-      'Full name',
-      'Address',
-      'Email',
-    ]) {
-      await expect(publicPage.getByText(label, { exact: true }).first()).toBeVisible();
-    }
-    await expect(publicPage.getByText('£5,000')).toBeVisible();
-    await expect(publicPage.getByText('Last calendar month')).toBeVisible();
-    await expect(publicPage.getByText('Online service', { exact: true })).toBeVisible();
+    await expect(publicPage.getByRole('heading', { name: 'Check details' })).toBeVisible();
+    await expect(publicSummaryPage.valueFor('Fee paid')).toHaveText('No');
+    await expect(publicSummaryPage.valueFor('National Insurance number')).toHaveText(alexTaylor.niNumber ?? '');
+    await expect(publicSummaryPage.valueFor('Status')).toHaveText('Single');
+    await expect(publicSummaryPage.valueFor('Savings and investments')).toHaveText('Less than £4,250');
+    await expect(publicSummaryPage.valueFor('Benefits')).toHaveText('Not receiving eligible benefits');
+    await expect(publicSummaryPage.valueFor('Children')).toHaveText('No');
+    await expect(publicSummaryPage.valueFor('Total income')).toContainText('£5,000');
+    await expect(publicSummaryPage.valueFor('Total income')).toContainText('Last calendar month');
+    await expect(publicSummaryPage.valueFor('Probate case')).toHaveText('No');
+    await expect(publicSummaryPage.valueFor('Claim number')).toHaveText('No');
+    await expect(publicSummaryPage.valueFor('Date of birth')).toHaveText(slashDate(alexTaylor));
+    await expect(publicSummaryPage.valueFor('Full name')).toHaveText(`${alexTaylor.firstName} ${alexTaylor.lastName}`);
+    await expect(publicSummaryPage.valueFor('Address')).toContainText(applicantAddress.postcode);
+    await expect(publicSummaryPage.valueFor('Email')).toHaveText(applicantEmail);
+    await expect(publicSummaryPage.valueFor('Court or tribunal application')).toHaveText('Online service');
     await expect(publicPage.getByRole('link', { name: /Change/ })).not.toHaveCount(0);
   });
 
@@ -275,6 +282,53 @@ test.describe('Public application journeys', { tag: '@e2e' }, () => {
     await questionPage.answerBenefitsYes();
     await continueBackToSummary(questionPage, publicPage);
     await expect(publicPage.getByText('£5,000')).toHaveCount(0);
+  });
+
+  // PUB-CHG-04
+
+  // PUB-SUM-01
+
+  test('PUB-CHG-04 Each summary Change link opens the matching question', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicPage,
+  }) => {
+    await openPublicApplication(publicHomePage, checklistPage);
+    await answerPublicApplication(questionPage);
+    await expect(publicPage).toHaveURL(/\/summary/);
+    const summaryUrl = publicPage.url();
+    const changes = [
+      { field: 'Fee paid', path: /\/questions\/fee/ },
+      { field: 'National Insurance number', path: /\/questions\/national_insurance/ },
+      { field: 'Status', path: /\/questions\/marital_status/ },
+      { field: 'Savings and investments', path: /\/questions\/savings_and_investment/ },
+      { field: 'Benefits', path: /\/questions\/benefit/ },
+      { field: 'Children', path: /\/questions\/dependent/ },
+      { field: 'Income type', path: /\/questions\/income_kind/ },
+      { field: 'Probate case', path: /\/questions\/probate/ },
+      { field: 'Claim number', path: /\/questions\/claim/ },
+      { field: 'Date of birth', path: /\/questions\/dob/ },
+      { field: 'Full name', path: /\/questions\/personal_detail/ },
+      { field: 'Address', path: /\/questions\/applicant_address/ },
+      { field: 'Email', path: /\/questions\/contact/ },
+      { field: 'Court or tribunal application', path: /\/questions\/apply_type/ },
+    ];
+
+    for (const change of changes) {
+      await expect(publicSummaryPage.changeLink(change.field)).toBeVisible();
+      await publicSummaryPage.change(change.field);
+      await expect(publicPage).toHaveURL(change.path);
+      await publicPage.goto(summaryUrl);
+      await expect(publicPage).toHaveURL(/\/summary/);
+    }
+
+    // The income row is labelled Total income. Its Change link is named Change income.
+    await publicPage.getByRole('link', { name: 'Change income', exact: true }).click();
+    await expect(publicPage).toHaveURL(/\/questions\/income_period/);
+    await publicPage.goto(summaryUrl);
+    await expect(publicPage).toHaveURL(/\/summary/);
   });
 
   // PUB-CON-01

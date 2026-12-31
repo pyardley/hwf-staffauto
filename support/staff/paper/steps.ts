@@ -44,6 +44,14 @@ export async function submitFeeStatus(pages: Pick<Journey, 'homePage' | 'feeStat
   await pages.feeStatusPage.next();
 }
 
+export async function submitRefundFeeStatus(pages: Pick<Journey, 'homePage' | 'feeStatusPage'>) {
+  const today = dateParts(new Date());
+  await startPaperApplication(pages.homePage);
+  await pages.feeStatusPage.fillReceived(today);
+  await pages.feeStatusPage.markRefund(today);
+  await pages.feeStatusPage.next();
+}
+
 export async function submitPersonalDetails(
   pages: Pick<Journey, 'homePage' | 'feeStatusPage' | 'personalDetailsPage'>,
   details: PersonalDetailsInput,
@@ -120,6 +128,25 @@ export async function signAsApplicant(pages: Pick<Journey, 'declarationPage'>) {
 
 export async function reachSummary(pages: Journey) {
   await reachDeclaration(pages);
+  await signAsApplicant(pages);
+}
+
+export async function reachRefundSummary(pages: Journey) {
+  await submitRefundFeeStatus(pages);
+  await pages.personalDetailsPage.enter(alexTaylor);
+  await pages.personalDetailsPage.next();
+  await pages.applicationDetailsPage.fillStandard(standardFee);
+  await pages.applicationDetailsPage.next();
+  await pages.savingsInvestmentsPage.chooseUnder4250();
+  await pages.savingsInvestmentsPage.next();
+  await pages.benefitsPage.chooseNo();
+  await pages.benefitsPage.next();
+  await pages.childrenPage.chooseNo();
+  await pages.childrenPage.next();
+  await pages.incomeKindPage.chooseWages();
+  await pages.incomeKindPage.next();
+  await pages.incomePage.fillLastMonth('800');
+  await pages.incomePage.next();
   await signAsApplicant(pages);
 }
 
