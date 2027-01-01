@@ -501,6 +501,18 @@ Branches from that spine:
 - **Check details** shows **Legal representative** and the organisation.
 - **Change** opens the representative page.
 
+## PAPER-35. Back to previous page keeps the fee status answers
+
+**Steps**
+
+1. Start a paper application, enter today's date received, and choose fee **No**.
+2. Press **Next**, then **Back to previous page**.
+
+**Expected**
+
+- **Date received and fee status** is shown again.
+- The date received and fee **No** remain filled in.
+
 ## Out of scope for this plan
 
 Online lookup (**Look up**), **Find an application**, evidence checks, part-payments, and the extra savings-amount page. Cover those in their own plans.

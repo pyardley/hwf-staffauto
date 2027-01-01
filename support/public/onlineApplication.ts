@@ -23,6 +23,7 @@ export type PublicApplicationChoices = {
   over66?: boolean;
   benefits?: boolean;
   children?: number;
+  childAgeBands?: Array<'one' | 'two'>;
   incomeKinds?: string[];
   partnerIncomeKinds?: string[];
   income?: string;
@@ -193,7 +194,7 @@ export async function walkPublicApplication(
     if (stopAt === 'dependent') {
       return;
     }
-    await questions.answerChildren(choices.children ?? 0);
+    await questions.answerChildren(choices.children ?? 0, choices.childAgeBands ?? 'one');
     if (stopAt === 'income_kind') {
       return;
     }

@@ -298,6 +298,170 @@ fixtures.describe('Public application validation', { tag: '@e2e' }, () => {
     await questionPage.continue();
     await expectRejected(publicPage, 'applicant_address', 'Must not contain special characters');
   });
+
+  // PUB-VAL-43
+
+  fixtures('PUB-VAL-43 Contact rejects an invalid email and feedback without an email', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'contact');
+    await questionPage.fillContactEmail('notanemail');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'contact', 'Please enter a valid email address');
+    await questionPage.fillContactEmail('');
+    await questionPage.chooseFeedbackOptIn();
+    await questionPage.continue();
+    await expectRejected(publicPage, 'contact', 'Enter an email address');
+  });
+
+  // PUB-VAL-44
+
+  fixtures('PUB-VAL-44 National Insurance rejects a blank, invalid, and disallowed number', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'national_insurance');
+    await questionPage.chooseNationalInsuranceYes();
+    await questionPage.continue();
+    await expectRejected(publicPage, 'national_insurance', 'Enter your National Insurance number');
+    await questionPage.fillNationalInsurance('NOT-A-NI');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'national_insurance', 'Enter a valid National Insurance number');
+    await questionPage.fillNationalInsurance('BG123456A');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'national_insurance', 'Enter a valid National Insurance number');
+  });
+
+  // PUB-VAL-45
+
+  fixtures('PUB-VAL-45 Partner National Insurance rejects a blank, invalid, and disallowed number', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'partner_national_insurance', {
+      married: true,
+    });
+    await questionPage.continue();
+    await expectRejected(publicPage, 'partner_national_insurance', "Enter your partner's National Insurance number");
+    await questionPage.fillPartnerNationalInsurance('NOT-A-NI');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'partner_national_insurance', 'Enter a valid National Insurance number');
+    await questionPage.fillPartnerNationalInsurance('BG123456A');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'partner_national_insurance', 'Enter a valid National Insurance number');
+  });
+
+  // PUB-VAL-46
+
+  fixtures('PUB-VAL-46 None of the above cannot be combined, and alone it still asks for the income amount', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'income_kind');
+    await questionPage.chooseWagesOnly();
+    await questionPage.chooseNoneOfTheAbove();
+    await expect(publicPage.locator('#income_kind_applicant_wage')).not.toBeChecked();
+    await expect(publicPage.locator('#income_kind_applicant_none_of_the_above')).toBeChecked();
+    await questionPage.chooseWagesWithNoneOfTheAbove();
+    await expect(publicPage.locator('#income_kind_applicant_wage')).toBeChecked();
+    await expect(publicPage.locator('#income_kind_applicant_none_of_the_above')).toBeChecked();
+    await questionPage.continue();
+    await expectRejected(
+      publicPage,
+      'income_kind',
+      "Deselect 'None of the above' if you would like to select any of the other options",
+    );
+    // A failed submit re-renders with empty income kinds.
+    await questionPage.chooseNoneOfTheAbove();
+    await questionPage.continue();
+    // This environment uses the post-UCD scheme, so None of the above still opens income.
+    await expect(publicPage).toHaveURL(/\/questions\/income_period/);
+    await expect(publicPage.getByText('None of the above')).toBeVisible();
+  });
+
+  // PUB-VAL-47
+
+  fixtures('PUB-VAL-47 Income amount and period reject blanks, a negative amount, and £1,000,000', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'income_period');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'income_period', 'Enter how much income do you receive');
+    await questionPage.fillIncomeAmount('-1');
+    await questionPage.chooseIncomePeriod('last-month');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'income_period', 'Enter an amount between £0 and £1,000,000');
+    await questionPage.fillIncomeAmount('1000000');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'income_period', 'Enter an amount between £0 and £1,000,000');
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'income_period');
+    await questionPage.fillIncomeAmount('800');
+    await questionPage.continue();
+    await expectRejected(
+      publicPage,
+      'income_period',
+      'Select whether this is for the last calendar month or an average for the last three months',
+    );
+    await questionPage.chooseIncomePeriod('average');
+    await questionPage.continue();
+    await expect(publicPage).toHaveURL(/\/questions\/probate/);
+  });
+
+  // PUB-VAL-48
+
+  fixtures('PUB-VAL-48 Savings extra rejects an amount of £16,000 or more', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'savings_and_investment_extra', {
+      savings: 'between',
+    });
+    await questionPage.chooseSavingsExtraNotOver66();
+    await questionPage.fillSavingsAmount('16000');
+    await questionPage.continue();
+    await expectRejected(
+      publicPage,
+      'savings_and_investment_extra',
+      'Enter an amount between £4,250 and £15,999, or go back to the previous question about your savings',
+    );
+  });
+
+  // PUB-VAL-49
+
+  fixtures('PUB-VAL-49 Legal representative details reject a missing last name, email, and address', async ({
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicPage,
+  }) => {
+    await reachPublicQuestion(publicHomePage, checklistPage, questionPage, 'legal_representative_detail', {
+      legalRepresentative: true,
+    });
+    await questionPage.fillLegalRepresentativeFirstName('Morgan');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'legal_representative_detail', 'Please enter last name');
+    await questionPage.fillLegalRepresentativeLastName('Hale');
+    await questionPage.fillLegalRepresentativeEmail('notanemail');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'legal_representative_detail', 'Enter a valid email address.');
+    await questionPage.fillLegalRepresentativeEmail('');
+    await questionPage.continue();
+    await expectRejected(publicPage, 'legal_representative_detail', 'Enter your house number and street');
+  });
 });
 
 async function expectRejected(page: Page, question: string, message: string) {

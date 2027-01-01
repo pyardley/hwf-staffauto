@@ -40,6 +40,7 @@ Plans for the journeys live under `specs/`.
   - [Public journeys](#public-journeys-testspublicpublic-journeysspects)
   - [Public pages](#public-pages-testspublicpublic-pagesspects)
   - [Public validation](#public-validation-testspublicpublic-validationspects)
+  - [Public coverage](#public-coverage-testspublicpublic-coveragespects)
   - [Public accessibility](#public-accessibility-testspublicaccessibilityspects)
 - [Not covered](#not-covered)
 - [Agents](#agents)
@@ -287,6 +288,12 @@ The setup project signs in once as the staff user and once as the admin, and sav
 npx playwright test --project=chromium
 ```
 
+The public coverage and extra validation specs have been run on Chromium. Further testing of those specs on Firefox and WebKit is still needed:
+
+```powershell
+npx playwright test tests/public/public-coverage.spec.ts tests/public/public-validation.spec.ts --project=firefox --project=webkit
+```
+
 Run one file, or one test by title:
 
 ```powershell
@@ -302,15 +309,15 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 288 | about 1 hour 4 minutes |
-| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 459 | about 1 hour 16 minutes |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 305 | about 1 hour 6 minutes |
+| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 508 | about 1 hour 22 minutes |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 5 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 286 | about 1 hour 4 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 303 | about 1 hour 6 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 5 | under 1 minute |
 | Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 8 | under 1 minute |
 | Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 28 | about 2 minutes |
 | Paper regression | `npx playwright test tests/staff/paper/paper-regression.spec.ts --project=chromium` | Refund within 3 months, discretion **Yes**, partner details, emergency, savings branches, benefits evidence, legal representative, married income, a benefits full remission, and a decision override | 23 | about 2 minutes |
-| Paper coverage | `npx playwright test tests/staff/paper/paper-coverage.spec.ts --project=chromium` | Probate, emergency, children age bands, average income, income-kind validation, and married or representative Check details | 9 | about 2 minutes |
+| Paper coverage | `npx playwright test tests/staff/paper/paper-coverage.spec.ts --project=chromium` | Probate, emergency, children age bands, average income, income-kind validation, married or representative Check details, and **Back to previous page** | 10 | about 2 minutes |
 | Letter templates | `npx playwright test tests/staff/paper/letter-templates.spec.ts --project=chromium` | Paper and Online confirmation letters for the CSV scenarios, including refunds, part payment, incorrect evidence, and failed benefit checks | 47 | about 8 minutes |
 | Online processing | `npx playwright test tests/staff/online/process-online-application.spec.ts --project=chromium` | **Look up**, empty fee, completion, processed and incomplete references, fee approval, refund details, Check details, discretion, emergency, and HMRC | 22 | about 4 minutes |
 | Evidence checks | `npx playwright test tests/staff/evidence-checks.spec.ts --project=chromium` | HMRC skip, evidence-request letter, accuracy, income results, refunds after evidence, and return from the queue | 15 | about 2 minutes |
@@ -327,10 +334,11 @@ Counts are the tests Playwright lists for that command, including the setup sign
 | Public journeys | `npx playwright test tests/public/public-journeys.spec.ts --project=chromium` | Under-16, legal representative refund, over 66 savings, Home Office skip, summary, Change links, and confirmation | 20 | about 2 minutes |
 | Public pages | `npx playwright test tests/public/public-pages.spec.ts --project=chromium` | Home, checklist, cookies, technical help, Welsh, and session | 18 | about 2 minutes |
 | Staff app down | `npx playwright test --project=staff-down --no-deps` | PUB-SUM-05, with the staff app stopped. The full suite runs this project last | 1 | about 2 minutes |
-| Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, and address | 17 | about 1 minute |
+| Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, address, contact, National Insurance, income, and legal representative details | 25 | about 2 minutes |
+| Public coverage | `npx playwright test tests/public/public-coverage.spec.ts --project=chromium` | Two applications in one browser, **Go to previous page**, married, representative, refund, probate, Home Office, children, cookies, and Welsh journeys | 11 | about 2 minutes |
 | Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, and terms | 5 | about 1 minute |
-| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, lists, support pages, admin, and roles | 203 | about 56 minutes |
-| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 87 | about 8 minutes |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, lists, support pages, admin, and roles | 204 | about 56 minutes |
+| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, coverage, and accessibility | 103 | about 10 minutes |
 
 ## What the suite covers
 
@@ -389,6 +397,7 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - **Average income for last three calendar months** is shown on **Check details**.
 - **Child Benefit** with no children is rejected. **None of the above** cannot be combined with another income kind, and it can continue alone.
 - Married and legal-representative **Check details** pages show the partner or representative and the matching **Change** links.
+- **Back to previous page** from personal details returns to **Date received and fee status** with the earlier answers still filled in.
 
 ### Online processing (`tests/staff/online/process-online-application.spec.ts`)
 
@@ -658,6 +667,18 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 - Savings extra rejects a blank amount and an amount below the range. Children reject a missing age range. Child Benefit with no children is rejected.
 - Probate **Yes** rejects a missing name, a future date, and an invalid date. Claim **Yes** rejects a missing number and a number over 25 characters.
 - Date of birth rejects an under-15 date and an invalid date. A married applicant must enter the partner date of birth. Personal details reject a missing name and special characters. Address rejects a missing street, a missing postcode, and an invalid postcode.
+- Contact rejects an invalid email and feedback without an email. National Insurance and partner National Insurance reject a blank, an invalid format, and a disallowed prefix.
+- **None of the above** cannot be combined with another income kind. Alone, this post-UCD environment still asks for the income amount. Income rejects a blank, a negative amount, £1,000,000, and a missing period, and the average period continues. Savings extra rejects £16,000. Legal representative details reject a missing last name, an invalid email, and a missing address.
+- Further testing of PUB-VAL-43 to PUB-VAL-49 on Firefox and WebKit is still needed.
+
+### Public coverage (`tests/public/public-coverage.spec.ts`)
+
+- Two applications in one browser keep their own form names through **Go to previous page** and Check your answers.
+- **Go to previous page** keeps the earlier fee and form-name answers.
+- Married, litigation friend, legal representative, refund, probate, Home Office, children in both age bands, savings between the limits, claim, and form-number summaries show those answers. The matching **Change** links open the question that collected them.
+- Rejecting analytics cookies dismisses the banner. Saving **Yes** and then **No** on `/cookies` leaves **No** selected.
+- A Welsh journey reaches Check your answers and confirmation. A blank Welsh National Insurance number shows the Welsh error.
+- Further testing of this file on Firefox and WebKit is still needed.
 
 ### Public accessibility (`tests/public/accessibility.spec.ts`)
 
@@ -665,7 +686,7 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 
 ## Not covered
 
-- Married, representative, and refund variants of every summary **Change** link. The single-applicant journey opens each **Change** link on the standard summary.
+- Married, representative, and refund variants of every summary **Change** link. The single-applicant journey opens each **Change** link on the standard summary. Married, litigation friend, legal representative, refund, probate, and claim summaries check the extra values and one **Change** link.
 - Completing a waiting part payment as a letter CSV row. The dedicated part-payment specs cover ready and not-ready processing.
 - The older part-payment letter used when UCD is off.
 - Failed-benefit letters while the DWP evidence check is disabled and paper evidence **No** cannot be processed.

@@ -79,11 +79,18 @@ export class ApplicantQuestions extends QuestionCore {
     await this.continue();
   }
 
-  async answerNationalInsurance(number: string) {
+  async chooseNationalInsuranceYes() {
     await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
-    const field = this.page.getByRole('textbox', { name: 'National Insurance number' });
-    await field.waitFor({ state: 'visible' });
-    await field.fill(number);
+    await this.page.getByRole('textbox', { name: 'National Insurance number' }).waitFor({ state: 'visible' });
+  }
+
+  async fillNationalInsurance(number: string) {
+    await this.page.getByRole('textbox', { name: 'National Insurance number' }).fill(number);
+  }
+
+  async answerNationalInsurance(number: string) {
+    await this.chooseNationalInsuranceYes();
+    await this.fillNationalInsurance(number);
     await this.continue();
   }
 
@@ -112,8 +119,12 @@ export class ApplicantQuestions extends QuestionCore {
     await this.continue();
   }
 
-  async answerPartnerNationalInsurance(number: string) {
+  async fillPartnerNationalInsurance(number: string) {
     await this.page.locator('#number_input').fill(number);
+  }
+
+  async answerPartnerNationalInsurance(number: string) {
+    await this.fillPartnerNationalInsurance(number);
     await this.continue();
   }
 
@@ -175,5 +186,21 @@ export class ApplicantQuestions extends QuestionCore {
 
   async fillLegalRepresentativeLastName(lastName: string) {
     await this.page.getByLabel('Last name').fill(lastName);
+  }
+
+  async fillLegalRepresentativeFirstName(firstName: string) {
+    await this.page.getByLabel('First name').fill(firstName);
+  }
+
+  async fillLegalRepresentativeEmail(email: string) {
+    await this.page.getByRole('textbox', { name: 'Email address' }).fill(email);
+  }
+
+  async fillContactEmail(email: string) {
+    await this.page.getByRole('textbox', { name: /Email address/ }).fill(email);
+  }
+
+  async chooseFeedbackOptIn() {
+    await this.page.getByRole('checkbox', { name: /willing to share your experience/ }).check();
   }
 }

@@ -2029,7 +2029,7 @@ Live notes: partner details can be left blank; fee search is hidden while `freg_
 | Section | Total scenarios | Already automated | Not yet automated |
 |---|---|---|---|
 | 1. Smoke and authentication | 8 | 8 | 0 |
-| 2. Paper processing | 50 | 50 | 0 |
+| 2. Paper processing | 51 | 51 | 0 |
 | 3. Online processing | 11 | 11 | 0 |
 | 4. Evidence checks | 25 | 25 | 0 |
 | 5. Part payments | 12 | 12 | 0 |
@@ -2038,6 +2038,6 @@ Live notes: partner details can be left blank; fee search is hidden while `freg_
 | 8. Admin pages | 29 | 29 | 0 |
 | 9. Guides and support | 4 | 4 | 0 |
 | 10. Role differences | 6 | 6 | 0 |
-| **Total** | **196** | **196** | **0** |
+| **Total** | **197** | **197** | **0** |
 
 Already automated includes scenarios covered by the letter CSV or by a paper journey test. Reprocessing a failed-benefit application with **No** is automated and skips while the DWP evidence check is disabled.

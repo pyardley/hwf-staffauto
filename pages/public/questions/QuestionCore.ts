@@ -31,6 +31,10 @@ export class QuestionCore extends PublicPage {
     );
   }
 
+  async back() {
+    await this.page.getByRole('link', { name: 'Go to previous page' }).click();
+  }
+
   async enterAddress(street: string, town: string, postcode: string) {
     const streetField = this.page.getByLabel('House number and street');
     if (!(await streetField.isVisible())) {

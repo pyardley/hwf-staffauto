@@ -868,6 +868,103 @@ Repeat with `EX160`.
 
 ---
 
+### PUB-VAL-43 — Contact: invalid email and feedback without an email [AUTO]
+
+**Steps:**
+1. Reach contact.
+2. Enter `notanemail` and press **Continue**.
+3. Clear the email, tick feedback, and press **Continue**.
+
+**Expected:**
+- An invalid email shows "Please enter a valid email address".
+- Feedback without an email shows "Enter an email address".
+
+---
+
+### PUB-VAL-44 — National Insurance: blank, invalid, and disallowed number [AUTO]
+
+**Steps:**
+1. Reach national_insurance, choose **Yes**, and press **Continue** with a blank number.
+2. Enter `NOT-A-NI` and press **Continue**.
+3. Enter `BG123456A` and press **Continue**.
+
+**Expected:**
+- A blank number shows "Enter your National Insurance number".
+- An invalid format or a disallowed prefix shows "Enter a valid National Insurance number".
+
+---
+
+### PUB-VAL-45 — Partner National Insurance: blank, invalid, and disallowed number [AUTO]
+
+**Steps:**
+1. Reach partner_national_insurance as a married applicant and press **Continue** with a blank number.
+2. Enter `NOT-A-NI` and press **Continue**.
+3. Enter `BG123456A` and press **Continue**.
+
+**Expected:**
+- A blank number shows "Enter your partner's National Insurance number".
+- An invalid format or a disallowed prefix shows "Enter a valid National Insurance number".
+
+---
+
+### PUB-VAL-46 — Income kind: None of the above combined, then alone [AUTO]
+
+**Steps:**
+1. Reach income_kind.
+2. Select wages, then **None of the above**. The page JavaScript clears wages.
+3. Submit wages together with **None of the above**.
+4. After the failed submit, select **None of the above** alone and press **Continue**.
+
+**Expected:**
+- The combination is rejected with "Deselect 'None of the above' if you would like to select any of the other options".
+- A failed submit re-renders with empty income kinds.
+- This environment uses the post-UCD scheme, so **None of the above** alone opens income_period and lists **None of the above**.
+
+---
+
+### PUB-VAL-47 — Income amount and period: blanks, a negative amount, and £1,000,000 [AUTO]
+
+**Steps:**
+1. Reach income_period and press **Continue** with blank fields.
+2. Enter `-1` with last month and press **Continue**.
+3. Enter `1000000` and press **Continue**.
+4. On a fresh income_period page, enter `800` with no period and press **Continue**.
+5. Choose the average for the last three calendar months and press **Continue**.
+
+**Expected:**
+- A blank amount shows "Enter how much income do you receive".
+- A negative amount or £1,000,000 shows "Enter an amount between £0 and £1,000,000".
+- A missing period asks whether this is for the last calendar month or an average for the last three months.
+- The average path continues to probate.
+
+---
+
+### PUB-VAL-48 — Savings extra: £16,000 or more [AUTO]
+
+**Steps:**
+1. Reach savings_and_investment_extra.
+2. Choose **No** for over 66, enter `16000`, and press **Continue**.
+
+**Expected:**
+- The amount is rejected with "Enter an amount between £4,250 and £15,999, or go back to the previous question about your savings".
+
+---
+
+### PUB-VAL-49 — Legal representative details: last name, email, and address [AUTO]
+
+**Steps:**
+1. Reach legal_representative_detail.
+2. Enter a first name only and press **Continue**.
+3. Enter a last name and `notanemail`, then press **Continue**.
+4. Clear the email and press **Continue** with a blank address.
+
+**Expected:**
+- A missing last name shows "Please enter last name".
+- An invalid email shows "Enter a valid email address."
+- Email is optional, and a missing street shows "Enter your house number and street".
+
+---
+
 ## Section 4 — Branch Scenarios
 
 ### PUB-BR-01 — No NI → Home Office → continues to marital status [AUTO]
@@ -1108,6 +1205,61 @@ Repeat with `EX160`.
 
 ---
 
+### PUB-SUM-07 — Married summary shows partner values and Change links [AUTO]
+
+**Steps:**
+1. Complete a married journey to Check your answers.
+2. Open the **Status** **Change** link.
+
+**Expected:**
+- Status is **Married or living with someone and sharing an income**.
+- The partner name and National Insurance number are shown.
+- **Change** opens marital_status.
+
+---
+
+### PUB-SUM-08 — Litigation friend and legal representative summaries [AUTO]
+
+**Steps:**
+1. Complete a litigation friend journey to Check your answers.
+2. Complete a legal representative journey to Check your answers.
+3. Open the second **Change legal representative details** link.
+
+**Expected:**
+- The litigation friend summary shows **Litigation friend details** and the representative name.
+- The legal representative summary shows **Legal representative details**, the representative name, and **Solicitor**.
+- The details **Change** link opens legal_representative_detail.
+
+---
+
+### PUB-SUM-09 — Refund, probate, and Home Office summaries [AUTO]
+
+**Steps:**
+1. Complete a refund journey and open the **Fee paid** **Change** link.
+2. Complete a probate journey and open the **Name of deceased** **Change** link.
+3. Complete a Home Office journey.
+
+**Expected:**
+- A refund summary shows **Fee paid** as **Yes, on** the paid date. **Change** opens fee.
+- A probate **Yes** summary shows **Name of deceased**. **Change** opens probate.
+- A Home Office summary shows the Home Office number.
+
+---
+
+### PUB-SUM-10 — Children, savings between the limits, claim, and form numbers [AUTO]
+
+**Steps:**
+1. Complete a journey with two children in different age bands, savings of £5,000, form `C100`, and claim number `CASE123`.
+2. Open the **Claim number** **Change** link.
+
+**Expected:**
+- Children shows `1 (aged 0-13)` and `1 (aged 14 and over)`.
+- Savings shows £5,000.
+- The form name and claim number are shown.
+- **Change** opens claim.
+
+---
+
 ## Section 6 — Confirmation Pages
 
 ### PUB-CON-01 — Online confirmation: instructions visible [AUTO]
@@ -1226,6 +1378,33 @@ Repeat with `EX160`.
 
 ---
 
+### PUB-TAB-01 — Two applications in one browser keep their own answers [AUTO]
+
+**Steps:**
+1. Start two applications in separate tabs of the same browser context.
+2. Enter form `N1` in the first tab and `C100` in the second.
+3. Use **Go to previous page** in each tab.
+4. Complete both journeys to Check your answers.
+
+**Expected:**
+- Going back keeps `N1` in the first tab and `C100` in the second.
+- Each summary shows only its own form name.
+
+---
+
+### PUB-NAV-01 — Go to previous page keeps the earlier public answers [AUTO]
+
+**Steps:**
+1. Answer fee **No** and form `C100`.
+2. Press **Go to previous page**.
+3. Press **Go to previous page** again.
+
+**Expected:**
+- The form name field still contains `C100`.
+- The fee **No** radio remains selected.
+
+---
+
 ## Section 8 — Cookies
 
 ### PUB-COO-01 — Cookie banner visible on checklist [AUTO]
@@ -1287,6 +1466,19 @@ Repeat with `EX160`.
 **Expected:**
 - Settings are saved.
 - The page shows a confirmation that cookie preferences have been saved.
+
+---
+
+### PUB-COO-06 — Reject cookies, then change Yes back to No [AUTO]
+
+**Steps:**
+1. Open the home page and reject analytics cookies.
+2. Open `/cookies`, save **Yes**, then save **No**.
+3. Open `/cookies` again.
+
+**Expected:**
+- The cookie banner is dismissed after reject.
+- Saving **No** after **Yes** leaves **No** selected.
 
 ---
 
@@ -1353,6 +1545,29 @@ Repeat with `EX160`.
 **Expected:**
 - The current question page re-renders in English.
 - Subsequent pages are in English.
+
+---
+
+### PUB-WEL-06 — Welsh journey reaches Check your answers and confirmation [AUTO]
+
+**Steps:**
+1. Start a Welsh application and complete the single-applicant journey.
+2. Confirm the declaration and request a reference.
+
+**Expected:**
+- Check your answers shows **Gwiriwch y manylion** and the National Insurance number.
+- Confirmation shows the Welsh Help with Fees reference heading.
+
+---
+
+### PUB-WEL-07 — Welsh National Insurance validation shows the Welsh error [AUTO]
+
+**Steps:**
+1. Start a Welsh application and reach national_insurance.
+2. Press **Parhau** with a blank National Insurance number.
+
+**Expected:**
+- The error is **Rhowch eich rhif Yswiriant Gwladol**.
 
 ---
 
@@ -1632,17 +1847,17 @@ The following areas are explicitly out of scope for this Playwright plan. The Cu
 |---|---|---|---|
 | Smoke | 4 | 4 | 0 |
 | Happy-path journeys | 14 | 14 | 0 |
-| Validation | 42 | 42 | 0 |
+| Validation | 49 | 49 | 0 |
 | Branches | 12 | 12 | 0 |
-| Summary / check your answers | 6 | 6 | 0 |
+| Summary / check your answers | 10 | 10 | 0 |
 | Confirmation pages | 4 | 4 | 0 |
-| Session management | 4 | 4 | 0 |
-| Cookies | 5 | 5 | 0 |
-| Welsh language | 5 | 5 | 0 |
+| Session management | 6 | 6 | 0 |
+| Cookies | 6 | 6 | 0 |
+| Welsh language | 7 | 7 | 0 |
 | Static / support pages | 8 | 8 | 0 |
 | Employment tribunal | 2 | 2 | 0 |
 | Summary change links | 3 | 3 | 0 |
-| **Total** | **109** | **109** | **0** |
+| **Total** | **125** | **125** | **0** |
 
 ---
 

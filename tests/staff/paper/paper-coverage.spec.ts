@@ -377,4 +377,25 @@ test.describe('Paper processing coverage', { tag: '@e2e' }, () => {
     await summaryPage.change('Organisation');
     await expect(page).toHaveURL(representativePage.path);
   });
+
+  // PAPER-35
+
+  test('PAPER-35 Back to previous page keeps the fee status answers', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+  }) => {
+    const received = dateParts(new Date());
+    await startPaperApplication(homePage);
+    await feeStatusPage.fillNotRefund(received);
+    await feeStatusPage.next();
+    await expect(page).toHaveURL(personalDetailsPage.path);
+    await personalDetailsPage.back();
+    await expect(page).toHaveURL(feeStatusPage.path);
+    await expect(page.locator('#application_day_date_received')).toHaveValue(received.day);
+    await expect(page.locator('#application_month_date_received')).toHaveValue(received.month);
+    await expect(page.locator('#application_year_date_received')).toHaveValue(received.year);
+    await expect(page.getByRole('radio', { name: 'No', exact: true })).toBeChecked();
+  });
 });
