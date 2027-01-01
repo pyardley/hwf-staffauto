@@ -138,6 +138,8 @@ Chromium on 1 January 2027: 5 passed in `tests/staff/admin-controls.spec.ts` (7 
 - [ ] **9.1** Extend `tests/public/accessibility.spec.ts` beyond the five static pages to scan interactive public pages: key question pages (including error-summary state), Check your answers, Confirmation, `/privacy-policy`, and `/accessibility-statement`.
 - [ ] **9.2** Add axe-core scans for the staff application (`tests/staff/accessibility.spec.ts`): sign-in, home, paper application steps (including error state and Check details), Waiting for evidence, Waiting for part-payments, Processed applications, and admin reports/staff pages (excluding third-party Google Charts containers where needed, as noted on `/accessibility_statement`).
 
+The public and staff scans are in place, and Chromium passed. Firefox 1586 is blocked by Application Control (`spawn UNKNOWN`). WebKit 2405 reports missing `javascriptcore.dll` and `jpeg62.dll`, which are present on disk and blocked the same way. 9.1 and 9.2 stay unticked until the public scans pass on Firefox and WebKit.
+
 **Done when:** public axe scans pass on Chromium, Firefox, and WebKit, staff axe scans pass on Chromium, and `specs/full-regression.md` reflects the expanded accessibility scope.
 
 ## Decisions needed

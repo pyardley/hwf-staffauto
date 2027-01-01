@@ -42,6 +42,7 @@ Plans for the journeys live under `specs/`.
   - [Public validation](#public-validation-testspublicpublic-validationspects)
   - [Public coverage](#public-coverage-testspublicpublic-coveragespects)
   - [Public accessibility](#public-accessibility-testspublicaccessibilityspects)
+  - [Staff accessibility](#staff-accessibility-testsstaffaccessibilityspects)
 - [Not covered](#not-covered)
 - [Agents](#agents)
 - [License](#license)
@@ -72,7 +73,7 @@ hwf-staffauto/
     staff/online/          Completing an online application on the staff app
     public/                Public application answers
   tests/                   Playwright specs
-    staff/                 Setup, smoke, sign-in, evidence, part payment, search, lists, support pages, and admin
+    staff/                 Setup, smoke, sign-in, evidence, part payment, search, lists, support pages, admin, and accessibility
     staff/paper/           Paper application, paper coverage, and letter templates
     staff/online/          Completing an online application on the staff app
     public/                Public application
@@ -288,10 +289,10 @@ The setup project signs in once as the staff user and once as the admin, and sav
 npx playwright test --project=chromium
 ```
 
-The public coverage and extra validation specs have been run on Chromium. Further testing of those specs on Firefox and WebKit is still needed:
+The public coverage, extra validation, and accessibility specs have been run on Chromium. Further testing of those specs on Firefox and WebKit is still needed:
 
 ```powershell
-npx playwright test tests/public/public-coverage.spec.ts tests/public/public-validation.spec.ts --project=firefox --project=webkit
+npx playwright test tests/public/public-coverage.spec.ts tests/public/public-validation.spec.ts tests/public/accessibility.spec.ts --project=firefox --project=webkit
 ```
 
 Run one file, or one test by title:
@@ -309,10 +310,10 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 305 | about 1 hour 6 minutes |
-| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 508 | about 1 hour 22 minutes |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 313 | about 1 hour 12 minutes |
+| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 522 | about 1 hour 28 minutes |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 5 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 303 | about 1 hour 6 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 311 | about 1 hour 12 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 5 | under 1 minute |
 | Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 8 | under 1 minute |
 | Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 28 | about 2 minutes |
@@ -336,9 +337,10 @@ Counts are the tests Playwright lists for that command, including the setup sign
 | Staff app down | `npx playwright test --project=staff-down --no-deps` | PUB-SUM-05, with the staff app stopped. The full suite runs this project last | 1 | about 2 minutes |
 | Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, address, contact, National Insurance, income, and legal representative details | 25 | about 2 minutes |
 | Public coverage | `npx playwright test tests/public/public-coverage.spec.ts --project=chromium` | Two applications in one browser, **Go to previous page**, married, representative, refund, probate, Home Office, children, cookies, and Welsh journeys | 11 | about 2 minutes |
-| Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, and terms | 5 | about 1 minute |
-| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, lists, support pages, admin, and roles | 204 | about 56 minutes |
-| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, coverage, and accessibility | 103 | about 10 minutes |
+| Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, terms, privacy, accessibility statement, question pages, Check details, and confirmation | 10 | about 1 minute |
+| Staff accessibility | `npx playwright test tests/staff/accessibility.spec.ts --project=chromium` | axe scans of sign-in, home, paper steps, waiting lists, processed applications, reports, and staff pages | 7 | about 6 minutes |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, lists, support pages, admin, roles, and accessibility | 209 | about 1 hour 2 minutes |
+| Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, coverage, and accessibility | 106 | about 10 minutes |
 
 ## What the suite covers
 
@@ -682,7 +684,15 @@ The citizen uses a second browser tab. The staff session stays on the first tab.
 
 ### Public accessibility (`tests/public/accessibility.spec.ts`)
 
-- axe scans of the home page, checklist, cookies page, technical help page, and terms and conditions fail on serious or critical violations.
+- axe scans of the home page, checklist, cookies page, technical help page, terms, privacy policy, and accessibility statement fail on serious or critical violations.
+- The fee question, a fee error summary, personal details, Check details, and confirmation are also scanned. The confirmation checkbox is excluded because its label is not tied to the checkbox id.
+- Further testing of this file on Firefox and WebKit is still needed.
+
+### Staff accessibility (`tests/staff/accessibility.spec.ts`)
+
+- axe scans of sign-in, home, Date received and fee status, a fee-status error, and Check details fail on serious or critical violations.
+- Waiting for evidence, Waiting for part-payments, and Processed applications are scanned.
+- Admin Management Information, the finance aggregated report, graphs, and the staff list are scanned. Google Charts containers on the graphs page are excluded, as noted on the staff accessibility statement.
 
 ## Not covered
 

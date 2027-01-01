@@ -25,7 +25,8 @@ Existing journey plans remain the source for the scenarios already automated:
 | Online processing | `tests/staff/online/process-online-application.spec.ts` | Look up, empty fee, completion, processed and incomplete references, fee approval, refund details, HMRC, emergency, discretion, and Check details for married, children, probate, and representative applications. |
 | Evidence, part payment, search, lists, support pages, and admin | `tests/staff/evidence-checks.spec.ts`, `tests/staff/evidence-processing.spec.ts`, `tests/staff/part-payments.spec.ts`, `tests/staff/search-and-lists.spec.ts`, `tests/staff/list-controls.spec.ts`, `tests/staff/support-pages.spec.ts`, `tests/staff/admin-and-reports.spec.ts`, `tests/staff/admin-regression.spec.ts`, `tests/staff/admin-controls.spec.ts` | Evidence and part-payment processing, Check details Change links, HMRC date validation, waiting-list filters and sorts, name and case-number search, draft resume, support pages, staff search and restore, office create and edit, DWP and HMRC banners, reports, profile, feedback, business entities, and role checks. |
 | Letters | `tests/staff/paper/letter-templates.spec.ts` | 45 CSV rows covering the confirmation letter keys, Paper and Online, applicant and representative. |
-| Public journeys | `tests/public/online-application.spec.ts` and the other `tests/public/` specs | Checklist, validation, branches, summary, confirmation, cookies, Welsh, static pages, employment tribunal, multi-tab isolation, and **Go to previous page**. |
+| Public journeys | `tests/public/online-application.spec.ts` and the other `tests/public/` specs | Checklist, validation, branches, summary, confirmation, cookies, Welsh, static pages, employment tribunal, multi-tab isolation, **Go to previous page**, and axe scans of interactive public pages. |
+| Accessibility | `tests/public/accessibility.spec.ts`, `tests/staff/accessibility.spec.ts` | Serious or critical axe violations fail on public question, error, Check details, confirmation, privacy, and accessibility pages, and on staff sign-in, home, paper steps, queues, reports, and staff pages. |
 
 The public plan is fully automated. The staff plan covers 197 of 197 scenarios.
 
@@ -110,3 +111,4 @@ Generate tests from the detailed plans with `playwright-test-generator`. Keep pa
 - Actual email delivery
 - Direct API calls
 - The pre-UCD part-payment letter, unless a separate environment turns `band_calculation` off
+- Third-party Google Charts containers on staff admin graphs, and the public confirmation checkbox whose label is not tied to the checkbox id

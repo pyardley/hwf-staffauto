@@ -1988,7 +1988,7 @@ Page shows "You must review the letter templates carefully".
 
 These items stay outside this functional Playwright regression plan:
 
-- Staff-app accessibility scans with axe-core. Public pages are scanned in `tests/public/accessibility.spec.ts`.
+- Third-party Google Charts containers on `/reports/graphs`, as noted on `/accessibility_statement`. Staff axe scans otherwise cover sign-in, home, paper steps, queues, reports, and staff pages in `tests/staff/accessibility.spec.ts`.
 - Performance and load testing.
 - Actual email delivery for invitations, password reset, and feedback. The plan checks the on-screen confirmation only.
 - Direct calls to `/api/*`, `/health`, `/health/readiness`, and `/health/liveness`.
