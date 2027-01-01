@@ -114,12 +114,14 @@ Chromium on 1 January 2027: 32 passed and ST-4.25 skipped because local HMRC can
 
 ## Phase 7: Staff admin, user filters, banners, and reports
 
-- [ ] **7.1** Staff user search, filters, and deleted-user restore: `/users/search` by name and office, `/users` **Last logged in filter** (**Activity** active/inactive, **Office** for admin, **Clear**), `/users/deleted` listing a removed throwaway user, and **Restore** (`PATCH /users/:id/restore`) returning them to `/users`.
-- [ ] **7.2** Office creation and editing: `/offices/new` (create an office and reject a blank name) and `/offices/:id/edit` (update name/jurisdictions), cleaning up any throwaway office afterwards.
-- [ ] **7.3** DWP and HMRC status banner toggles: on `/dwp_warnings/edit` and `/hmrc_warnings/edit`, save an override (`offline` / `online`), confirm the banner updates on home and sign-in, and restore the original setting in `finally` (ST-7.23 only checks headings).
-- [ ] **7.4** Additional report forms and validation: submit date ranges and check output or validation errors on `/report/raw_data`, `/report/applications_by_court`, `/report/power_bi` (extracts 1–3), `/reports/finance_report` (blank/invalid dates and filters), and `/reports/finance_transactional_report` (validation errors).
+- [x] **7.1** Staff user search, filters, and deleted-user restore: `/users/search` by name and office, `/users` **Last logged in filter** (**Activity** active/inactive, **Office** for admin, **Clear**), `/users/deleted` listing a removed throwaway user, and **Restore** (`PATCH /users/:id/restore`) returning them to `/users`.
+- [x] **7.2** Office creation and editing: `/offices/new` (create an office and reject a blank name) and `/offices/:id/edit` (update name/jurisdictions), cleaning up any throwaway office afterwards.
+- [x] **7.3** DWP and HMRC status banner toggles: on `/dwp_warnings/edit` and `/hmrc_warnings/edit`, save an override (`offline` / `online`), confirm the banner updates on home and sign-in, and restore the original setting in `finally` (ST-7.23 only checks headings).
+- [x] **7.4** Additional report forms and validation: submit date ranges and check output or validation errors on `/report/raw_data`, `/report/applications_by_court`, `/report/power_bi` (extracts 1–3), `/reports/finance_report` (blank/invalid dates and filters), and `/reports/finance_transactional_report` (validation errors).
 
 **Done when:** the admin and report specs pass on Chromium, leave no throwaway users/offices or altered banners behind, and `specs/` and the README list the new coverage.
+
+Chromium on 1 January 2027: 5 passed in `tests/staff/admin-controls.spec.ts` (7 including setup). A new office has no jurisdiction checkboxes until a business entity is assigned, so ST-8.28 updates the name and checks that notice. An invalid finance date such as 31/02/2026 is treated as blank. Leftover Playwright offices and users from earlier hung runs were removed. DWP and HMRC stayed on `default_checker`. `npm run check:ids` checked 363 scenario ids. `specs/` and the README list the new coverage.
 
 ## Phase 8: Public journeys, validation, multi-tab, and Welsh
 

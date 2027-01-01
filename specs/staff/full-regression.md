@@ -1547,6 +1547,18 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
+### ST-7.29 Additional reports accept a range or show validation errors
+**Status**: Already automated (`tests/staff/admin-controls.spec.ts`)  
+**Starting state**: Signed in as admin.  
+**Steps**
+1. Submit the finance aggregated report with blank dates, an invalid date, and an end date before the start date.
+2. Submit the finance transactional report with blank dates, then with a range longer than 2 years.
+3. Submit raw data and applications by court with blank dates, then with a valid range and **All offices**.
+4. Generate PowerBI extracts 1, 2, and 3.  
+**Expected**: Blank dates and an invalid date such as 31/02/2026 show "Please enter a start date" and "Please enter an end date". An end date before the start shows that the end date must be greater than the start date. A transactional range longer than 2 years is rejected. Valid raw-data, applications-by-court, and PowerBI submits show the in-progress notice.
+
+---
+
 ### ST-7.26 Old scheme templates opens the letter page
 **Status**: Already automated (`tests/staff/support-pages.spec.ts`)  
 **Starting state**: Signed in.  
@@ -1821,6 +1833,47 @@ Page shows "You must review the letter templates carefully".
 
 ---
 
+### ST-8.26 Staff search and last-logged-in filters find a throwaway user
+**Status**: Already automated (`tests/staff/admin-controls.spec.ts`)  
+**Starting state**: Signed in as admin. A throwaway staff user exists and has never signed in.  
+**Steps**
+1. Search staff by the throwaway name, then by that user's office.
+2. Filter the staff list by **inactive**, then by office, then by **active**, then press **Clear**.  
+**Expected**: Name and office search list the throwaway user. **inactive** and office filters keep them. **active** hides them. **Clear** lists them again.
+
+---
+
+### ST-8.27 A deleted throwaway user can be restored
+**Status**: Already automated (`tests/staff/admin-controls.spec.ts`)  
+**Starting state**: Signed in as admin. A throwaway staff user has been removed.  
+**Steps**
+1. Open **Deleted staff**.
+2. Press **Restore staff member** for the throwaway user.  
+**Expected**: The deleted list shows the user. After restore, `/users` lists them and `/users/deleted` does not.
+
+---
+
+### ST-8.28 An office can be created and edited, and a blank name is rejected
+**Status**: Already automated (`tests/staff/admin-controls.spec.ts`)  
+**Starting state**: Signed in as admin.  
+**Steps**
+1. Open **Add New Office** and submit with no name.
+2. Create a throwaway office, then change its name. A new office has no jurisdiction checkboxes until a business entity is assigned.  
+**Expected**: A blank name shows "Enter the office name". Create and update succeed. Edit shows that jurisdictions must be assigned by email. The throwaway office is removed afterwards.
+
+---
+
+### ST-8.29 DWP and HMRC banner overrides update home and sign-in
+**Status**: Already automated (`tests/staff/admin-controls.spec.ts`)  
+**Starting state**: Signed in as admin.  
+**Steps**
+1. Save DWP and HMRC as down, then as working.
+2. Check the home page and the signed-out sign-in page after each save.
+3. Restore the original banner settings.  
+**Expected**: The down messages and the working messages appear on home and sign-in. The original settings are restored.
+
+---
+
 ---
 
 ## 9. Guides and Support Pages
@@ -1981,10 +2034,10 @@ Live notes: partner details can be left blank; fee search is hidden while `freg_
 | 4. Evidence checks | 25 | 25 | 0 |
 | 5. Part payments | 12 | 12 | 0 |
 | 6. Search and application lists | 22 | 22 | 0 |
-| 7. Letter templates and reports | 28 | 28 | 0 |
-| 8. Admin pages | 25 | 25 | 0 |
+| 7. Letter templates and reports | 29 | 29 | 0 |
+| 8. Admin pages | 29 | 29 | 0 |
 | 9. Guides and support | 4 | 4 | 0 |
 | 10. Role differences | 6 | 6 | 0 |
-| **Total** | **191** | **191** | **0** |
+| **Total** | **196** | **196** | **0** |
 
 Already automated includes scenarios covered by the letter CSV or by a paper journey test. Reprocessing a failed-benefit application with **No** is automated and skips while the DWP evidence check is disabled.

@@ -38,6 +38,8 @@ import { ProcessedApplicationsPage } from '@pages/staff/ProcessedApplicationsPag
 import { DeletedApplicationsPage } from '@pages/staff/DeletedApplicationsPage';
 import { WaitingListPage } from '@pages/staff/WaitingListPage';
 import { ReportsPage } from '@pages/staff/ReportsPage';
+import { OfficesPage } from '@pages/staff/OfficesPage';
+import { WarningPage } from '@pages/staff/WarningPage';
 import { GuidePage } from '@pages/staff/GuidePage';
 import { FeedbackPage } from '@pages/staff/FeedbackPage';
 import { CookiesPage } from '@pages/public/CookiesPage';
@@ -81,6 +83,9 @@ type Fixtures = {
   evidenceWaitingListPage: WaitingListPage;
   partPaymentWaitingListPage: WaitingListPage;
   reportsPage: ReportsPage;
+  officesPage: OfficesPage;
+  dwpWarningPage: WarningPage;
+  hmrcWarningPage: WarningPage;
   guidePage: GuidePage;
   feedbackPage: FeedbackPage;
   publicPage: Page;
@@ -159,6 +164,9 @@ export const test = base.extend<Fixtures>({
   evidenceWaitingListPage: async ({ page }, use) => use(new WaitingListPage(page, '/evidence_checks')),
   partPaymentWaitingListPage: async ({ page }, use) => use(new WaitingListPage(page, '/part_payments')),
   reportsPage: async ({ page }, use) => use(new ReportsPage(page)),
+  officesPage: async ({ page }, use) => use(new OfficesPage(page)),
+  dwpWarningPage: async ({ page }, use) => use(new WarningPage(page, '/dwp_warnings/edit')),
+  hmrcWarningPage: async ({ page }, use) => use(new WarningPage(page, '/hmrc_warnings/edit')),
   guidePage: async ({ page }, use) => use(new GuidePage(page)),
   feedbackPage: async ({ page }, use) => use(new FeedbackPage(page)),
   publicPage: async ({ context }, use) => {

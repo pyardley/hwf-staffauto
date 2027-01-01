@@ -30,6 +30,7 @@ Plans for the journeys live under `specs/`.
   - [List controls](#list-controls-testsstafflist-controlsspects)
   - [Support pages](#support-pages-testsstaffsupport-pagesspects)
   - [Admin and reports](#admin-and-reports-testsstaffadmin-and-reportsspects)
+  - [Admin controls](#admin-controls-testsstaffadmin-controlsspects)
   - [Admin regression](#admin-regression-testsstaffadmin-regressionspects)
   - [Letter templates](#letter-templates-testsstaffpaperletter-templatesspects)
   - [LetterTemplates.md coverage](#lettertemplatesmd-coverage)
@@ -301,10 +302,10 @@ Counts are the tests Playwright lists for that command, including the setup sign
 
 | Run | Command | What it covers | Tests | Estimated time |
 | --- | --- | --- | --- | --- |
-| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 283 | about 58 minutes |
-| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 454 | about 1 hour 10 minutes |
+| Full Chromium suite | `npx playwright test --project=chromium` | Every spec on Chromium | 288 | about 1 hour 4 minutes |
+| All browsers | `npm test` | Staff specs on Chromium, public specs on Chromium, Firefox, and WebKit, then PUB-SUM-05 | 459 | about 1 hour 16 minutes |
 | Smoke | `npm run test:smoke -- --project=chromium` | Unauthenticated redirect, home page, and staff sign-in | 5 | under 1 minute |
-| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 281 | about 58 minutes |
+| End to end | `npm run test:e2e -- --project=chromium` | Tests tagged `@e2e`, with two retries | 286 | about 1 hour 4 minutes |
 | Smoke and sign-in | `npx playwright test tests/staff/seed.spec.ts tests/staff/sign-in.spec.ts --project=chromium` | Redirect to sign-in, home page, and a successful staff sign-in | 5 | under 1 minute |
 | Sign-in and home | `npx playwright test tests/staff/sign-in-regression.spec.ts --project=chromium` | Wrong password, blank sign-in, home sections, checker banners, sign out, and password reset | 8 | under 1 minute |
 | Paper application | `npx playwright test tests/staff/paper/paper-application.spec.ts --project=chromium` | Paper journey from **Start now** through validation, fee approval, discretion, benefits, declaration, completion, and **Change** links | 28 | about 2 minutes |
@@ -319,6 +320,7 @@ Counts are the tests Playwright lists for that command, including the setup sign
 | List controls | `npx playwright test tests/staff/list-controls.spec.ts --project=chromium` | Waiting-list filters and sorts, processed and deleted jurisdiction filters, name and case-number search, and draft resume | 6 | about 2 minutes |
 | Support pages | `npx playwright test tests/staff/support-pages.spec.ts --project=chromium` | Old scheme templates, the accessibility statement, and pending benefit applications | 5 | under 1 minute |
 | Admin and reports | `npx playwright test tests/staff/admin-and-reports.spec.ts --project=chromium` | Profile, guides, feedback, letter templates, staff versus admin report access, finance reports, staff list, and banner pages | 9 | about 1 to 2 minutes |
+| Admin controls | `npx playwright test tests/staff/admin-controls.spec.ts --project=chromium` | Staff search and filters, restore, office create and edit, DWP and HMRC banners, and additional report validation | 7 | about 6 minutes |
 | Admin regression | `npx playwright test tests/staff/admin-regression.spec.ts --project=chromium` | Profile restrictions, password change, feedback, invitation form, deleted-user warning, remove, transfer, business entities, manager limits, and a role change | 14 | about 7 minutes |
 | Public application | `npx playwright test tests/public/online-application.spec.ts --project=chromium` | Checklist, refund validation, applicant, litigation friend, savings reject, refund skip, and confirmation or summary validation | 9 | about 1 minute |
 | Public regression | `npx playwright test tests/public/public-regression.spec.ts --project=chromium` | Home, cookies, help, question validation, married, savings extra, benefits, Home Office, legal representative, paper, probate, Welsh, static pages, and ET1 | 22 | about 2 minutes |
@@ -327,7 +329,7 @@ Counts are the tests Playwright lists for that command, including the setup sign
 | Staff app down | `npx playwright test --project=staff-down --no-deps` | PUB-SUM-05, with the staff app stopped. The full suite runs this project last | 1 | about 2 minutes |
 | Public validation | `npx playwright test tests/public/public-validation.spec.ts --project=chromium` | Fee dates, form numbers, representative, Home Office, savings extra, children, probate, claim, date of birth, name, and address | 17 | about 1 minute |
 | Public accessibility | `npx playwright test tests/public/accessibility.spec.ts --project=chromium` | axe scans of the home page, checklist, cookies, technical help, and terms | 5 | about 1 minute |
-| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, lists, support pages, admin, and roles | 198 | about 50 minutes |
+| Staff specs | `npx playwright test tests/staff --project=chromium` | Smoke, sign-in, paper, letters, online processing, evidence, part payment, search, lists, support pages, admin, and roles | 203 | about 56 minutes |
 | Public specs | `npx playwright test tests/public --project=chromium` | Public application, regression, journeys, pages, validation, and accessibility | 87 | about 8 minutes |
 
 ## What the suite covers
@@ -461,6 +463,14 @@ Counts are the tests Playwright lists for that command, including the setup sign
 - Letter template pages render, including the four benefit-not-received letters, the eight appeal titles, and the five LCEP titles.
 - A staff user cannot open Management Information.
 - An admin can open Management Information, the finance aggregated and transactional reports, graphs, public submissions, raw data, PowerBI, applications by court, purge history, staff, and the banner pages.
+
+### Admin controls (`tests/staff/admin-controls.spec.ts`)
+
+- Staff search finds a throwaway user by name and office. **Last logged in** filters by activity and office, and **Clear** restores the list.
+- A removed throwaway user appears on **Deleted staff** and **Restore** returns them to `/users`.
+- A blank office name shows "Enter the office name". A throwaway office can be created and renamed. A new office has no jurisdiction checkboxes until a business entity is assigned.
+- Saving DWP and HMRC as down, then as working, updates the home and sign-in banners. The original settings are restored afterwards.
+- Finance, raw data, applications by court, and PowerBI forms show blank or invalid date errors, or the in-progress notice for a valid range.
 
 ### Admin regression (`tests/staff/admin-regression.spec.ts`)
 

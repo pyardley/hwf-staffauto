@@ -23,11 +23,11 @@ Existing journey plans remain the source for the scenarios already automated:
 | Staff smoke and sign-in | `tests/staff/seed.spec.ts`, `tests/staff/sign-in.spec.ts`, `tests/staff/sign-in-regression.spec.ts` | Anonymous visit redirects to sign-in. A staff user can sign in, see the home sections, sign out, and request a password reset. |
 | Paper processing | `tests/staff/paper/paper-application.spec.ts`, `tests/staff/paper/paper-regression.spec.ts`, `tests/staff/paper/paper-coverage.spec.ts` | The `q4_23` paper path, validation, partner details, savings branches, benefits evidence, legal representative, married income, HMRC, a benefits full remission, probate, emergency, children age bands, average income, and income-kind validation. |
 | Online processing | `tests/staff/online/process-online-application.spec.ts` | Look up, empty fee, completion, processed and incomplete references, fee approval, refund details, HMRC, emergency, discretion, and Check details for married, children, probate, and representative applications. |
-| Evidence, part payment, search, lists, support pages, and admin | `tests/staff/evidence-checks.spec.ts`, `tests/staff/evidence-processing.spec.ts`, `tests/staff/part-payments.spec.ts`, `tests/staff/search-and-lists.spec.ts`, `tests/staff/list-controls.spec.ts`, `tests/staff/support-pages.spec.ts`, `tests/staff/admin-and-reports.spec.ts`, `tests/staff/admin-regression.spec.ts` | Evidence and part-payment processing, Check details Change links, HMRC date validation, waiting-list filters and sorts, name and case-number search, draft resume, support pages, reports, profile, feedback, business entities, and role checks. |
+| Evidence, part payment, search, lists, support pages, and admin | `tests/staff/evidence-checks.spec.ts`, `tests/staff/evidence-processing.spec.ts`, `tests/staff/part-payments.spec.ts`, `tests/staff/search-and-lists.spec.ts`, `tests/staff/list-controls.spec.ts`, `tests/staff/support-pages.spec.ts`, `tests/staff/admin-and-reports.spec.ts`, `tests/staff/admin-regression.spec.ts`, `tests/staff/admin-controls.spec.ts` | Evidence and part-payment processing, Check details Change links, HMRC date validation, waiting-list filters and sorts, name and case-number search, draft resume, support pages, staff search and restore, office create and edit, DWP and HMRC banners, reports, profile, feedback, business entities, and role checks. |
 | Letters | `tests/staff/paper/letter-templates.spec.ts` | 45 CSV rows covering the confirmation letter keys, Paper and Online, applicant and representative. |
 | Public journeys | `tests/public/online-application.spec.ts` and the other `tests/public/` specs | Checklist, validation, branches, summary, confirmation, cookies, Welsh, static pages, and employment tribunal. |
 
-The public plan is fully automated. The staff plan covers 191 of 191 scenarios.
+The public plan is fully automated. The staff plan covers 196 of 196 scenarios.
 
 ## Cross-app journeys a full regression must keep
 
@@ -57,7 +57,7 @@ All 109 public scenarios are automated. The public plan covers every question in
 
 ## Staff application regression
 
-`specs/staff/full-regression.md` has 191 scenarios:
+`specs/staff/full-regression.md` has 196 scenarios:
 
 | Section | Scenarios | Already automated |
 | --- | --- | --- |
@@ -67,11 +67,11 @@ All 109 public scenarios are automated. The public plan covers every question in
 | Evidence checks | 25 | 25 |
 | Part payments | 12 | 12 |
 | Search and application lists | 22 | 22 |
-| Letter templates and reports | 28 | 28 |
-| Admin pages | 25 | 25 |
+| Letter templates and reports | 29 | 29 |
+| Admin pages | 29 | 29 |
 | Guides and support | 4 | 4 |
 | Role differences | 6 | 6 |
-| **Total** | **191** | **191** |
+| **Total** | **196** | **196** |
 
 Failed-benefit letter rows and the failed-benefit reprocess **No** scenario are skipped while the DWP evidence check is disabled.
 
