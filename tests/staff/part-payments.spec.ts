@@ -310,6 +310,75 @@ test.describe('Part payments', { tag: '@e2e' }, () => {
 
   // ST-5.9
 
+  // ST-5.12
+
+  test('ST-5.12 Part-payment Check details Change links open accuracy', async ({
+    page,
+    homePage,
+    feeStatusPage,
+    personalDetailsPage,
+    applicationDetailsPage,
+    savingsInvestmentsPage,
+    benefitsPage,
+    childrenPage,
+    incomeKindPage,
+    incomePage,
+    declarationPage,
+    summaryPage,
+    evidenceCheckPage,
+    confirmationPage,
+    partPaymentPage,
+    partPaymentAccuracyPage,
+    partPaymentSummaryPage,
+  }) => {
+    const readyReference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await reachPartPaymentSummary(
+      { homePage, partPaymentPage, partPaymentAccuracyPage, partPaymentSummaryPage },
+      readyReference,
+    );
+    await expect(partPaymentSummaryPage.valueFor('Ready to process')).toContainText(/yes|passed/i);
+    await partPaymentSummaryPage.change('Ready to process');
+    await expect(page).toHaveURL(partPaymentAccuracyPage.path);
+
+    const failedReference = await createWaitingPartPayment({
+      homePage,
+      feeStatusPage,
+      personalDetailsPage,
+      applicationDetailsPage,
+      savingsInvestmentsPage,
+      benefitsPage,
+      childrenPage,
+      incomeKindPage,
+      incomePage,
+      declarationPage,
+      summaryPage,
+      evidenceCheckPage,
+      confirmationPage,
+    });
+    await reachPartPaymentNotReadySummary(
+      { homePage, partPaymentPage, partPaymentAccuracyPage, partPaymentSummaryPage },
+      failedReference,
+      'REASON',
+    );
+    await expect(partPaymentSummaryPage.valueFor('Reasons')).toHaveText('REASON');
+    await partPaymentSummaryPage.change('Reasons');
+    await expect(page).toHaveURL(partPaymentAccuracyPage.path);
+  });
+
   test('ST-5.9 Return application from the part-payment queue', async ({
     page,
     homePage,

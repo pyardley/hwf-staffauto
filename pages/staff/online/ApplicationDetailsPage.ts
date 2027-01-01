@@ -18,10 +18,18 @@ export class ApplicationDetailsPage extends BasePage {
     });
   }
 
-  private async fillDate(prefix: string, parts: DateParts) {
-    await this.page.locator(`#online_application_day_${prefix}`).fill(parts.day);
-    await this.page.locator(`#online_application_month_${prefix}`).fill(parts.month);
-    await this.page.locator(`#online_application_year_${prefix}`).fill(parts.year);
+  private async fillDate(prefix: string, parts: DateParts, notifyKeyup = false) {
+    await this.fillPart(`#online_application_day_${prefix}`, parts.day, notifyKeyup);
+    await this.fillPart(`#online_application_month_${prefix}`, parts.month, notifyKeyup);
+    await this.fillPart(`#online_application_year_${prefix}`, parts.year, notifyKeyup);
+  }
+
+  private async fillPart(selector: string, value: string, notifyKeyup: boolean) {
+    const field = this.page.locator(selector);
+    await field.fill(value);
+    if (notifyKeyup) {
+      await field.press('End');
+    }
   }
 
   feeField() {
@@ -33,7 +41,7 @@ export class ApplicationDetailsPage extends BasePage {
   }
 
   async fillCourtDetails(fee: string, received: DateParts, formName: string) {
-    await this.fillDate('date_received', received);
+    await this.fillDate('date_received', received, true);
     await this.feeField().fill(fee);
     await this.page.getByRole('group', { name: 'Select jurisdiction' }).getByRole('radio').first().check();
     this.lastJurisdiction = await this.firstJurisdictionName();
@@ -61,17 +69,23 @@ export class ApplicationDetailsPage extends BasePage {
     await this.page.getByRole('radio', { name: 'No', exact: true }).check();
   }
 
-  async chooseDiscretionYes(managerName: string, reason: string) {
+  async chooseDiscretionYes(managerName?: string, reason?: string) {
     await this.page.getByRole('radio', { name: 'Yes', exact: true }).check();
     const manager = this.page.getByLabel('Delivery Manager name');
-    await manager.waitFor({ state: 'visible', timeout: 30_000 });
-    await manager.fill(managerName);
-    await this.page.getByLabel(/Discretion reasons?/).fill(reason);
+    if (managerName !== undefined && (await manager.isVisible())) {
+      await manager.fill(managerName);
+    }
+    const reasonField = this.page.getByLabel(/Discretion reasons?/);
+    if (reason !== undefined && (await reasonField.isVisible())) {
+      await reasonField.fill(reason);
+    }
   }
 
   async markEmergency(reason: string) {
     await this.page.getByRole('checkbox', { name: /emergency/i }).check();
-    await this.page.getByLabel('Reason for emergency').fill(reason);
+    const reasonField = this.page.getByLabel(/Reason for emergency|Emergency reason/);
+    await reasonField.waitFor({ state: 'visible' });
+    await reasonField.fill(reason);
   }
 
   async next() {

@@ -888,6 +888,92 @@
 
 ---
 
+### ST-4.17 Evidence Check details Change links open the earlier evidence pages
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: Evidence Check details after a correct income check, and again after rejecting evidence.  
+**Steps**
+1. Open **Change** beside **Ready to process** and **Total income**.
+2. Reject the evidence, then open **Change** beside **Reasons**.  
+**Expected**: Those links open accuracy, income, and the rejection-reason page.
+
+---
+
+### ST-4.18 A blank evidence rejection reason stays on the page
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: Evidence accuracy answered **No**.  
+**Steps**
+1. Press **Next** without selecting a rejection reason.  
+**Expected**: The page stays on the rejection reasons and shows "Select a reason or reasons why you are rejecting the evidence".
+
+---
+
+### ST-4.19 A blank return reason stays on the page
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: Waiting for evidence, **Return application**.  
+**Steps**
+1. Press **Next** without selecting a return reason.  
+**Expected**: The page stays on **What is the problem?** and shows "Select from one of the options".
+
+---
+
+### ST-4.20 Staff error return requires details
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: **Return application** on a waiting evidence application.  
+**Steps**
+1. Choose **staff error** and press **Next** with no details.  
+**Expected**: The page shows "Please enter details of staff error".
+
+---
+
+### ST-4.21 Return application with staff error completes processing
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: Waiting for evidence.  
+**Steps**
+1. Return the application with **staff error** and details.
+2. Re-open **Waiting for evidence**.  
+**Expected**: **Processing complete** is shown and the reference is no longer in the queue.
+
+---
+
+### ST-4.22 Return application with not arrived or too late completes processing
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: Waiting for evidence.  
+**Steps**
+1. Return the application with **not arrived or too late**.  
+**Expected**: **Processing complete** is shown and the reference is no longer in the queue.
+
+---
+
+### ST-4.23 Blank or invalid evidence income stays on the income page
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: Evidence income page.  
+**Steps**
+1. Press **Next** with a blank income.
+2. Enter `not-a-number` and press **Next**.  
+**Expected**: The income page is shown again with an error.
+
+---
+
+### ST-4.24 HMRC date-range validation rejects a range that is not a calendar month
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`)  
+**Starting state**: HMRC income checking page.  
+**Steps**
+1. Submit a last-calendar-month application with a range that is not one calendar month.
+2. Repeat with a three-month average application and a range that is not three calendar months.  
+**Expected**: Errors "Enter a calendar month date range" and "Enter a 3 calendar months date range".
+
+---
+
+### ST-4.25 A valid HMRC date range continues when the HMRC API can answer
+**Status**: Already automated (`tests/staff/evidence-processing.spec.ts`). Skips with a reason when the HMRC API cannot complete the check.  
+**Starting state**: HMRC income checking page for a full income remission.  
+**Steps**
+1. Submit a valid previous calendar month.
+2. If HMRC returns a check, answer no additional income and complete processing.  
+**Expected**: **HMRC income checked** and **Check income details** are shown. If the API cannot answer, the test skips with an environment reason.
+
+---
+
 ---
 
 ## 5. Part Payments
@@ -995,6 +1081,16 @@
 **Steps**
 1. Navigate to the evidence show page.  
 **Expected**: "The applicant must pay £[amount] towards the fee" banner is shown. Evidence banner is not shown.
+
+---
+
+### ST-5.12 Part-payment Check details Change links open accuracy
+**Status**: Already automated (`tests/staff/part-payments.spec.ts`)  
+**Starting state**: Part-payment Check details after **Yes**, and again after **No** with a reason.  
+**Steps**
+1. Open **Change** beside **Ready to process**.
+2. On a failed part payment, open **Change** beside **Reasons**.  
+**Expected**: Both links open the part-payment accuracy page.
 
 ---
 
@@ -1181,6 +1277,48 @@
 **Steps**
 1. Press **Save and Continue** without selecting Yes or No.  
 **Expected**: Error "Select yes or no to confirm whether evidence has been received". No review record is created.
+
+---
+
+### ST-6.19 Waiting lists can be filtered, sorted, and paged
+**Status**: Already automated (`tests/staff/list-controls.spec.ts`)  
+**Starting state**: Signed in, with a waiting evidence application and a waiting part-payment application.  
+**Steps**
+1. Open **Waiting for evidence**. Filter by jurisdiction, apply **Oldest first** then **Form name**, sort by **Case number** and **Court fee**, then **Reset sorting**.
+2. If more than one page exists, open **Next page** and **Previous page**.
+3. Repeat the filter and sort checks on **Waiting for part-payments**.  
+**Expected**: The created references stay visible after the jurisdiction filter. Sort query parameters change. Reset returns **Newest first**. Pagination is checked when a second page exists.
+
+---
+
+### ST-6.20 Processed and deleted lists filter by jurisdiction
+**Status**: Already automated (`tests/staff/list-controls.spec.ts`)  
+**Starting state**: A processed application exists.  
+**Steps**
+1. Filter **Processed applications** by the application's jurisdiction.
+2. Delete the application and filter **Deleted applications** by the same jurisdiction.  
+**Expected**: The reference is listed after each filter.
+
+---
+
+### ST-6.21 Search finds applications by name and case number and can sort results
+**Status**: Already automated (`tests/staff/list-controls.spec.ts`)  
+**Starting state**: Two processed applications for the same applicant, case number `CASE123`.  
+**Steps**
+1. Search by the applicant last name.
+2. Sort the results by **Last name**.
+3. Search by `CASE123`.  
+**Expected**: Both references appear in the name search. Sorting changes the query. The case-number search returns the applications.
+
+---
+
+### ST-6.22 An in-progress draft can be resumed from Your last applications
+**Status**: Already automated (`tests/staff/list-controls.spec.ts`)  
+**Starting state**: A paper application has been started and fee status submitted.  
+**Steps**
+1. Open the home page.
+2. Click the draft id in **Your last applications**.  
+**Expected**: **Date received and fee status** opens for that application.
 
 ---
 
@@ -1406,6 +1544,34 @@ Page shows "You must review the letter templates carefully".
 4. Open `/report/hmrc`.
 5. Open `/report/purge_audit`.  
 **Expected**: Each page loads for an authorised role. A role without permission is refused.
+
+---
+
+### ST-7.26 Old scheme templates opens the letter page
+**Status**: Already automated (`tests/staff/support-pages.spec.ts`)  
+**Starting state**: Signed in.  
+**Steps**
+1. Click **Old scheme templates**.  
+**Expected**: URL is `/letter_templates`. Heading is **Old scheme letters**.
+
+---
+
+### ST-7.27 Accessibility statement opens from the footer
+**Status**: Already automated (`tests/staff/support-pages.spec.ts`)  
+**Starting state**: Signed in.  
+**Steps**
+1. Click **Accessibility statement** in the footer.  
+**Expected**: URL is `/accessibility_statement`. Heading is **Accessibility statement for Help with Fees (staff service)**.
+
+---
+
+### ST-7.28 Pending benefit applications page renders
+**Status**: Already automated (`tests/staff/support-pages.spec.ts`)  
+**Starting state**: Signed in.  
+**Steps**
+1. Open `/dwp_failed_applications`.
+2. If the home page lists pending benefit applications, open that link.  
+**Expected**: Heading **Pending benefit applications** is shown.
 
 ---
 
@@ -1812,13 +1978,13 @@ Live notes: partner details can be left blank; fee search is hidden while `freg_
 | 1. Smoke and authentication | 8 | 8 | 0 |
 | 2. Paper processing | 50 | 50 | 0 |
 | 3. Online processing | 11 | 11 | 0 |
-| 4. Evidence checks | 16 | 16 | 0 |
-| 5. Part payments | 11 | 11 | 0 |
-| 6. Search and application lists | 18 | 18 | 0 |
-| 7. Letter templates and reports | 25 | 25 | 0 |
+| 4. Evidence checks | 25 | 25 | 0 |
+| 5. Part payments | 12 | 12 | 0 |
+| 6. Search and application lists | 22 | 22 | 0 |
+| 7. Letter templates and reports | 28 | 28 | 0 |
 | 8. Admin pages | 25 | 25 | 0 |
 | 9. Guides and support | 4 | 4 | 0 |
 | 10. Role differences | 6 | 6 | 0 |
-| **Total** | **174** | **174** | **0** |
+| **Total** | **191** | **191** | **0** |
 
 Already automated includes scenarios covered by the letter CSV or by a paper journey test. Reprocessing a failed-benefit application with **No** is automated and skips while the DWP evidence check is disabled.

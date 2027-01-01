@@ -402,6 +402,105 @@ Branches from that spine:
 - **Check details** shows refund **Yes** and today's date as **Date fee paid**.
 - Each of those **Change** links opens **Date received and fee status**.
 
+## PAPER-27. A probate application shows deceased details and Change links
+
+**Steps**
+
+1. Reach **Application details**, tick **This is a probate case**, enter the deceased details, and complete the journey to **Check details**.
+2. Open the deceased **Change** links.
+
+**Expected**
+
+- **Check details** shows the deceased name and date.
+- Those **Change** links open **Application details**.
+
+## PAPER-34. Probate details reject a blank name and a future date of death
+
+**Steps**
+
+1. Reach **Application details**, tick **This is a probate case**, and press **Next** with no deceased name.
+2. Enter a deceased name and a future date of death, then press **Next**.
+
+**Expected**
+
+- A blank deceased name shows "The deceased's name should be entered".
+- A future date of death shows "This date can't be in the future".
+
+## PAPER-28. An emergency case completes and shows the reason on Check details
+
+**Steps**
+
+1. Mark the application as an emergency and enter a reason.
+2. Complete the journey with income £5,000 to **Check details**, open the emergency **Change** link, then complete processing.
+
+**Expected**
+
+- **Check details** shows the emergency reason.
+- The **Change** link opens **Application details**.
+- Processing completes on the paper confirmation page.
+
+## PAPER-29. Children in both age bands change the income outcome
+
+**Steps**
+
+1. Enter one child aged 0 to 13 and one child aged 14+, fee £628, and income £1,700.
+2. Open **Check details**, then complete processing.
+
+**Expected**
+
+- **Check details** shows children **Yes** and both age bands.
+- Completing processing opens HMRC, because the children raise the income threshold above the none outcome that the same fee and income give with no children.
+
+## PAPER-30. Average income for the last three calendar months is shown on Check details
+
+**Steps**
+
+1. On **Income**, enter an amount and choose **Average income for last three calendar months**.
+2. Continue to **Check details** and open the **Income period** **Change** link.
+
+**Expected**
+
+- **Income period** is **Average income for last three calendar months**.
+- **Change** opens **Income**.
+
+## PAPER-31. None of the above and Child Benefit are validated on the income-kind page
+
+**Steps**
+
+1. With no children, select **Child Benefit** and press **Next**.
+2. Select **None of the above** together with wages and press **Next**.
+3. Select **None of the above** alone, enter income £0, and continue to **Check details**.
+
+**Expected**
+
+- Child Benefit with no children is rejected.
+- **None of the above** combined with another kind is rejected.
+- **None of the above** alone continues, and **Check details** shows that income type.
+
+## PAPER-32. Married Check details shows partner answers and Change links
+
+**Steps**
+
+1. Complete a married journey through partner details and partner income kinds to **Check details**.
+2. Open the partner name and partner income **Change** links.
+
+**Expected**
+
+- **Check details** shows status **Married or living with someone**, the partner name and date of birth, and the partner income type.
+- Those **Change** links open partner details and partner income kinds.
+
+## PAPER-33. Representative Check details shows the representative and Change links
+
+**Steps**
+
+1. Sign the declaration as a legal representative and enter the representative details.
+2. On **Check details**, open the organisation **Change** link.
+
+**Expected**
+
+- **Check details** shows **Legal representative** and the organisation.
+- **Change** opens the representative page.
+
 ## Out of scope for this plan
 
-Online lookup (**Look up**), **Find an application**, evidence checks, part-payments, completing partner details, children age bands, and the extra savings-amount page. Cover those in their own plans.
+Online lookup (**Look up**), **Find an application**, evidence checks, part-payments, and the extra savings-amount page. Cover those in their own plans.

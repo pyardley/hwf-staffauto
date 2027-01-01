@@ -11,6 +11,10 @@ An item is ticked only when its change is made and its phase's "Done when" check
 | 3 | Isolate state and remove machine-specific paths | about 35 minutes | Yes |
 | 4 | Cut duplication | about 45 minutes | Yes |
 | 5 | Fill coverage gaps | about 30 minutes, plus triage | Yes |
+| 6 | Staff processing, queues, and list controls | about 60 minutes | Yes |
+| 7 | Staff admin, user filters, banners, and reports | about 45 minutes | Yes |
+| 8 | Public journeys, validation, multi-tab, and Welsh | about 50 minutes | Yes |
+| 9 | Accessibility scans across interactive public and staff pages | about 35 minutes | Yes |
 
 Estimates are for the coding agent doing the work. Most of the time is test runs, based on the README timings. Real failures will add to it.
 
@@ -91,6 +95,48 @@ Chromium on 29 December 2026: 234 passed and 14 skipped in 48.0 minutes. The ski
 **Done when:** each new test passes on Chromium, and `specs/` and the README list the new coverage.
 
 Chromium on 29 December 2026: ST-8.9, ST-8.16, ST-8.17, ST-8.18, the decision override, and the five public axe scans passed. ST-6.17 skipped with the reason that the DWP evidence check is disabled, so a failed-benefit application cannot be created. `specs/` and the README list the new coverage.
+
+## Phase 6: Staff processing, queues, and list controls
+
+Added 1 January 2027 after exploring `hwf-publicapp` (`http://127.0.0.1:3000`) and `hwf-staffapp` (`http://127.0.0.1:3001`) locally.
+
+- [x] **6.1** Waiting-list filtering and two-level sorting on **Waiting for evidence** (`/evidence_checks`) and **Waiting for part-payments** (`/part_payments`): Jurisdiction filter, primary sort radios (**Newest first** / **Oldest first**), **Then by** dropdown (**Form name**, **Case number**, **Court fee**), clickable column header sorts, **Reset sorting**, and `/evidence_checks` pagination.
+- [x] **6.2** **Processed applications**, **Deleted applications**, and **Find an application** list controls: Jurisdiction filter on processed/deleted lists, searching by applicant name and case number (not only reference), sorting multi-row search results by column header, and resuming an in-progress draft from **Your last applications** on the home page.
+- [x] **6.3** Evidence-check and part-payment **Check details** Change links and rejection/return branches: Change links on `evidence/:id/summary` (**Ready to process**, **Total income**, **Reasons**) and `part_payments/:id/summary` (**Ready to process**, **Reasons**); blank validation on `accuracy_incorrect_reason` and `accuracy_failed_reason`; **Return application** with **Staff error** (including required `staff_error_details` validation) and **Not arrived or late**; and blank/invalid income validation on `evidence/:id/income`.
+- [x] **6.4** Uncovered paper processing branches and Check details variants: end-to-end **probate** submission (deceased name/date validation, Check details values, and Change links), **emergency** case submission with reason, **children** entered across both `0–13` and `14+` age bands (income threshold effect and Check details), **Average income for last three calendar months**, `None of the above` income kind (alone and combined with another option) plus Child Benefit without children, and married/representative Check details values and Change links.
+- [x] **6.5** Uncovered online processing branches: refund online Check details values and **Date fee paid** Change link, online **emergency** case, online **discretion** (date received more than 3 months after submission), blank manager validation on online fee approval, and online Check details for married, children, probate, and representative applications.
+- [x] **6.6** Staff **Old scheme templates** (`/letter_templates`), **Accessibility statement** (`/accessibility_statement`), and **Pending benefit applications** (`/dwp_failed_applications`): verify the pages render and links work (ST-7.1 checks the Old scheme link is visible without opening it).
+- [x] **6.7** HMRC income checking flow (`/evidence_checks/:id/hmrc/new` to `/hmrc/:id` and `hmrc_summary`): test date-range validation errors locally; full HMRC match, additional income, and HMRC summary completion require HMRC API credentials or a local stub (mark as environment-limited if unconfigured).
+
+**Done when:** the new staff specs pass (or skip with an explicit environment reason for 6.7) on Chromium, `npm run check:ids` passes, and `specs/` and the README list the new coverage.
+
+Chromium on 1 January 2027: 32 passed and ST-4.25 skipped because local HMRC cannot complete the income match. `npm run check:ids` checked 358 scenario ids. Online discretion is required when the date received is more than 3 months after the citizen submitted, not when the fee was paid more than 3 months ago. ONLINE-11 backdates the submitted date, then chooses **Yes**.
+
+## Phase 7: Staff admin, user filters, banners, and reports
+
+- [ ] **7.1** Staff user search, filters, and deleted-user restore: `/users/search` by name and office, `/users` **Last logged in filter** (**Activity** active/inactive, **Office** for admin, **Clear**), `/users/deleted` listing a removed throwaway user, and **Restore** (`PATCH /users/:id/restore`) returning them to `/users`.
+- [ ] **7.2** Office creation and editing: `/offices/new` (create an office and reject a blank name) and `/offices/:id/edit` (update name/jurisdictions), cleaning up any throwaway office afterwards.
+- [ ] **7.3** DWP and HMRC status banner toggles: on `/dwp_warnings/edit` and `/hmrc_warnings/edit`, save an override (`offline` / `online`), confirm the banner updates on home and sign-in, and restore the original setting in `finally` (ST-7.23 only checks headings).
+- [ ] **7.4** Additional report forms and validation: submit date ranges and check output or validation errors on `/report/raw_data`, `/report/applications_by_court`, `/report/power_bi` (extracts 1–3), `/reports/finance_report` (blank/invalid dates and filters), and `/reports/finance_transactional_report` (validation errors).
+
+**Done when:** the admin and report specs pass on Chromium, leave no throwaway users/offices or altered banners behind, and `specs/` and the README list the new coverage.
+
+## Phase 8: Public journeys, validation, multi-tab, and Welsh
+
+- [ ] **8.1** Multi-tab / concurrent application isolation: open two `/applications/:app_id/...` flows in separate tabs of the same browser context, enter distinct answers in each, and confirm neither overwrites the other's answers or Check your answers summary.
+- [ ] **8.2** **Go to previous page** (Back) navigation across public questions (and Back links in the staff paper flow), confirming previously entered answers remain populated.
+- [ ] **8.3** Public validation gaps: `contact` (invalid email format, and ticking feedback opt-in without an email), `national_insurance` and `partner_national_insurance` (blank when Yes, invalid format and disallowed prefixes), `income_kind` (`None of the above` combined with another option; `None of the above` alone skipping income amount/period), `income_period` (blank, negative, or `>= £1,000,000` amount, missing period, and **average over the last 3 calendar months** path), `savings_and_investment_extra` upper bound (`>= £16,000`), and remaining required fields on `legal_representative_detail` (last name, email, address).
+- [ ] **8.4** Public Check-your-answers values and Change links for non-standard journeys (married, litigation friend, legal representative, refund, probate, Home Office, children age bands, savings between limits, claim and form numbers), plus rejecting analytics cookies on the banner and changing preferences from **Yes** back to **No** on `/cookies`.
+- [ ] **8.5** End-to-end Welsh (`locale=cy`) journey through Check your answers and Confirmation, plus Welsh validation error messages (only home, checklist, fee, and form name are checked today).
+
+**Done when:** the new public specs pass across Chromium, Firefox, and WebKit, `npm run check:ids` passes, and `specs/` and the README list the new coverage.
+
+## Phase 9: Accessibility scans across interactive public and staff pages
+
+- [ ] **9.1** Extend `tests/public/accessibility.spec.ts` beyond the five static pages to scan interactive public pages: key question pages (including error-summary state), Check your answers, Confirmation, `/privacy-policy`, and `/accessibility-statement`.
+- [ ] **9.2** Add axe-core scans for the staff application (`tests/staff/accessibility.spec.ts`): sign-in, home, paper application steps (including error state and Check details), Waiting for evidence, Waiting for part-payments, Processed applications, and admin reports/staff pages (excluding third-party Google Charts containers where needed, as noted on `/accessibility_statement`).
+
+**Done when:** public axe scans pass on Chromium, Firefox, and WebKit, staff axe scans pass on Chromium, and `specs/full-regression.md` reflects the expanded accessibility scope.
 
 ## Decisions needed
 

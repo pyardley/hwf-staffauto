@@ -27,4 +27,22 @@ export class ProcessedApplicationsPage extends BasePage {
   async deleteApplication() {
     await this.page.getByRole('button', { name: 'Delete application' }).click();
   }
+
+  jurisdiction() {
+    return this.page.getByRole('combobox', { name: 'Jurisdiction' });
+  }
+
+  async filterByFirstJurisdiction() {
+    const value = await this.jurisdiction().locator('option').nth(1).getAttribute('value');
+    if (!value) {
+      throw new Error('No jurisdiction option besides All');
+    }
+    await this.jurisdiction().selectOption(value);
+    await this.page.getByRole('button', { name: 'Filter' }).click();
+  }
+
+  async filterByName(name: string) {
+    await this.jurisdiction().selectOption({ label: name });
+    await this.page.getByRole('button', { name: 'Filter' }).click();
+  }
 }

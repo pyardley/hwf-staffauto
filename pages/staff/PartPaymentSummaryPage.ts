@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { BasePage } from '../BasePage';
+import { changeLinkName, summaryListValue } from '@support/summaryList';
 
 export class PartPaymentSummaryPage extends BasePage {
   readonly path = /\/part_payments\/\d+\/summary$/;
@@ -25,5 +26,17 @@ export class PartPaymentSummaryPage extends BasePage {
 
   async complete() {
     await this.page.getByRole('button', { name: 'Complete processing' }).click();
+  }
+
+  valueFor(label: string) {
+    return summaryListValue(this.page, label);
+  }
+
+  changeLink(field: string) {
+    return this.page.getByRole('link', { name: changeLinkName(field) });
+  }
+
+  async change(field: string) {
+    await this.changeLink(field).click();
   }
 }

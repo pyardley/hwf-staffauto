@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { BasePage } from '../BasePage';
+import { changeLinkName, summaryListValue } from '@support/summaryList';
 
 export class EvidenceCheckPage extends BasePage {
   readonly path = /\/evidence(?:_checks)?\/\d+/;
@@ -100,11 +101,22 @@ export class EvidenceCheckPage extends BasePage {
     return this.page.locator('.confirmation-letter');
   }
 
-  async returnApplication(reason: string) {
+  async openReturn() {
     await this.page.getByText("What to do if evidence hasn't arrived").click();
     await this.page.getByRole('link', { name: 'Return application' }).click();
+  }
+
+  async returnApplication(reason: string) {
+    await this.openReturn();
     await this.page.getByRole('radio', { name: reason }).check();
     await this.page.getByRole('button', { name: 'Next' }).click();
+  }
+
+  async openHmrcCheck() {
+    await this.page.waitForURL(/\/evidence(?:_checks)?\/\d+/, { timeout: 30_000 });
+    if (!this.page.url().includes('/hmrc/new')) {
+      throw new Error(`Expected the HMRC income checking page, got ${this.page.url()}`);
+    }
   }
 
   async completeProcessing() {
@@ -113,5 +125,48 @@ export class EvidenceCheckPage extends BasePage {
 
   async continueFromResult() {
     await this.page.getByRole('link', { name: 'Next' }).click();
+  }
+
+  summaryValue(label: string) {
+    return summaryListValue(this.page, label);
+  }
+
+  changeLink(field: string) {
+    return this.page.getByRole('link', { name: changeLinkName(field) });
+  }
+
+  async change(field: string) {
+    await this.changeLink(field).click();
+  }
+
+  async chooseIncorrectReason(reason: string) {
+    await this.page.getByRole('checkbox', { name: reason }).check();
+  }
+
+  async chooseFailedReason(reason: string) {
+    await this.page.getByRole('radio', { name: reason }).check();
+  }
+
+  async fillStaffErrorDetails(details: string) {
+    await this.page.getByLabel('Please add details of the staff error').fill(details);
+  }
+
+  async submitHmrcDates() {
+    await this.page.getByRole('button', { name: 'Submit' }).click();
+  }
+
+  async fillHmrcRange(
+    from: { day: string; month: string; year: string },
+    to: { day: string; month: string; year: string },
+  ) {
+    const days = this.page.getByRole('spinbutton', { name: 'Day' });
+    const months = this.page.getByRole('spinbutton', { name: 'Month' });
+    const years = this.page.getByRole('spinbutton', { name: 'Year' });
+    await days.nth(0).fill(from.day);
+    await months.nth(0).fill(from.month);
+    await years.nth(0).fill(from.year);
+    await days.nth(1).fill(to.day);
+    await months.nth(1).fill(to.month);
+    await years.nth(1).fill(to.year);
   }
 }

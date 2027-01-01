@@ -35,6 +35,7 @@ Branches from that spine:
 - Income at or below the £1,170 threshold is a full remission. **Complete processing** then opens HMRC evidence checking, as the paper income of £100 already does, rather than a confirmation letter.
 - **Look up** of a reference that has already been completed stays on the home page and links to the processed application. It does not open **Application details** again.
 - A refund from PUBJ-06 needs a case number and the date the fee was paid on **Application details**. Use the same date the citizen entered, which must be within 3 months of the date received.
+- Online discretion is asked when the date received is more than 3 months after the citizen submitted. A newly submitted application does not show that question unless the submitted date is moved back. Choosing **No** returns to the home page. The online form has Yes/No radios only.
 
 ## Assumptions
 
@@ -145,6 +146,101 @@ Branches from that spine:
 - Saving the manager opens **Check details**.
 - Do not press **Complete processing** unless the letter for a £10,000.01 fee is the subject of the scenario. The letter rows below use `100.00`.
 
+## ONLINE-09. Refund Check details shows the fee paid date and Change link
+
+**Steps**
+
+1. Submit a public refund application and look it up.
+2. Enter the fee, jurisdiction, date received, case number `CASE123`, and today's date the fee was paid.
+3. Press **Next**, then open **Change** beside **Date fee paid**.
+
+**Expected**
+
+- **Check details** shows refund **Yes** and today's **Date fee paid**.
+- **Change** opens **Application details**.
+
+## ONLINE-10. An online emergency case shows the reason on Check details
+
+**Steps**
+
+1. Look up a standard public application.
+2. Mark the case as an emergency, enter a reason, and press **Next**.
+3. Open **Change** beside **Reason for emergency**.
+
+**Expected**
+
+- **Check details** shows the emergency reason.
+- **Change** opens **Application details**.
+
+## ONLINE-11. Online discretion Yes reaches Check details
+
+**Steps**
+
+1. Submit a public application, then move its submitted date four months back in the staff database.
+2. Look it up and enter today's date received. Confirm the discretion radios appear.
+3. Press **Next** without choosing discretion, then choose **Yes** and press **Next**.
+
+**Expected**
+
+- A blank discretion answer stays on **Application details** with "This application was received more than 3 months ago, are you sure you want to continue?".
+- Choosing **Yes** opens **Check details**. Online discretion has Yes/No radios only.
+
+## ONLINE-12. A blank online fee-approval submit stays on the page
+
+**Steps**
+
+1. Look up a public application and enter fee `10000.01`.
+2. Press **Next** on the fee-approval page without a manager name.
+
+**Expected**
+
+- The page stays on fee approval.
+- Errors ask for the manager's first name and last name.
+
+## ONLINE-13. Married online Check details shows the partner
+
+**Steps**
+
+1. Submit a public married application and look it up.
+2. Complete **Application details**.
+
+**Expected**
+
+- **Check details** shows status **Married or living with someone**, the partner name, and the partner income type.
+
+## ONLINE-14. Online Check details shows children
+
+**Steps**
+
+1. Submit a public application with two children.
+2. Complete **Application details**.
+
+**Expected**
+
+- **Check details** shows children **Yes** and the age-band counts.
+
+## ONLINE-15. Online probate Check details shows the deceased
+
+**Steps**
+
+1. Submit a public probate application.
+2. Complete **Application details**.
+
+**Expected**
+
+- **Check details** shows the deceased name and date of death.
+
+## ONLINE-16. Legal representative online Check details shows the representative
+
+**Steps**
+
+1. Submit a public legal-representative application.
+2. Complete **Application details**.
+
+**Expected**
+
+- **Check details** shows **Legal representative**, the representative name, and the organisation.
+
 ## ONLINE-08. Check details shows the entered answers and Change links
 
 **Steps**
@@ -190,5 +286,5 @@ Income of £100 a month is a full remission and opens HMRC. It is not one of the
 
 - Benefits **Yes** and the DWP evidence page.
 - Income of £100 and the HMRC page, beyond noting that it is not a confirmation letter.
-- A married applicant, children, probate, or a Home Office number.
+- A Home Office number. Married, children, probate, and legal-representative **Check details** are ONLINE-13 to ONLINE-16.
 - Re-testing the paper **Start now** journey.

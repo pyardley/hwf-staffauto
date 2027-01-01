@@ -1,11 +1,20 @@
 
 import { test, expect } from '@fixtures/fixtures';
 import { matchLetterTemplate } from '@support/letterTemplates';
+import { backdateOnlineApplication } from '@support/staff/backdateOnlineApplication';
 import { createIncompleteOnlineApplication } from '@support/staff/createIncompleteOnlineApplication';
 import { completeOnlineApplication } from '@support/staff/online/completeOnlineApplication';
 import { submitPublicReference } from '@support/staff/online/submitPublicReference';
 import { applicantIncomeKindLabel } from '@support/incomeKinds';
-import { alexTaylor, dateParts, feeManager, govUkLong, spacedNi } from '@support/testData';
+import {
+  alexTaylor,
+  dateParts,
+  feeManager,
+  govUkLong,
+  samPartner,
+  spacedNi,
+  litigationFriend,
+} from '@support/testData';
 
 test.describe('Process an online application', { tag: '@e2e' }, () => {
   test.describe.configure({ timeout: 600_000 });
@@ -389,5 +398,282 @@ test.describe('Process an online application', { tag: '@e2e' }, () => {
       await page.goto(summaryUrl);
       await expect(onlineCheckDetailsPage.heading()).toHaveText('Check details');
     }
+  });
+
+  // ONLINE-09
+
+  test('ONLINE-09 Refund Check details shows the fee paid date and Change link', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference(
+      {
+        publicHomePage,
+        checklistPage,
+        questionPage,
+        publicSummaryPage,
+        publicConfirmationPage,
+      },
+      { refund: true },
+    );
+    const received = dateParts(new Date());
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', received, 'C100');
+    await onlineApplicationDetailsPage.fillRefund('CASE123', received);
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.valueFor('Refund request')).toHaveText('Yes');
+    await expect(onlineCheckDetailsPage.valueFor('Date fee paid')).toHaveText(govUkLong(received));
+    await onlineCheckDetailsPage.change('Date fee paid');
+    await expect(page).toHaveURL(onlineApplicationDetailsPage.path);
+  });
+
+  // ONLINE-10
+
+  test('ONLINE-10 An online emergency case shows the reason on Check details', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference({
+      publicHomePage,
+      checklistPage,
+      questionPage,
+      publicSummaryPage,
+      publicConfirmationPage,
+    });
+    const reason = 'The hearing is listed within the next few days';
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', dateParts(new Date()), 'C100');
+    await onlineApplicationDetailsPage.markEmergency(reason);
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.valueFor('Reason for emergency')).toHaveText(reason);
+    await onlineCheckDetailsPage.change('Reason for emergency');
+    await expect(page).toHaveURL(onlineApplicationDetailsPage.path);
+  });
+
+  // ONLINE-11
+
+  test('ONLINE-11 Online discretion Yes reaches Check details', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference({
+      publicHomePage,
+      checklistPage,
+      questionPage,
+      publicSummaryPage,
+      publicConfirmationPage,
+    });
+    backdateOnlineApplication(reference, 4);
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', dateParts(new Date()), 'C100');
+    await expect(page.getByRole('radio', { name: 'Yes', exact: true })).toBeVisible();
+    await onlineApplicationDetailsPage.next();
+    await expect(onlineApplicationDetailsPage.heading()).toHaveText('Application details');
+    await expect(onlineApplicationDetailsPage.errorSummary()).toContainText(
+      'This application was received more than 3 months ago, are you sure you want to continue?',
+    );
+
+    await onlineApplicationDetailsPage.chooseDiscretionYes();
+    await onlineApplicationDetailsPage.next();
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.heading()).toHaveText('Check details');
+  });
+
+  // ONLINE-12
+
+  test('ONLINE-12 A blank online fee-approval submit stays on the page', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineFeeApprovalPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference({
+      publicHomePage,
+      checklistPage,
+      questionPage,
+      publicSummaryPage,
+      publicConfirmationPage,
+    });
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('10000.01', dateParts(new Date()), 'C100');
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineFeeApprovalPage.path);
+    await onlineFeeApprovalPage.next();
+    await expect(page).toHaveURL(onlineFeeApprovalPage.path);
+    await expect(page.getByText("Enter a manager's first name")).toBeVisible();
+    await expect(page.getByText("Enter a manager's last name")).toBeVisible();
+  });
+
+  // ONLINE-13
+
+  test('ONLINE-13 Married online Check details shows the partner', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference(
+      {
+        publicHomePage,
+        checklistPage,
+        questionPage,
+        publicSummaryPage,
+        publicConfirmationPage,
+      },
+      { married: true },
+    );
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', dateParts(new Date()), 'C100');
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.valueFor('Status')).toHaveText('Married or living with someone');
+    await expect(onlineCheckDetailsPage.valueFor("Partner's full name")).toContainText(samPartner.firstName);
+    await expect(onlineCheckDetailsPage.valueFor('Partner’s income type')).toHaveText(applicantIncomeKindLabel('wage'));
+  });
+
+  // ONLINE-14
+
+  test('ONLINE-14 Online Check details shows children in both age bands', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference(
+      {
+        publicHomePage,
+        checklistPage,
+        questionPage,
+        publicSummaryPage,
+        publicConfirmationPage,
+      },
+      { children: 2 },
+    );
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', dateParts(new Date()), 'C100');
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(
+      onlineCheckDetailsPage.valueFor('Applicant has children living with them or that they are financially supporting'),
+    ).toHaveText('Yes');
+    await expect(onlineCheckDetailsPage.valueFor('Number of children')).toContainText('2 (aged 0-13)');
+  });
+
+  // ONLINE-15
+
+  test('ONLINE-15 Online probate Check details shows the deceased', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference(
+      {
+        publicHomePage,
+        checklistPage,
+        questionPage,
+        publicSummaryPage,
+        publicConfirmationPage,
+      },
+      { probate: true },
+    );
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', dateParts(new Date()), 'C100');
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.valueFor('Name of the deceased')).toHaveText('Jordan Hale');
+    await expect(onlineCheckDetailsPage.valueFor('Date of their death')).toHaveText(govUkLong(dateParts(new Date())));
+  });
+
+  // ONLINE-16
+
+  test('ONLINE-16 Legal representative online Check details shows the representative', async ({
+    page,
+    homePage,
+    onlineApplicationDetailsPage,
+    onlineCheckDetailsPage,
+    publicHomePage,
+    checklistPage,
+    questionPage,
+    publicSummaryPage,
+    publicConfirmationPage,
+  }) => {
+    const reference = await submitPublicReference(
+      {
+        publicHomePage,
+        checklistPage,
+        questionPage,
+        publicSummaryPage,
+        publicConfirmationPage,
+      },
+      { legalRepresentative: true },
+    );
+    await homePage.goto();
+    await homePage.lookUpOnlineApplication(reference);
+    await onlineApplicationDetailsPage.fillCourtDetails('100.00', dateParts(new Date()), 'C100');
+    await onlineApplicationDetailsPage.next();
+
+    await expect(page).toHaveURL(onlineCheckDetailsPage.path);
+    await expect(onlineCheckDetailsPage.valueFor('Declaration and statement of truth signed by')).toHaveText(
+      'Legal representative',
+    );
+    await expect(onlineCheckDetailsPage.valueFor('Full name').nth(1)).toContainText(litigationFriend.firstName);
+    await expect(onlineCheckDetailsPage.valueFor('Organisation')).toHaveText('Hale and Co');
   });
 });

@@ -47,9 +47,17 @@ export class HomePage extends BasePage {
     await section.getByRole('button', { name: 'Look up' }).click();
   }
 
-  async searchForApplication(reference: string) {
-    await this.page.getByRole('textbox', { name: 'Search' }).fill(reference);
+  async searchForApplication(query: string) {
+    await this.page.getByRole('textbox', { name: 'Search' }).fill(query);
     await this.page.getByRole('button', { name: 'Search' }).click();
+  }
+
+  lastApplications() {
+    return this.page.getByRole('heading', { name: 'Your last applications' });
+  }
+
+  async openDraft(applicationId: string) {
+    await this.page.getByRole('link', { name: applicationId, exact: true }).click();
   }
 
   // Last applications lists the reference. Search finds one that has dropped off that list.

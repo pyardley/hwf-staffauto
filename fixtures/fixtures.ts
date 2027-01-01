@@ -36,6 +36,7 @@ import { PartPaymentSummaryPage } from '@pages/staff/PartPaymentSummaryPage';
 import { PartPaymentConfirmationPage } from '@pages/staff/PartPaymentConfirmationPage';
 import { ProcessedApplicationsPage } from '@pages/staff/ProcessedApplicationsPage';
 import { DeletedApplicationsPage } from '@pages/staff/DeletedApplicationsPage';
+import { WaitingListPage } from '@pages/staff/WaitingListPage';
 import { ReportsPage } from '@pages/staff/ReportsPage';
 import { GuidePage } from '@pages/staff/GuidePage';
 import { FeedbackPage } from '@pages/staff/FeedbackPage';
@@ -77,6 +78,8 @@ type Fixtures = {
   partPaymentConfirmationPage: PartPaymentConfirmationPage;
   processedApplicationsPage: ProcessedApplicationsPage;
   deletedApplicationsPage: DeletedApplicationsPage;
+  evidenceWaitingListPage: WaitingListPage;
+  partPaymentWaitingListPage: WaitingListPage;
   reportsPage: ReportsPage;
   guidePage: GuidePage;
   feedbackPage: FeedbackPage;
@@ -153,6 +156,8 @@ export const test = base.extend<Fixtures>({
   partPaymentConfirmationPage: async ({ page }, use) => use(new PartPaymentConfirmationPage(page)),
   processedApplicationsPage: async ({ page }, use) => use(new ProcessedApplicationsPage(page)),
   deletedApplicationsPage: async ({ page }, use) => use(new DeletedApplicationsPage(page)),
+  evidenceWaitingListPage: async ({ page }, use) => use(new WaitingListPage(page, '/evidence_checks')),
+  partPaymentWaitingListPage: async ({ page }, use) => use(new WaitingListPage(page, '/part_payments')),
   reportsPage: async ({ page }, use) => use(new ReportsPage(page)),
   guidePage: async ({ page }, use) => use(new GuidePage(page)),
   feedbackPage: async ({ page }, use) => use(new FeedbackPage(page)),

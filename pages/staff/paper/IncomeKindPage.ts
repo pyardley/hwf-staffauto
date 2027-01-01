@@ -22,4 +22,16 @@ export class IncomeKindPage extends FormPage {
   async chooseWages() {
     await this.chooseKind('wage');
   }
+
+  async chooseNone() {
+    await this.chooseKind('none_of_the_above');
+  }
+
+  async chooseChildBenefit() {
+    await this.chooseKind('child_benefit');
+  }
+
+  async uncheckKind(kind: string) {
+    await this.page.getByRole('checkbox', { name: applicantIncomeKindLabel(kind) }).uncheck();
+  }
 }
